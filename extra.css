@@ -1,12 +1,14 @@
-/* ===== KONNEKT - EXTRA CSS - CLEAN ===== */
+/* ===== KONNEKT - EXTRA CSS - CLEAN - NO DUPLICATE WITH MAIN ===== */
 /* ONLY adds / overrides. Load AFTER main.css */
-/* FIX: Draft gray, Raise-input MOBILE ONLY, Sticker 3s, Small stickers */
+/* FIX: Main owns layout, Extra owns only animation + special states */
+/* FIX: Select + Delete = ONE FLOW. Hold Delete -> Select Mode -> Same Delete Bar */
+/* FIX: Sticker = 6s, NOT 3s. Draft gray. */
 
-/* FIX: Hide ALL group UI for V1 */
 .hide-group {
   display: none !important
 }
 
+/* ===== Extra animations ONLY - not in Main ===== */
 @keyframes pillBouncePlus {
   0% {
     transform: scale(.6) translateY(10px) rotate(-2deg);
@@ -19,12 +21,11 @@
   }
 
   75% {
-    transform: scale(.96) translateY(0) rotate(-.5deg);
-    opacity: 1
+    transform: scale(.96) rotate(-.5deg)
   }
 
   100% {
-    transform: scale(1) translateY(0) rotate(0deg);
+    transform: scale(1) rotate(0);
     opacity: 1
   }
 }
@@ -51,11 +52,11 @@
   }
 
   80% {
-    transform: scale(.94) rotate(0deg)
+    transform: scale(.94)
   }
 
   100% {
-    transform: scale(1) rotate(0deg)
+    transform: scale(1)
   }
 }
 
@@ -99,12 +100,12 @@
 
   60% {
     opacity: 1;
-    transform: scale(1.02) translateY(0)
+    transform: scale(1.02)
   }
 
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0)
+    transform: scale(1)
   }
 }
 
@@ -137,12 +138,12 @@
   }
 
   80% {
-    transform: translate(-50%, -50%) scale(.98) rotate(0deg)
+    transform: translate(-50%, -50%) scale(.98)
   }
 
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(0deg)
+    transform: translate(-50%, -50%) scale(1)
   }
 }
 
@@ -154,18 +155,18 @@
 
   60% {
     opacity: 1;
-    transform: scale(1.08) translateY(0) rotate(.5deg)
+    transform: scale(1.08) rotate(.5deg)
   }
 
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0) rotate(0deg)
+    transform: scale(1)
   }
 }
 
 @keyframes wiggleSaveExtra {
   0% {
-    transform: scale(1) rotate(0deg)
+    transform: scale(1) rotate(0)
   }
 
   25% {
@@ -181,13 +182,13 @@
   }
 
   100% {
-    transform: scale(1) rotate(0deg)
+    transform: scale(1)
   }
 }
 
 @keyframes wiggleAddExtra {
   0% {
-    transform: scale(1) rotate(0deg)
+    transform: scale(1) rotate(0)
   }
 
   25% {
@@ -203,7 +204,7 @@
   }
 
   100% {
-    transform: scale(1) rotate(0deg)
+    transform: scale(1)
   }
 }
 
@@ -221,12 +222,7 @@
   }
 }
 
-/* ===== DRAFT - Gray, NOT green ===== */
-.chat-last-message.is-draft {
-  color: #9a9a9a !important;
-  font-style: italic !important
-}
-
+/* ===== DRAFT - Gray, ONLY extra bits, base in Main ===== */
 .chat-last-message.is-draft::before {
   content: 'Draft: ';
   color: #9a9a9a;
@@ -253,23 +249,6 @@
   background: #9a9a9a
 }
 
-#msgInput.has-draft {
-  border-color: rgba(255, 255, 255, .25)
-}
-
-.draft-clear-btn {
-  display: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, .12);
-  color: #fff;
-  place-items: center;
-  cursor: pointer;
-  flex-shrink: 0
-}
-
 .draft-clear-btn.show {
   display: grid
 }
@@ -278,123 +257,13 @@
   animation: wiggleSaveExtra .35s ease
 }
 
-.draft-clear-btn i,
-.draft-clear-btn svg {
-  width: 14px;
-  height: 14px
-}
-
-/* ===== STICKER + VOICE LOADING - Small like WhatsApp ===== */
-.sticker-media-wrap {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center
-}
-
-.sticker-bubble {
-  max-width: 120px !important;
-  background: transparent !important;
-  border: none !important;
-  padding: 2px !important
-}
-
-.sticker-bubble img,
-.sticker-bubble video {
-  width: 96px !important;
-  height: 96px !important;
-  max-width: 96px !important;
-  max-height: 96px !important;
-  object-fit: contain !important
-}
-
-.sticker-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  z-index: 3;
-  background: rgba(0, 0, 0, .25);
-  border-radius: 12px
-}
-
-.sticker-bubble.is-loading img,
-.sticker-bubble.is-loading video {
-  filter: blur(6px) brightness(.6)
-}
-
-.voice-play-wrap {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center
-}
-
-.voice-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  backdrop-filter: none;
-  z-index: 2
-}
-
-.voice-loading .media-loading-circle {
-  width: 36px;
-  height: 36px
-}
-
-.voice-loading .media-loading-circle i,
-.voice-loading .media-loading-circle svg {
-  width: 16px;
-  height: 16px
-}
-
-.voice-loading .media-loading-percent {
-  bottom: -16px;
-  font-size: 9px
-}
-
-.voice-bubble.is-loading .voice-play-btn {
-  opacity: 0;
-  pointer-events: none
-}
-
-.voice-bubble.is-loading .voice-wave {
-  opacity: .35
-}
-
+/* ===== Loading - ONLY blur, base in Main ===== */
 .image-bubble.is-loading img,
 .video-bubble.is-loading video {
   filter: blur(6px) brightness(.6)
 }
 
-/* ===== GROUP vs NORMAL - 1-1 hides group bits ===== */
-.chat-background.is-group .mood-float {
-  display: none !important
-}
-
-.chat-background.is-group .chat-online-dot {
-  display: none !important
-}
-
-.chat-background.is-group .profile-border {
-  border-radius: 14px !important
-}
-
-.chat-background:not(.is-group) .group-msg-ava,
-.chat-background:not(.is-group) .group-msg-name {
-  display: none !important
-}
-
-.chat-background.is-group .msg-row.receiver.group-msg .group-msg-ava {
-  display: grid !important
-}
-
+/* ===== TAIL - RESTORED, DO NOT REMOVE ===== */
 .receiver-bubble::before,
 .receiver-bubble::after,
 .sender-bubble::before,
@@ -402,20 +271,9 @@
   display: block
 }
 
-.deleted-bubble::before,
-.deleted-bubble::after,
-.typing-bubble::before,
-.typing-bubble::after,
-.call-bubble::before,
-.call-bubble::after {
-  display: none !important
-}
-
-/* ===== PLUS MENU ===== */
+/* ===== PLUS MENU - bounce only, base in Main ===== */
 .plus-pill-menu {
-  position: absolute;
   bottom: 74px;
-  left: 12px;
   z-index: 30
 }
 
@@ -450,11 +308,33 @@
   animation: pillCloseExtra .25s ease forwards
 }
 
-/* ===== SELECT CIRCLE ===== */
+/* ===== ONE SELECT / DELETE FLOW - SAME FOR HOLD DELETE + SELECT ===== */
+/* Hold Pill Delete -> enterSelectMode() -> same as Select Messages */
+/* Header: hide profile, show ONLY X + Count. Bottom: hide input, show Delete Bar. */
+.chat-background.select-mode .chat-input-bar,
+.chat-background.select-mode .reply-preview,
+.chat-background.select-mode .plus-pill-menu,
+.chat-background.select-mode .sticker-border-panel,
+.chat-background.select-mode .scroll-down-btn {
+  display: none !important;
+}
+
+.chat-background.select-mode .delete-action-bar {
+  display: flex !important;
+}
+
+.chat-background.select-mode .chat-messages,
+.chat-background.select-mode-active .chat-messages {
+  filter: none !important;
+  pointer-events: auto !important;
+  overflow-y: auto !important;
+}
+
+.msg-row.select-mode {
+  pointer-events: auto !important
+}
+
 .select-circle {
-  width: 22px;
-  height: 22px;
-  border: 2px solid rgba(255, 255, 255, .4);
   transform: scale(0)
 }
 
@@ -463,39 +343,20 @@
 }
 
 .msg-row.selected .select-circle {
-  background: #0a84ff;
-  border-color: #0a84ff;
   animation: selectPopExtra .3s cubic-bezier(.34, 1.56, .64, 1)
 }
 
-/* ===== SELECT MODE - No blur ===== */
-.chat-background.select-mode .chat-messages,
-.chat-background.select-mode-active .chat-messages {
-  overflow-y: auto !important;
-  pointer-events: auto !important;
-  filter: none !important
+.msg-row.selected .bubble {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px
 }
 
-.msg-row.select-mode {
-  pointer-events: auto !important
-}
-
-.chat-background.select-mode .profile-headerchatBackground,
-.chat-background.select-mode-active .profile-headerchatBackground,
-.chat-background.select-mode .chat-input-bar,
-.chat-background.select-mode-active .chat-input-bar,
-.chat-background.select-mode .chat-messages,
-.chat-background.select-mode-active .floating-date,
-.chat-background.select-mode-active .scroll-down-btn {
-  filter: none !important
-}
-
-/* ===== SELECT HEADER - Only X + Count ===== */
+/* Header X + Count - ONE place */
 .profile-headerchatBackground.select-mode-active {
   display: flex !important;
   justify-content: flex-start !important;
   align-items: center !important;
-  gap: 0 !important
+  gap: 0 !important;
 }
 
 .profile-headerchatBackground.select-mode-active .profile-extraBorder {
@@ -507,16 +368,7 @@
   align-items: center !important;
   gap: 10px !important;
   flex: 1 !important;
-  justify-content: flex-start !important
-}
-
-.profile-headerchatBackground.select-mode-active .calls.hide-calls {
-  display: flex !important
-}
-
-.calls.hide-calls .phone-call,
-.calls.hide-calls .video-call {
-  display: none !important
+  justify-content: flex-start !important;
 }
 
 .selected-pill.show {
@@ -527,11 +379,14 @@
   transform: scale(.88)
 }
 
-.header-delete-btn {
+/* Delete Bar scope - ONLY extra scope Main no get */
+/* Main already handles receiver-only / mixed / sender-only */
+/* Extra: sender-many = hide Delete for me, keep Delete for everyone */
+.delete-action-bar[data-scope="sender-many"] .delete-opt[data-delete="me"] {
   display: none !important
 }
 
-/* ===== STICKER PANEL - Bigger panel, smaller stickers ===== */
+/* ===== STICKER PANEL - bounce + scroll-btn lift only, size in Main ===== */
 .sticker-border-panel.show {
   animation: stickerPanelBounceExtra .45s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -546,23 +401,6 @@
 
 .sticker-item:active {
   transform: scale(.92)
-}
-
-.sticker-item img,
-.sticker-item video {
-  width: 56px !important;
-  height: 56px !important;
-  max-width: 56px !important;
-  max-height: 56px !important;
-  object-fit: contain !important;
-  display: block;
-  border-radius: 10px
-}
-
-.sticker-item video {
-  width: 56px !important;
-  height: 56px !important;
-  object-fit: contain !important
 }
 
 .sticker-add-box:active {
@@ -584,25 +422,10 @@
   .chat-background.sticker-open .chat-messages {
     padding-bottom: 0 !important
   }
-
-  .sticker-bubble img,
-  .sticker-bubble video {
-    width: 88px !important;
-    height: 88px !important;
-    max-width: 88px !important;
-    max-height: 88px !important
-  }
-
-  .sticker-media-wrap {
-    width: 88px;
-    height: 88px
-  }
 }
 
-/* ===== STICKER SELECT MODE - Blue low opacity ===== */
+/* ===== STICKER SELECT MODE - layout only, base in Main ===== */
 .chat-sticker-select-mode {
-  background: rgba(10, 132, 255, .12) !important;
-  backdrop-filter: blur(12px);
   z-index: 50
 }
 
@@ -629,12 +452,6 @@
   height: 72px
 }
 
-.sticker-select-grid .sticker-item img,
-.sticker-select-grid .sticker-item video {
-  width: 56px !important;
-  height: 56px !important
-}
-
 .sticker-item.selectable.selected {
   outline: 2px solid #0a84ff;
   background: rgba(10, 132, 255, .18);
@@ -650,7 +467,7 @@
   transform: scale(.88)
 }
 
-/* ===== FILE PREVIEW ===== */
+/* ===== FILE PREVIEW - bounce only ===== */
 .image-preview-overlay.show {
   animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -659,17 +476,12 @@
   transform: scale(.88)
 }
 
-#previewImage {
+#previewImage,
+#previewVideo {
   max-width: 90%;
   max-height: 60vh;
   border-radius: 16px;
   object-fit: contain
-}
-
-#previewVideo {
-  max-width: 90%;
-  max-height: 60vh;
-  border-radius: 16px
 }
 
 .preview-send-btn:active {
@@ -703,16 +515,13 @@
   border: 1px solid rgba(255, 255, 255, .15)
 }
 
-/* ===== SEND FILE vs CREATE STICKER - Different backgrounds ===== */
+/* ===== SEND FILE vs CREATE STICKER - Different backgrounds ONLY ===== */
 .send-file-bg {
   background: #0E0E0E !important;
   border-top: 1px solid rgba(255, 255, 255, .08) !important
 }
 
-.send-file-bg .contact-info-top {
-  background: #0E0E0E !important
-}
-
+.send-file-bg .contact-info-top,
 .send-file-bg .send-file-center {
   background: #0E0E0E !important
 }
@@ -746,7 +555,7 @@
   display: none !important
 }
 
-/* ===== CREATE STICKER - Tall canvas, 3s NOT 6s ===== */
+/* ===== CREATE STICKER - Tall canvas, 6s NOT 3s - FIXED ===== */
 .create-sticker-page {
   transform: translateY(100%);
   transition: transform .45s cubic-bezier(.34, 1.56, .64, 1)
@@ -796,66 +605,17 @@
   font-weight: 600
 }
 
-/* ===== TYPING - Group DARK ===== */
-.chat-background:not(.is-group) #typingIndicator {
-  display: flex !important
-}
+/* JS must use 6s: trim max 6, label "0.0s - 6.0s (max 6s)", cutting "Cutting video to 6s..." */
 
-.chat-background:not(.is-group) #groupTypingIndicator {
-  display: none !important
-}
-
-.chat-background:not(.is-group) .group-typing-avatars {
-  display: none !important
-}
-
-.chat-background.is-group #typingIndicator {
-  display: none !important
-}
-
-.chat-background.is-group #groupTypingIndicator {
-  display: flex !important;
-  align-items: flex-end !important;
-  gap: 8px !important
-}
-
-.typing-bubble.group {
-  background: #202c33 !important;
-  border-radius: 18px !important
-}
-
-.group-typing-row {
-  display: flex !important;
-  align-items: flex-end !important;
-  gap: 8px !important
-}
-
-.group-typing-avatars {
-  display: flex;
-  align-items: center
-}
-
-.gt-avatar {
-  border: 2px solid #fff
-}
-
-/* ===== VOICE ===== */
+/* ===== VOICE - active only ===== */
 .voice-cancel:active,
 .voice-stop:active,
-.voice-send:active {
-  transform: scale(.88)
-}
-
+.voice-send:active,
 .voice-play-btn:active {
   transform: scale(.88)
 }
 
-.voice-bubble .media-loading-overlay {
-  position: absolute;
-  inset: 0
-}
-
-/* ===== HOLD PILL - Focus mode blur ===== */
+/* ===== HOLD PILL - Focus mode blur, base in Main ===== */
 .chat-background.focus-mode .profile-headerchatBackground,
 .chat-background.focus-mode .chat-messages,
 .chat-background.focus-mode .chat-input-bar,
@@ -931,34 +691,19 @@
   border: none !important
 }
 
-.popped-clone .sticker-bubble img,
-.popped-clone .sticker-bubble video {
-  width: 96px !important;
-  height: 96px !important
-}
-
 .emoji-react-bar.show {
   animation: emojiBarBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1)
-}
-
-.message-action-pill button[data-action="copy"][hidden],
-.message-action-pill button[data-action="save"][hidden] {
-  display: none !important
 }
 
 .toast.show {
   animation: pillBouncePlus .4s cubic-bezier(.34, 1.56, .64, 1)
 }
 
-.msg-row:active .popped-message-container {
-  display: none
-}
-
 .popped-message-container.active {
   display: flex !important
 }
 
-/* ===== EMOJI / REACTION ===== */
+/* ===== EMOJI / REACTION - animation only ===== */
 .emoji-picker-panel.show {
   animation: stickerSelectBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -971,15 +716,11 @@
   animation: pillBouncePlus .3s cubic-bezier(.34, 1.56, .64, 1)
 }
 
-.msg-reaction-badge {
-  cursor: pointer
-}
-
 .msg-reaction-badge:active {
   transform: scale(.9)
 }
 
-/* ===== GROUP MEMBER + ADD-TO-GROUPS - Kept for V2 ===== */
+/* ===== GROUP MEMBER - V2 kept, only extra bits ===== */
 .group-member-row,
 .add-group-row {
   border-top: 1px solid rgba(255, 255, 255, .06)
@@ -1052,13 +793,6 @@
   overflow: hidden
 }
 
-.group-member-name,
-.add-group-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
 .group-member-sub,
 .add-group-sub {
   color: #888;
@@ -1087,8 +821,7 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: transform .15s ease
+  flex-shrink: 0
 }
 
 .add-group-add-btn:active {
@@ -1102,12 +835,7 @@
   cursor: not-allowed
 }
 
-.add-group-row:has(input:checked) {
-  border-color: #0a84ff;
-  background: rgba(10, 132, 255, .12)
-}
-
-/* ===== FFMPEG / CUTTING ===== */
+/* ===== FFMPEG / CUTTING - animation only ===== */
 #ffmpegLoader.show {
   animation: pillBouncePlus .35s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -1120,7 +848,7 @@
   transition: width .2s linear
 }
 
-/* ===== CONTACT / GROUP ===== */
+/* ===== CONTACT / GROUP - small overrides only ===== */
 .share-thought-border,
 #shareThoughtBox {
   display: none !important
@@ -1134,14 +862,6 @@
 .preview-action-dark svg {
   stroke-width: 2.8 !important;
   color: #fff !important
-}
-
-.preview-about-text {
-  color: #fff !important
-}
-
-.preview-about-text.long-text {
-  -webkit-line-clamp: 2 !important
 }
 
 #groupAboutText {
@@ -1165,24 +885,7 @@
   color: #aaa
 }
 
-/* ===== DELETE BAR - Everyone hidden for other person ===== */
-.delete-action-bar[data-scope="receiver-only"] .delete-opt[data-delete="everyone"] {
-  display: none !important
-}
-
-.delete-action-bar[data-scope="sender-many"] .delete-opt[data-delete="me"] {
-  display: none !important
-}
-
-.delete-action-bar[data-scope="mixed"] .delete-opt[data-delete="everyone"] {
-  display: none !important
-}
-
-/* ===== INPUT 2000 LIMIT + TAKEOVERS ===== */
-.input-takeover[hidden] {
-  display: none !important
-}
-
+/* ===== INPUT + TAKEOVERS - state only, base in Main ===== */
 .chat-background.is-blocked .chat-input-bar {
   display: none !important
 }
@@ -1216,20 +919,15 @@
   opacity: 1
 }
 
-/* ===== INCOMING / NOTIFY ===== */
+/* ===== INCOMING / NOTIFY / CALL / WAITLIST - animation only ===== */
 .konnekt-incoming-tile.show {
   animation: drawBounce .35s cubic-bezier(.16, 1, .3, 1)
-}
-
-.ios-notify {
-  cursor: pointer
 }
 
 .ios-notify:active {
   transform: translateX(-50%) scale(.97)
 }
 
-/* ===== CALL / WAITLIST ===== */
 .konnekt-call-overlay.show {
   animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -1242,18 +940,7 @@
   animation: spin 1.2s linear infinite
 }
 
-/* ===== CHAT LIST hooks ===== */
-.chat-item.hidden-by-search,
-.chat-item.hidden-by-tab {
-  display: none !important
-}
-
-.chat-load-list.is-empty-mobile .chat-tabs,
-.chat-load-list.is-empty-mobile .chat-list {
-  display: none !important
-}
-
-/* ===== MOBILE - Extra only ===== */
+/* ===== MOBILE - Extra only, Main owns layout ===== */
 @media (max-width:768px) {
   .chat-input-bar {
     z-index: 80 !important
@@ -1288,15 +975,6 @@
     z-index: 200
   }
 
-  .create-sticker-page {
-    background: linear-gradient(180deg, #141414 0%, #101A26 55%, #0A0F16 100%) !important
-  }
-
-  .send-file-bg {
-    background: #0E0E0E !important
-  }
-
-  /* FIX: Call = full screen, sidebar hidden */
   body.call-active .chat-load-list,
   body.call-active .chat-right-wrap {
     display: none !important

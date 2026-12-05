@@ -178,17 +178,14 @@
 
 
     <!-- ========== PAGE: CHATS - Main wrapper ========== -->
+    <!-- ========== PAGE: CHATS - Main wrapper ========== -->
     <div id="pageChats">
 
       <!-- ========== LEFT: CHAT LIST ========== -->
       <div class="chat-load-list" id="chatLoadList">
-
-        <!-- TOP BAR: Fixed, no move on scroll -->
         <div class="start-up" id="mobileTopBar">
           <p class="app-name">KONNEKT</p>
-          <!-- Chats label: shows center when you scroll -->
           <p class="app-chats-mid" id="midChatsText">Chats</p>
-          <!-- New Chat button: opens instantly -->
           <button class="start-chat-btn" id="openNewChatBtn" data-open-new-chat>
             <i data-lucide="plus" class="start-chat-icon"></i>
             <div class="new-chat-text">
@@ -197,13 +194,11 @@
           </button>
         </div>
 
-        <!-- Search chats -->
         <div class="search-wrap" id="chatListSearchWrap">
           <input type="text" placeholder=" search @username or start new chat" class="search-chat" id="searchChatInput">
           <i data-lucide="search" class="search-chat-icon"></i>
         </div>
 
-        <!-- Incoming call tile in list -->
         <div class="konnekt-incoming-tile" id="incomingTileList" hidden>
           <img class="konnekt-incoming-ava" id="incomingAvaList" src="konnekt-10-img.png" alt="">
           <div class="konnekt-incoming-info">
@@ -216,7 +211,6 @@
           </div>
         </div>
 
-        <!-- Tabs: Groups hidden for V1 -->
         <div class="chat-tabs" id="chatTabs">
           <button class="tab-btn active" data-tab="all">All</button>
           <button class="tab-btn" data-tab="chats">Chats</button>
@@ -225,7 +219,6 @@
 
         <p class="chat-list" id="chatListTitle">All Chats</p>
 
-        <!-- Empty state mobile -->
         <div class="chat-empty-state-mobile" id="chatEmptyStateMobile" hidden>
           <div class="chat-empty-card">
             <div class="chat-empty-icon">
@@ -243,17 +236,14 @@
             </div>
             <div class="chat-empty-bottom">
               <button class="chat-empty-start-btn" id="emptyStartChatBtnMobile">Start Chat</button>
-              <!-- HIDDEN: Group button for V2 -->
               <button class="chat-empty-start-btn hide-group" id="emptyCreateGroupBtnMobile" hidden>Create
                 Group</button>
             </div>
           </div>
         </div>
 
-        <!-- Chat list: only this scrolls on mobile -->
+        <!-- Chat list: only this scrolls -->
         <div class="chat-items-list" id="chatContainer">
-
-          <!-- 1-1 Chat: Joshua -->
           <div class="chat-item active" data-type="chat" data-user-id="1" data-username="johndoe" data-chat="joshua"
             data-has-image="true">
             <div class="chat-avatar has-image" data-name="Joshua dayo"><img src="konnekt-10-img.png" alt=""><span
@@ -266,10 +256,8 @@
                 <p class="chat-last-message">Hey, are you free today? Let's link</p><span class="chat-unread">3</span>
               </div>
             </div>
-            <span class="chat-blocked-tag" hidden>Blocked</span>
           </div>
 
-          <!-- 1-1 Chat: Alex -->
           <div class="chat-item unread" data-type="chat" data-user-id="3" data-username="alex" data-chat="alex"
             data-has-image="false">
             <div class="chat-avatar" data-name="Alex"><span class="avatar-initials">AL</span></div>
@@ -278,13 +266,11 @@
                 <p class="chat-name">Alex</p><span class="chat-date">Mon</span>
               </div>
               <div class="chat-bottom-row">
-                <p class="chat-last-message">Hdhdhdhdjjdjdjdjdjdjdjdjdjdjdjdjd</p><span class="chat-unread">3</span>
+                <p class="chat-last-message">Hdhdhdhdjjdjdjdjdjdjdjdjdjdjdjdjdjd</p><span class="chat-unread">3</span>
               </div>
             </div>
-            <span class="chat-blocked-tag" hidden>Blocked</span>
           </div>
 
-          <!-- 1-1 Chat: Faith, deleted preview -->
           <div class="chat-item" data-type="chat" data-user-id="4" data-username="faith_mike" data-chat="faith"
             data-has-image="false">
             <div class="chat-avatar" data-name="Faith Mike"><span class="avatar-initials">FM</span></div>
@@ -297,11 +283,10 @@
                     class="deleted-preview-icon"></i><span>This message was deleted</span></p>
               </div>
             </div>
-            <span class="chat-blocked-tag" hidden>Blocked</span>
           </div>
 
-          <!-- Blocked chat: blur + Blocked tag -->
-          <div class="chat-item blocked-item" data-type="chat" data-user-id="5" data-username="faith_blocked"
+          <!-- FIX: Blocked chat in CHAT LIST has NO border / NO Blocked tag. JS will show takeover inside chat. -->
+          <div class="chat-item" data-type="chat" data-user-id="5" data-username="faith_blocked"
             data-chat="faith_blocked" data-blocked="true" data-has-image="false">
             <div class="chat-avatar" data-name="Faith Mike"><span class="avatar-initials">FM</span></div>
             <div class="chat-info">
@@ -309,13 +294,11 @@
                 <p class="chat-name">Faith Mike</p><span class="chat-date">8:00 AM</span>
               </div>
               <div class="chat-bottom-row">
-                <p class="chat-last-message">You blocked this contact</p>
+                <p class="chat-last-message" data-draft-for="5">You blocked this contact</p>
               </div>
             </div>
-            <span class="chat-blocked-tag">Blocked</span>
           </div>
 
-          <!-- HIDDEN: Groups for V2 - code kept, UI hidden -->
           <div class="chat-item group unread hide-group" data-type="group" data-group-id="g1" data-chat="design"
             data-has-image="true">
             <div class="chat-avatar group-avatar has-image" data-name="Design Team"><img src="konnekt-10-img.png"
@@ -341,14 +324,11 @@
               </div>
             </div>
           </div>
-
         </div>
       </div>
 
       <!-- ========== RIGHT WRAP ========== -->
       <div class="chat-right-wrap" id="chatRightWrap">
-
-        <!-- Empty state desktop -->
         <div class="chat-empty-state" id="chatEmptyState">
           <div class="chat-empty-card">
             <div class="chat-empty-icon">
@@ -366,16 +346,13 @@
             </div>
             <div class="chat-empty-bottom">
               <button class="chat-empty-start-btn" id="emptyStartChatBtn">Start Chat</button>
-              <!-- HIDDEN: Group for V2 -->
               <button class="chat-empty-start-btn hide-group" id="emptyCreateGroupBtn" hidden>Create Group</button>
             </div>
           </div>
         </div>
 
-        <!-- ========== CHAT BACKGROUND: 1-1 ONLY ========== -->
+        <!-- ========== CHAT BACKGROUND ========== -->
         <div class="chat-background" id="chatBackground" hidden>
-
-          <!-- Header: profile + name + call icons -->
           <div class="profile-headerchatBackground" id="chatHeader">
             <div class="profile-extraBorder">
               <button class="arrow-icon" id="closeChatBtn" data-close-chat><i data-lucide="chevron-left"
@@ -384,7 +361,6 @@
                 <button class="profile-open-btn" id="openProfilePreviewBtn"><span class="profile-border has-image"><img
                       src="konnekt-10-img.png" alt="" id="chatHeaderAvatarImg"><span class="profile-text"
                       id="chatHeaderInitials">JD</span></span></button>
-                <!-- Mood pill: playing / recent / typed -->
                 <span class="mood-float" id="moodFloat">
                   <span class="mood-pill-wrapper" id="moodPillWrapper">
                     <span class="mood-pill-mini active" data-state="playing" data-has-card="true"><span>Playing
@@ -407,7 +383,6 @@
                   id="chatHeaderStatus">Online</span><span class="chat-header-typing" id="chatHeaderTyping"
                   hidden>typing...</span></button>
             </div>
-            <!-- Call icons: only for 1-1 -->
             <div class="calls" id="callsIcons">
               <button class="chat-header-action-btn phone-call-btn" id="startOutgoingCallBtn" data-action="call"><i
                   data-lucide="phone" class="phone-call"></i></button>
@@ -418,7 +393,6 @@
             </div>
           </div>
 
-          <!-- Incoming call inside chat -->
           <div class="konnekt-incoming-tile inside-chat" id="incomingTileChat" hidden>
             <img class="konnekt-incoming-ava" id="incomingAvaChat" src="konnekt-10-img.png" alt="">
             <div class="konnekt-incoming-info">
@@ -430,7 +404,6 @@
                   data-lucide="phone"></i></button></div>
           </div>
 
-          <!-- Notify: animates like new message -->
           <div class="ios-notify" id="iosNotifyPreview" data-notify-user="alex" hidden>
             <div class="ios-notify-avatar">JD</div>
             <div class="ios-notify-content"><span class="ios-notify-name">Joshua dayo</span><span
@@ -440,9 +413,7 @@
 
           <div id="floatingDate" class="floating-date">Today</div>
 
-          <!-- Messages list -->
           <div class="chat-messages" id="chatMessages">
-            <!-- New chat: only encryption notice shows -->
             <div class="encryption-notice" id="encryptionNotice"><i data-lucide="lock" class="enc-lock"></i>
               <p>Messages and calls are end-to-end encrypted. No one outside of this chat, not even Konnekt, can read or
                 listen to them. Tap to learn more.</p>
@@ -451,7 +422,6 @@
             <div class="system-msg" data-system="joined"><span>Joshua dayo joined Konnekt</span></div>
             <div class="unread-sep"><span>3 unread messages</span></div>
 
-            <!-- Receiver text -->
             <div class="msg-row receiver" data-message-id="msg1" data-msg-type="text" data-owner="receiver">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -462,7 +432,6 @@
               </div>
             </div>
 
-            <!-- Sender text: clock -> tick -> double tick -> blue -->
             <div class="msg-row sender" data-message-id="msg2" data-msg-type="text" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -473,7 +442,6 @@
               </div>
             </div>
 
-            <!-- Call history rows -->
             <div class="msg-row no-actions call-row" data-message-id="call1">
               <div class="bubble call-bubble missed"><i data-lucide="phone-missed" class="call-icon missed"></i>
                 <div class="call-info"><span>Missed voice call</span><span class="call-time">Tap to call back</span>
@@ -492,7 +460,6 @@
               </div>
             </div>
 
-            <!-- Sender single tick -->
             <div class="msg-row sender" data-message-id="msg4" data-msg-type="text" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -503,7 +470,6 @@
               </div>
             </div>
 
-            <!-- Quoted / reply message -->
             <div class="msg-row receiver" data-message-id="msgQuoted" data-msg-type="text" data-owner="receiver">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -516,7 +482,6 @@
               </div>
             </div>
 
-            <!-- HIDDEN: Group messages for V2 -->
             <div class="msg-row receiver group-msg hide-group" data-message-id="msgGroup1" data-msg-type="text"
               data-owner="receiver">
               <div class="group-msg-avatar"><img src="konnekt-10-img.png" alt=""><span>AL</span></div>
@@ -528,19 +493,8 @@
                   data-reaction-for="msgGroup1"></span>
               </div>
             </div>
-            <div class="msg-row receiver group-msg hide-group" data-message-id="msgGroup2" data-msg-type="text"
-              data-owner="receiver">
-              <div class="group-msg-avatar no-image" data-name="Faith Mike"><span>FM</span></div>
-              <div class="select-circle"><i data-lucide="check"></i></div>
-              <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
-              <div class="bubble receiver-bubble"><span class="group-msg-name">Faith Mike</span>
-                <p class="msg-text">Group message from Faith, no pic - name + colour</p><span
-                  class="msg-meta right-meta"><span class="msg-time">9:44 AM</span></span><span
-                  class="msg-reaction-badge" data-reaction-for="msgGroup2"></span>
-              </div>
-            </div>
 
-            <!-- Image with caption -->
+            <!-- FIX: Image + caption INSIDE same bubble. Caption is under image, not separate message. -->
             <div class="msg-row sender" data-message-id="msg6" data-msg-type="image" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -559,11 +513,11 @@
                 </div>
                 <div class="img-caption-wrap">
                   <p class="img-caption-text">This is caption under image</p>
-                </div><span class="msg-reaction-badge" data-reaction-for="msg6"></span>
+                </div>
+                <span class="msg-reaction-badge" data-reaction-for="msg6"></span>
               </div>
             </div>
 
-            <!-- Video with caption -->
             <div class="msg-row sender" data-message-id="msg6-video" data-msg-type="video" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -584,11 +538,12 @@
                 </div>
                 <div class="img-caption-wrap">
                   <p class="img-caption-text">Video caption example</p>
-                </div><span class="msg-reaction-badge" data-reaction-for="msg6-video"></span>
+                </div>
+                <span class="msg-reaction-badge" data-reaction-for="msg6-video"></span>
               </div>
             </div>
 
-            <!-- Voice note: real audio, same ticks as text -->
+            <!-- FIX: Voice has centered loading overlay, same as image/sticker -->
             <div class="msg-row sender" data-message-id="msgVoice1" data-msg-type="voice" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -614,7 +569,7 @@
               </div>
             </div>
 
-            <!-- Sticker -->
+            <!-- FIX: Sticker has centered loading overlay -->
             <div class="msg-row sender" data-message-id="msg7" data-msg-type="sticker" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -635,7 +590,6 @@
               </div>
             </div>
 
-            <!-- Long text: cut after 4 lines -->
             <div class="msg-row sender" data-message-id="msg-long" data-msg-type="text" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -651,7 +605,6 @@
               </div>
             </div>
 
-            <!-- Deleted messages -->
             <div class="msg-row sender deleted-row" data-message-id="msgDeleted1" data-owner="sender">
               <div class="bubble deleted-bubble"><i data-lucide="trash-2"></i>
                 <p>This message was deleted</p>
@@ -662,49 +615,18 @@
                 <p>This message was deleted</p>
               </div>
             </div>
-
             <div class="system-msg" data-system="encrypted"><span>Messages are end-to-end encrypted</span></div>
 
-            <!-- HIDDEN: Group system messages for V2 -->
-            <div class="system-msg hide-group" data-system="group-added"><span>Admin Faith added John</span></div>
-            <div class="system-msg hide-group" data-system="group-added-group"><span>Dev Squad group members added to
-                Connect group</span></div>
-            <div class="system-msg hide-group" data-system="admin-added"><span>Admin Josh added @faith_mike as
-                admin</span></div>
-            <div class="system-msg hide-group" data-system="admin-dismissed" hidden><span>@faith_mike has been dismissed
-                as admin</span></div>
-            <div class="system-msg hide-group" data-system="admin-removed" hidden><span>@faith_mike has been removed by
-                Admin Josh</span></div>
-            <div class="system-msg hide-group" data-system="admin-allow-change" hidden><span>Admin allows user to change
-                group info</span></div>
-            <div class="system-msg hide-group" data-system="admin-left" hidden><span>@you left the group</span></div>
-            <div class="system-msg hide-group" data-system="admin-deleted" hidden><span>Admin deleted this
-                message</span></div>
-
-            <!-- Typing: 1-1 only, one bubble -->
             <div class="msg-row receiver typing-row no-actions show always-show" id="typingIndicator">
               <div class="bubble typing-bubble">
                 <div class="typing-dots"><span></span><span></span><span></span></div>
               </div>
             </div>
-
-            <!-- HIDDEN: Group typing for V2 -->
-            <div class="msg-row receiver typing-row no-actions group-typing-row hide-group" id="groupTypingIndicator"
-              style="display:none">
-              <div class="group-typing-avatars">
-                <div class="gt-avatar no-image" data-name="Joshua dayo"><span>JD</span></div>
-                <div class="gt-avatar has-image"><img src="konnekt-10-img.png" alt=""></div>
-              </div>
-              <div class="bubble typing-bubble group">
-                <div class="typing-dots"><span></span><span></span><span></span></div>
-              </div>
-            </div>
           </div>
 
-          <!-- Focus overlay for popped message -->
           <div class="message-focus-overlay" id="messageFocusOverlay"></div>
 
-          <!-- Popped message + actions -->
+          <!-- FIX: Hold pill - no native copy. JS will preventDefault + user-select none on .msg-row -->
           <div class="popped-message-container always-middle" id="poppedMessageContainer">
             <div class="emoji-react-bar" id="emojiReactBar"><button data-emoji="❤️">❤️</button><button
                 data-emoji="😂">😂</button><button data-emoji="😮">😮</button><button data-emoji="😢">😢</button><button
@@ -723,7 +645,6 @@
             </div>
           </div>
 
-          <!-- Emoji picker -->
           <div class="emoji-picker-panel" id="emojiPickerPanel">
             <div class="emoji-picker-header"><span>Emoji</span><button id="emojiPickerClose"><i
                   data-lucide="x"></i></button></div>
@@ -734,11 +655,9 @@
               data-reaction-action="add">Add</button>
           </div>
 
-          <!-- Scroll down button -->
           <button class="scroll-down-btn" id="scrollDownBtn" hidden><i data-lucide="chevron-down"></i><span
               class="scroll-new-count" id="scrollNewCount">0</span></button>
 
-          <!-- Reply preview -->
           <div class="reply-preview" id="replyPreview">
             <div class="reply-preview-line"></div><img id="replyPreviewThumb" class="reply-thumb" style="display:none"
               alt="">
@@ -747,7 +666,6 @@
               id="replyPreviewClose"><i data-lucide="x"></i></button>
           </div>
 
-          <!-- Plus menu: send file / sticker / camera -->
           <div class="plus-pill-menu" id="plusPillMenu">
             <button class="pill-btn" data-action="send-file"><i data-lucide="file-image"></i><span>Send
                 file</span></button>
@@ -756,7 +674,7 @@
             <button class="pill-btn" data-action="camera"><i data-lucide="camera"></i><span>Camera</span></button>
           </div>
 
-          <!-- Sticker panel: under input, no blur -->
+          <!-- FIX: Sticker panel - small + scrollable. CSS will center on desktop, bottom on mobile. Opens from #emojiStickerBtn -->
           <div class="sticker-border-panel" id="stickerBorderPanel">
             <div class="sticker-panel-header">
               <div class="panel-drag"></div><span class="sticker-panel-title">Stickers</span><button
@@ -767,7 +685,6 @@
               </button></div>
           </div>
 
-          <!-- Input bar: 1-1 chat -->
           <div class="chat-input-bar chat-input-instant" id="chatInputBar">
             <button class="input-plus-btn" id="inputPlusBtn"><i data-lucide="plus"></i></button>
             <div class="input-pill" id="inputPill"><button class="emoji-sticker-btn" id="emojiStickerBtn"><i
@@ -778,34 +695,20 @@
                 data-lucide="arrow-up" class="icon-send"></i></button>
           </div>
 
-          <!-- Block takeover: replaces input when blocked -->
+          <!-- FIX: Block takeover - Your exact flow: You blocked this contact / Delete + Unblock -->
           <div class="input-takeover blocked-takeover" id="blockedTakeover" hidden>
             <p class="blocked-takeover-text">You blocked this contact</p>
             <p class="blocked-takeover-sub">You blocked <span id="blockedName">Faith</span></p>
-            <div class="blocked-takeover-actions"><button class="blocked-action-btn unblock"
-                id="unblockBtn">Unblock</button><button class="blocked-action-btn delete"
-                id="blockedDeleteBtn">Delete</button></div>
+            <div class="blocked-takeover-actions"><button class="blocked-action-btn delete"
+                id="blockedDeleteBtn">Delete</button><button class="blocked-action-btn unblock"
+                id="unblockBtn">Unblock</button></div>
           </div>
 
-          <!-- HIDDEN: Group takeovers for V2 -->
-          <div class="input-takeover admin-takeover hide-group" id="adminOnlyTakeover" hidden>
-            <p><i data-lucide="shield"></i> Only admins can send messages</p>
-          </div>
-          <div class="input-takeover group-gone-takeover hide-group" id="groupGoneTakeover" hidden>
-            <p class="takeover-title">This group does not exist anymore</p>
-          </div>
-          <div class="input-takeover group-no-access-takeover hide-group" id="groupNoAccessTakeover" hidden>
-            <p class="takeover-title">You no longer have access to this group</p>
-            <p class="takeover-sub">You can no longer send messages in this group</p>
-          </div>
-
-          <!-- Select: Delete for me / everyone -->
           <div class="delete-action-bar" id="deleteActionBar"><button class="delete-opt" data-delete="me"><i
                 data-lucide="trash"></i><span>Delete for me</span></button><button class="delete-opt"
               data-delete="everyone" id="deleteForEveryoneBtn"><i data-lucide="trash-2"></i><span>Delete for
                 everyone</span></button></div>
 
-          <!-- Add sticker: blue, low opacity -->
           <div class="chat-sticker-select-mode" id="chatStickerSelectMode">
             <div class="sticker-select-header">
               <h4>Select from chat</h4><button id="stickerSelectClose"><i data-lucide="x"></i></button>
@@ -818,7 +721,6 @@
             </div>
           </div>
 
-          <!-- Send File: own background, chat hidden -->
           <div class="send-file-bg" id="sendFileBg" hidden>
             <div class="contact-info-top"><button class="contact-back-btn" data-close-send-file><i
                   data-lucide="arrow-left"></i></button>
@@ -831,7 +733,7 @@
             </div>
           </div>
 
-          <!-- Image preview -->
+          <!-- FIX: Image preview - click image opens this, caption bar = resend with caption -->
           <div class="image-preview-overlay" id="imagePreviewOverlay">
             <div class="preview-blur-bg"></div>
             <div class="preview-header"><button class="preview-close" id="previewClose"><i
@@ -845,7 +747,6 @@
             </div>
           </div>
 
-          <!-- Video full -->
           <div class="video-full-overlay" id="videoFullOverlay">
             <div class="preview-blur-bg"></div>
             <div class="preview-header"><button class="preview-close" id="videoFullClose"><i
@@ -855,14 +756,14 @@
             </div>
           </div>
 
-          <!-- Create Sticker: own background, cut to 3s -->
+          <!-- FIX: Create Sticker - REAL 6s cut, NO #t. Trim 0-6s. Centered + responsive. -->
           <div class="create-sticker-page" id="createStickerPage">
             <div id="ffmpegLoader">
               <div class="ffmpeg-dot"></div><span>Preparing editor...</span>
             </div>
             <div id="cuttingLoader">
               <div class="cut-box">
-                <div class="cut-spinner"></div><span class="cut-text">Cutting video to 3s...</span>
+                <div class="cut-spinner"></div><span class="cut-text">Cutting video to 6s...</span>
                 <div class="cut-bar">
                   <div class="cut-progress"></div>
                 </div>
@@ -890,9 +791,9 @@
                   <div class="trim-track">
                     <div class="trim-progress" id="trimProgress"></div>
                   </div>
-                  <div class="trim-inputs"><input type="range" id="trimStart" min="0" max="10" value="0"
-                      step="0.1"><input type="range" id="trimEnd" min="0" max="10" value="3" step="0.1"></div><span
-                    id="trimLabel">0.0s - 3.0s (max 3s)</span>
+                  <div class="trim-inputs"><input type="range" id="trimStart" min="0" max="6" value="0"
+                      step="0.1"><input type="range" id="trimEnd" min="0" max="6" value="6" step="0.1"></div><span
+                    id="trimLabel">0.0s - 6.0s (max 6s)</span>
                 </div>
                 <div class="create-toolbar"><button id="addTextBtn"><i
                       data-lucide="type"></i><span>Aa</span></button><button id="boldTextBtn"><i
@@ -906,7 +807,6 @@
             </div>
           </div>
 
-          <!-- Voice recording overlay -->
           <div class="voice-recording-overlay" id="voiceRecordingOverlay">
             <div class="voice-rec-content"><button class="voice-cancel" id="voiceCancelBtn"><i
                   data-lucide="x"></i></button>
@@ -922,7 +822,7 @@
             accept="image/*,video/*" capture="environment" hidden>
         </div>
 
-        <!-- ========== CONTACT INFO: 1-1 ========== -->
+        <!-- ========== CONTACT INFO ========== -->
         <div class="contact-info-bg" id="contactInfoBg" hidden>
           <div class="contact-info-top"><button class="contact-back-btn" id="contactInfoBack" data-close-info><i
                 data-lucide="arrow-left"></i></button>
@@ -931,21 +831,18 @@
           </div>
           <div class="contact-info-scroll">
             <div class="contact-info-responsive">
-              <!-- Profile + Share Thought -->
               <div class="contact-round-profile">
                 <div class="thought" id="contactThought"><span class="mood-share-text" id="contactThoughtText">Share
                     your mood</span></div>
                 <div class="first-circle"></div>
-                <div class="second-circle"></div>
-                <img src="konnekt-10-img.png" alt="" id="contactProfileImage"><span
-                  class="contact-round-initials">FM</span>
-                <button class="contact-pic-open" id="contactPicOpen" data-open-full-pic></button>
+                <div class="second-circle"></div><img src="konnekt-10-img.png" alt="" id="contactProfileImage"><span
+                  class="contact-round-initials">FM</span><button class="contact-pic-open" id="contactPicOpen"
+                  data-open-full-pic></button>
                 <div class="contact-mood-pill-fixed" id="contactMoodPill"><span>Share your mood</span></div>
               </div>
               <p class="preview-username-inside" id="contactUsername">Faith Mike</p>
               <p class="contact-id" id="contactIdText">@Faith_mike • ID 234567</p>
               <p class="contact-status" id="contactStatusText">Online</p>
-              <!-- 3 icons: Call / Video / Chat -->
               <div class="contact-actions contact-actions-dark">
                 <button class="preview-action-dark" id="contactCallBtn" data-contact-action="call"><i
                     data-lucide="phone"></i><span>Call</span></button>
@@ -954,15 +851,12 @@
                 <button class="preview-action-dark" id="contactChatBtn" data-contact-action="chat"><i
                     data-lucide="message-circle"></i><span>Chat</span></button>
               </div>
-              <!-- About -->
               <div class="preview-about-border preview-about-dark">
                 <p class="preview-about-label">About <span id="contactAboutName">@Faith_mike</span></p>
                 <p class="preview-about-text" id="contactAboutText">Love God, love life. Building something beautiful.
-                </p>
-                <button class="read-more-btn" data-target="contactAboutText" id="contactAboutReadMore">Read
+                </p><button class="read-more-btn" data-target="contactAboutText" id="contactAboutReadMore">Read
                   More</button>
               </div>
-              <!-- Listen Now: show when playing -->
               <div class="preview-spotify preview-spotify-dark" id="contactSpotify" data-listen-state="playing">
                 <div class="music-bars"><span></span><span></span><span></span><span></span></div>
                 <div>
@@ -972,7 +866,6 @@
                   <p class="preview-spotify-sub" id="contactListenSub">Playing now • Spotify</p>
                 </div>
               </div>
-              <!-- Last Vibe: show when stopped -->
               <div class="preview-spotify preview-spotify-dark" id="contactLastVibe" data-listen-state="last" hidden>
                 <div class="music-bars paused"><span></span><span></span><span></span><span></span></div>
                 <div>
@@ -981,26 +874,12 @@
                   <p class="preview-spotify-sub">Was listening • 2m ago</p>
                 </div>
               </div>
-              <!-- HIDDEN: Common Groups + Add to Groups for V2 -->
-              <div class="contact-section-border contact-section-dark hide-group">
-                <p class="contact-section-title">Common Groups</p>
-                <div id="commonGroupsList">
-                  <p class="contact-empty-text">Design Team, Dev Squad</p>
-                </div>
-              </div>
-              <div class="contact-section-border contact-section-dark hide-group">
-                <p class="contact-section-title">Add to Groups</p>
-                <button class="contact-row-btn" id="openAddToGroupsBtn" data-open-add-groups>Add to Groups <i
-                    data-lucide="chevron-right"></i></button>
-                <button class="contact-row-btn" id="openCreateGroupWithContactBtn">Create Group with Contact <i
-                    data-lucide="chevron-right"></i></button>
-              </div>
-              <!-- Block / Clear / Delete -->
+              <!-- FIX: Contact Info Block / Unblock - ONE button, JS swaps text. Popup asks Yes/No -->
               <div class="contact-section-border contact-section-dark">
                 <button class="contact-row-btn" id="contactClearChatsBtn" data-action="clear">Clear Chats <i
                     data-lucide="chevron-right"></i></button>
-                <button class="contact-row-btn" id="contactBlockBtn" data-action="block">Block <i
-                    data-lucide="chevron-right"></i></button>
+                <button class="contact-row-btn" id="contactBlockBtn" data-action="block"><span
+                    id="contactBlockBtnText">Block</span> <i data-lucide="chevron-right"></i></button>
                 <button class="contact-row-btn danger" id="contactDeleteBtn" data-action="delete">Delete Chat <i
                     data-lucide="chevron-right"></i></button>
                 <div id="contactBlockedActions" hidden><button class="contact-row-btn"
@@ -1010,8 +889,7 @@
             </div>
           </div>
         </div>
-        0
-        <!-- Edit Contact: clean, no Default/Dark -->
+
         <div class="edit-contact-bg" id="editContactBg" hidden>
           <div class="contact-info-top"><button class="contact-back-btn" id="editContactBack" data-close-info><i
                 data-lucide="arrow-left"></i></button>
@@ -1042,211 +920,7 @@
           </div>
         </div>
 
-        <!-- HIDDEN: All Group screens for V2 - code kept -->
-        <div class="add-to-groups-bg hide-group" id="addToGroupsBg" hidden>
-          <div class="contact-info-top"><button class="contact-back-btn" id="addToGroupsClose" data-close-info><i
-                data-lucide="x"></i></button>
-            <p class="contact-info-title">Add to Groups</p><button class="contact-save-top-btn"
-              id="addToGroupsConfirmBtn">Add</button>
-          </div>
-          <div class="nk-search-wrap">
-            <div class="nk-search-box nk-line-only"><i data-lucide="search" class="nk-search-icon"></i><input
-                id="addToGroupsSearch" type="text" placeholder="Search groups"></div>
-          </div>
-          <div class="add-to-groups-list" id="addToGroupsList">
-            <label class="add-group-row"><input type="checkbox" data-group-id="g1"><span
-                class="add-group-ava">DT</span><span class="add-group-name">Design Team</span><span
-                class="add-group-check"><i data-lucide="check"></i></span></label>
-            <label class="add-group-row"><input type="checkbox" data-group-id="g2"><span
-                class="add-group-ava">DS</span><span class="add-group-name">Dev Squad</span><span
-                class="add-group-check"><i data-lucide="check"></i></span></label>
-          </div>
-          <p class="add-to-groups-hint">If button is grey, it means Only admin can add members.</p>
-        </div>
-
-        <div class="group-info-bg hide-group" id="groupInfoBg" hidden>
-          <div class="group-info-top-fixed"><button class="contact-back-btn" id="groupInfoBack" data-close-info><i
-                data-lucide="arrow-left"></i></button>
-            <p class="contact-info-title">Group Info</p><button class="contact-save-top-btn"
-              id="groupInfoSaveBtn">Save</button><button class="qr-mini-btn" id="groupQrBtn" data-open-qr><i
-                data-lucide="qr-code"></i></button>
-          </div>
-          <div class="group-info-scroll" id="groupInfoScroll">
-            <div class="group-info-responsive">
-              <button class="group-info-pic-btn" id="groupPicOpen"><span class="group-info-avatar">DT</span><img
-                  id="groupInfoImage" src="konnekt-10-img.png" alt=""></button>
-              <p class="preview-username-inside" id="groupInfoName">Design Team</p>
-              <p class="contact-id" id="groupInfoIdText">ID: G123456</p>
-              <div class="preview-about-border preview-about-dark group-desc-border">
-                <p class="preview-about-label">About Group</p>
-                <p class="preview-about-text" id="groupInfoDesc">Design Team - We design beautiful products together.
-                </p><button class="read-more-btn" data-target="groupInfoDesc" id="groupAboutReadMore">Read More</button>
-              </div>
-              <p class="group-info-count" id="groupInfoCount">12 members • 3 online</p>
-              <button class="group-edit-btn" id="groupEditBtn"><i data-lucide="pencil"></i><span>Edit</span></button>
-              <div class="group-edit-pill" id="groupEditPill" hidden><button data-group-edit="name"><i
-                    data-lucide="pencil"></i><span>Edit Name</span></button><button data-group-edit="photo"><i
-                    data-lucide="image"></i><span>Edit Photo</span></button><button data-group-edit="about"><i
-                    data-lucide="align-left"></i><span>Edit About</span></button></div>
-              <div class="contact-actions contact-actions-dark">
-                <button class="preview-action-dark" id="groupActionChats" data-group-action="chat"><i
-                    data-lucide="message-circle"></i><span>Chat</span></button>
-                <button class="preview-action-dark" id="groupActionShare" data-group-action="share"><i
-                    data-lucide="share-2"></i><span>Share</span></button>
-                <button class="preview-action-dark" id="groupActionAdd" data-group-action="add"><i
-                    data-lucide="user-plus"></i><span>Add</span></button>
-              </div>
-              <div class="group-tabs-sticky" id="groupTabsSticky"><button class="group-tab-mini active"
-                  data-group-tab="members">Members</button><button class="group-tab-mini" data-group-tab="settings"
-                  data-admin-only="true">Settings</button></div>
-              <div class="group-section" id="groupMembersSection">
-                <div class="contact-section-border contact-section-dark">
-                  <p class="contact-section-title">Members • <span id="groupMembersCount">12</span></p>
-                  <button class="add-member-btn" id="groupAddMemberBtn">Add Member</button>
-                  <button class="add-member-btn grey" id="groupAddMemberGreyBtn" hidden>Only admin can add
-                    members</button>
-                  <p class="contact-section-title small">Admins</p>
-                  <div id="groupAdminsList">
-                    <button class="group-member-row" data-user-id="me" data-role="admin"><span
-                        class="group-member-ava">YO</span><span class="group-member-name">You</span><span
-                        class="group-member-role">Admin</span><i data-lucide="chevron-right"></i></button>
-                    <button class="group-member-row" data-user-id="1" data-role="admin"><span
-                        class="group-member-ava">FM</span><span class="group-member-name">Faith Mike</span><span
-                        class="group-member-role">Admin</span><i data-lucide="chevron-right"></i></button>
-                  </div>
-                  <p class="contact-section-title small">Members</p>
-                  <div id="groupMembersList">
-                    <button class="group-member-row" data-user-id="2" data-role="member"><span
-                        class="group-member-ava">JD</span><span class="group-member-name">Joshua dayo</span><span
-                        class="group-member-role">Member</span><i data-lucide="chevron-right"></i></button>
-                    <button class="group-member-row" data-user-id="3" data-role="member"><span
-                        class="group-member-ava">AL</span><span class="group-member-name">Alex</span><span
-                        class="group-member-role">Member</span><i data-lucide="chevron-right"></i></button>
-                  </div>
-                </div>
-              </div>
-              <div class="group-section" id="groupSettingsSection" hidden>
-                <div class="contact-section-border contact-section-dark">
-                  <div class="nk-permission-row">
-                    <div class="nk-permission-info">
-                      <p class="nk-permission-title">Send Messages</p>
-                      <p class="nk-permission-desc">Who can send messages in this group. If off, only admins can send
-                      </p>
-                    </div><button class="nk-toggle" data-permission="send" data-on="true"><span
-                        class="nk-toggle-knob"></span></button>
-                  </div>
-                  <div class="nk-permission-row">
-                    <div class="nk-permission-info">
-                      <p class="nk-permission-title">Add Members</p>
-                      <p class="nk-permission-desc">Admins decide who can add new members</p>
-                    </div><button class="nk-toggle" data-permission="add" data-on="false"><span
-                        class="nk-toggle-knob"></span></button>
-                  </div>
-                  <div class="nk-permission-row">
-                    <div class="nk-permission-info">
-                      <p class="nk-permission-title">Change Group Info</p>
-                      <p class="nk-permission-desc">Admins decide who can change group name and photo</p>
-                    </div><button class="nk-toggle" data-permission="change-info" data-on="false"><span
-                        class="nk-toggle-knob"></span></button>
-                  </div>
-                </div>
-              </div>
-              <div class="contact-section-border contact-section-dark">
-                <button class="contact-row-btn" id="groupExitBtn" data-group-action="exit"><span>Exit Group</span><i
-                    data-lucide="chevron-right"></i></button>
-                <button class="contact-row-btn danger" id="groupDeleteBtn" data-group-action="delete"
-                  hidden><span>Delete Group</span></button>
-                <button class="contact-row-btn" id="groupReportBtn" data-group-action="report"><span>Report
-                    Group</span><i data-lucide="chevron-right"></i></button>
-                <button class="contact-row-btn" id="groupClearBtn" data-group-action="clear"><span>Clear Chats</span><i
-                    data-lucide="chevron-right"></i></button>
-              </div>
-              <p class="group-created-by">Created by <span id="groupCreatedByName">Faith Mike</span></p>
-              <p class="group-created-date" id="groupCreatedDate">12 Nov 2026</p>
-            </div>
-          </div>
-          <div class="member-sheet" id="memberSheet" hidden>
-            <div class="member-sheet-handle"></div>
-            <p class="member-sheet-name" id="memberSheetName">Alex</p>
-            <div class="member-sheet-actions" id="memberSheetActions"><button data-member-action="view-info"><i
-                  data-lucide="user"></i><span>View Info</span></button><button data-member-action="remove"
-                class="danger" hidden><i data-lucide="user-x"></i><span>Remove Member</span></button><button
-                data-member-action="make-admin" hidden><i data-lucide="shield"></i><span>Make
-                  Admin</span></button><button data-member-action="dismiss-admin" class="danger" hidden><i
-                  data-lucide="shield-off"></i><span>Dismiss as Admin</span></button></div><button
-              class="member-sheet-cancel" id="memberSheetCancel">Cancel</button>
-          </div>
-          <div class="member-sheet" id="selfSheet" hidden>
-            <div class="member-sheet-handle"></div>
-            <p class="member-sheet-name">You</p>
-            <div class="member-sheet-actions"><button data-member-action="exit" class="danger"><i
-                  data-lucide="log-out"></i><span>Exit Group</span></button><button data-member-action="delete-chats"><i
-                  data-lucide="trash"></i><span>Delete Chats</span></button><button data-member-action="clear-chats"><i
-                  data-lucide="trash-2"></i><span>Clear Chats</span></button></div><button class="member-sheet-cancel"
-              data-close-self-sheet>Cancel</button>
-          </div>
-        </div>
-
-        <!-- HIDDEN: Group QR / Edit for V2 -->
-        <div class="group-qr-bg hide-group" id="groupQrBg" hidden>
-          <div class="contact-info-top"><button class="contact-back-btn" id="groupQrBack" data-close-info><i
-                data-lucide="arrow-left"></i></button>
-            <p class="contact-info-title">Group QR</p><span class="contact-info-spacer"></span>
-          </div>
-          <div class="qr-center">
-            <div class="qr-box" id="groupQrCodeBox"><img id="groupQrImage" src="" alt="Group QR" hidden><i
-                data-lucide="qr-code" class="qr-big" id="groupQrPlaceholder"></i></div>
-            <p class="qr-group-name" id="qrGroupName">Design Team</p>
-            <p class="qr-hint">Scan to join "Design Team"</p>
-            <p class="qr-copied-hint" id="qrCopiedHint" hidden>Copied</p><button class="nk-next-border"
-              id="qrShareLinkBtn">Share Link</button>
-          </div>
-        </div>
-        <div class="group-edit-bg hide-group" id="groupEditBg" hidden>
-          <div class="contact-info-top"><button class="contact-back-btn" id="groupEditBack" data-close-info><i
-                data-lucide="arrow-left"></i></button>
-            <p class="contact-info-title" id="groupEditTitle">Change Group Name</p><button class="contact-save-top-btn"
-              id="groupEditSaveBtn">Save</button>
-          </div>
-          <div class="contact-info-scroll">
-            <div class="edit-bg-responsive">
-              <div class="contact-section-border"><label class="nk-input-label" id="groupEditLabel">Group Name</label>
-                <div class="nk-input-line-box"><input id="groupEditInput" type="text" placeholder="Design Team"></div>
-              </div>
-              <div class="edit-contact-save-wrap"><button class="nk-next-border"
-                  id="groupEditSaveBtn2"><span>Save</span><i data-lucide="check"></i></button></div>
-            </div>
-          </div>
-        </div>
-        <div class="group-edit-bg hide-group" id="groupEditPhotoBg" hidden>
-          <div class="contact-info-top"><button class="contact-back-btn" data-close-group-edit-photo><i
-                data-lucide="arrow-left"></i></button>
-            <p class="contact-info-title">Edit Photo</p><button class="contact-save-top-btn"
-              data-save-group-photo>Save</button>
-          </div>
-          <div class="contact-info-scroll">
-            <div class="edit-bg-responsive"><input type="file" id="groupPhotoInput" accept="image/*"><button
-                class="nk-next-border" data-open-group-gallery>Choose from Gallery</button></div>
-          </div>
-        </div>
-        <div class="group-edit-bg hide-group" id="groupEditAboutBg" hidden>
-          <div class="contact-info-top"><button class="contact-back-btn" data-close-group-edit-about><i
-                data-lucide="arrow-left"></i></button>
-            <p class="contact-info-title">Edit Description</p><button class="contact-save-top-btn"
-              data-save-group-about>Save</button>
-          </div>
-          <div class="contact-info-scroll">
-            <div class="edit-bg-responsive">
-              <div class="contact-section-border"><label class="nk-input-label">About Group</label>
-                <div class="nk-input-line-box"><textarea id="groupEditAboutInput" placeholder="About group"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Full pic preview -->
-        <div class="popup-overlay full-pic-bg" id="fullPicPreview" hidden>
+        <div class="full-pic-bg popup-overlay" id="fullPicPreview" hidden>
           <div class="contact-info-top"><button class="contact-back-btn" id="fullPicClose" data-close-info><i
                 data-lucide="chevron-left"></i></button>
             <p class="contact-info-title" id="fullPicName">@Faith_mike</p><span class="contact-info-spacer"></span>
@@ -1254,24 +928,17 @@
           <div class="full-pic-content"><img id="fullPicImage" src="konnekt-10-img.png" alt="Full preview"></div>
         </div>
 
-        <!-- HIDDEN: Report Group for V2 - closes cut from Batch 1 -->
-        <div class="report-group-bg hide-group" id="reportGroupBg" hidden>
-          <div class="report-group-card">
-            <button class="popup-close" id="reportGroupClose"><i data-lucide="x"></i></button>
-            <h3 class="popup-title">Report Group</h3>
-            <div class="report-options">
-              <button class="report-option" data-report="spam">Spam</button>
-              <button class="report-option" data-report="harassment">Harassment</button>
-              <button class="report-option" data-report="other">Other</button>
-            </div>
-            <button class="nk-next-border" data-confirm-report-group>Report</button>
-          </div>
-        </div>
-
+        <!-- HIDDEN: Group screens V2 kept, not rendered -->
+        <div class="add-to-groups-bg hide-group" id="addToGroupsBg" hidden></div>
+        <div class="group-info-bg hide-group" id="groupInfoBg" hidden></div>
+        <div class="group-qr-bg hide-group" id="groupQrBg" hidden></div>
+        <div class="group-edit-bg hide-group" id="groupEditBg" hidden></div>
+        <div class="group-edit-bg hide-group" id="groupEditPhotoBg" hidden></div>
+        <div class="group-edit-bg hide-group" id="groupEditAboutBg" hidden></div>
+        <div class="report-group-bg hide-group" id="reportGroupBg" hidden></div>
       </div>
 
-      <!-- ========== POPUPS: Block / Clear / Delete for 1-1 ========== -->
-      <!-- Generic popup: Enter ID -->
+      <!-- ========== POPUPS: Block / Clear / Delete / Unblock - ONE source, Yes/No ========== -->
       <div id="nkPopupOverlay" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <div class="nk-popup-icon-wrap"><i data-lucide="alert-circle" class="nk-popup-icon"></i></div>
@@ -1283,7 +950,6 @@
         </div>
       </div>
 
-      <!-- Popup: Message too long -->
       <div id="tooLongPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Message is too long, it will be cut</p>
@@ -1293,85 +959,69 @@
         </div>
       </div>
 
-      <!-- Popup: Clear Chat -->
       <div id="clearChatsPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to clear chat?</p>
-          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>Cancel</button><button
+          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>No</button><button
               class="nk-popup-btn danger" data-confirm-clear>Yes</button></div>
         </div>
       </div>
 
-      <!-- Popup: Block -->
       <div id="blockUserPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to block this contact?</p>
-          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>Cancel</button><button
+          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>No</button><button
               class="nk-popup-btn danger" data-confirm-block>Yes</button></div>
         </div>
       </div>
 
-      <!-- Popup: Delete Chat -->
       <div id="deleteChatPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to delete this chat?</p>
-          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>Cancel</button><button
+          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>No</button><button
               class="nk-popup-btn danger" data-confirm-delete-chat>Yes</button></div>
         </div>
       </div>
 
-      <!-- Popup: Unblock -->
+      <!-- FIX: Unblock popup - middle, Unblock contact / Yes / No -->
       <div id="unblockPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
-          <p class="nk-popup-title">Unblock user?</p>
-          <p class="nk-popup-desc">Unblock this contact to chat again.</p>
-          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>Cancel</button><button
+          <p class="nk-popup-title">Unblock contact</p>
+          <p class="nk-popup-desc">Do you want to unblock this contact?</p>
+          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>No</button><button
               class="nk-popup-btn" data-confirm-unblock>Yes</button></div>
         </div>
       </div>
 
-      <!-- HIDDEN: Group popups for V2 -->
       <div id="exitGroupPopup" class="nk-popup-overlay hidden hide-group">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to exit this group?</p>
-          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>Cancel</button><button
+          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>No</button><button
               class="nk-popup-btn danger" data-confirm-exit>Yes</button></div>
         </div>
       </div>
       <div id="deleteGroupPopup" class="nk-popup-overlay hidden hide-group">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to delete this group?</p>
-          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>Cancel</button><button
+          <div class="nk-popup-actions"><button class="nk-popup-btn secondary" data-close-popup>No</button><button
               class="nk-popup-btn danger" data-confirm-delete-group>Yes</button></div>
         </div>
       </div>
-      <div id="settingsSavedPopup" class="nk-popup-overlay hidden hide-group">
-        <div class="nk-popup-box">
-          <p class="nk-popup-title">Your changes has been made successful</p><button class="nk-popup-btn"
-            data-close-popup>OK</button>
-        </div>3
-      </div>
 
-      <!-- ========== NEW CHAT: Instant + Responsive ========== -->
-      <!-- FIX: removed stray "1", opens instantly -->
+      <!-- ========== NEW CHAT: SINGLE SOURCE - JS must NOT create another one ========== -->
       <div id="nkNewChatOverlay" class="nk-newchat-overlay">
         <div class="nk-newchat-sheet nk-plus-sheet">
-          <!-- Header: fixed -->
-          <div class="nk-newchat-header nk-glass-fixed">
-            <button id="nkNewChatBackDesktop" class="nk-back-btn nk-desktop-only"><i
-                data-lucide="arrow-left"></i></button>
-            <p class="nk-newchat-title">New Chat</p>
-            <button id="nkNewChatClose" class="nk-close-btn"><i data-lucide="x"></i></button>
+          <div class="nk-newchat-header nk-glass-fixed"><button id="nkNewChatBackDesktop"
+              class="nk-back-btn nk-desktop-only"><i data-lucide="arrow-left"></i></button>
+            <p class="nk-newchat-title">New Chat</p><button id="nkNewChatClose" class="nk-close-btn"><i
+                data-lucide="x"></i></button>
           </div>
-          <!-- Search: filters instantly -->
           <div class="nk-search-wrap nk-glass-fixed-search">
             <div class="nk-search-box nk-line-only"><i data-lucide="search" class="nk-search-icon"></i><input
                 id="nkMainSearchInput" type="text" placeholder="Search @username, name" autocomplete="off"></div>
           </div>
-          <!-- Scroll area: only this scrolls -->
           <div class="nk-plus-scroll-area">
             <div class="nk-up-section">
-              <!-- New ID: add by 6-digit ID -->
               <button id="nkNewIdRow" class="nk-newchat-row">
                 <div class="nk-row-icon nk-round-icon">
                   <div class="nk-icon-stack"><i data-lucide="user" class="nk-main-icon"></i><i data-lucide="plus"
@@ -1383,7 +1033,6 @@
                 </div><i data-lucide="chevron-right" class="nk-chevron"></i>
               </button>
               <div class="nk-straight-line"></div>
-              <!-- HIDDEN: New Group row for V2 -->
               <button id="nkNewGroupRow" class="nk-newchat-row hide-group">
                 <div class="nk-row-icon nk-round-icon">
                   <div class="nk-icon-stack"><i data-lucide="users" class="nk-main-icon"></i><i data-lucide="plus"
@@ -1395,95 +1044,59 @@
                 </div><i data-lucide="chevron-right" class="nk-chevron"></i>
               </button>
             </div>
-            <!-- RECENTS: round + name, blocked = blur + Blocked -->
             <p class="nk-section-title">Recents</p>
             <div class="nk-recents-list" id="nkRecentsList">
               <button class="nk-recent-row" data-user-id="1"><span class="nk-recent-ava has-image"><img
                     src="konnekt-10-img.png" alt=""><span>JD</span></span><span class="nk-recent-name">Joshua
                   dayo</span><span class="nk-recent-blocked" hidden>Blocked</span></button>
               <button class="nk-recent-row" data-user-id="3"><span class="nk-recent-ava"><span>AL</span></span><span
-                  class="nk-recent-name">Alex</span></button>
-              <!-- Blocked recent: click asks Unblock user? -->
+                  class="nk-recent-name">Alex</span><span class="nk-recent-blocked" hidden>Blocked</span></button>
+              <!-- FIX: ONLY here Blocked border shows. Click = Unblock contact popup -->
               <button class="nk-recent-row blocked-row" data-user-id="5" data-blocked="true"><span
                   class="nk-recent-ava"><span>FM</span></span><span class="nk-recent-name">Faith Mike</span><span
                   class="nk-recent-blocked">Blocked</span></button>
             </div>
+            <div class="nk-main-search-results" id="nkMainSearchResults" hidden></div>
+            <div class="nk-chatted-people-list" id="nkChattedPeopleList" hidden></div>
           </div>
         </div>
       </div>
 
-      <!-- HIDDEN: Create Group for V2 -->
-      <div id="nkCreateGroupOverlay" class="nk-newchat-overlay hide-group" hidden>
+      <!-- FIX: New ID overlay - was missing, JS was creating duplicate. Now HTML owns it. -->
+      <div id="nkNewIdOverlay" class="nk-newchat-overlay" hidden>
         <div class="nk-newchat-sheet">
-          <div class="nk-newchat-header"><button class="nk-back-btn" data-close-create-group><i
+          <div class="nk-newchat-header"><button class="nk-back-btn" data-close-new-id><i
                 data-lucide="arrow-left"></i></button>
-            <p class="nk-newchat-title">Create Group</p><button class="nk-close-btn" data-close-create-group><i
+            <p class="nk-newchat-title">New ID</p><button class="nk-close-btn" data-close-new-id><i
                 data-lucide="x"></i></button>
           </div>
           <div class="nk-plus-scroll-area">
-            <div class="contact-section-border"><label class="nk-input-label">Group Name</label>
-              <div class="nk-input-line-box"><input id="createGroupName" type="text" placeholder="Group name"></div>
-            </div>
-            <div class="contact-section-border"><label class="nk-input-label">Description</label>
-              <div class="nk-input-line-box"><textarea id="createGroupDesc" placeholder="Group description"></textarea>
-              </div>
-            </div>
-            <p class="nk-section-title">Add Members</p>
-            <div class="add-to-groups-list" id="createGroupMembersList">
-              <label class="add-group-row"><input type="checkbox" data-user-id="1"><span
-                  class="add-group-ava">JD</span><span class="add-group-name">Joshua dayo</span><span
-                  class="add-group-check"><i data-lucide="check"></i></span></label>
-              <label class="add-group-row"><input type="checkbox" data-user-id="3"><span
-                  class="add-group-ava">AL</span><span class="add-group-name">Alex</span><span
-                  class="add-group-check"><i data-lucide="check"></i></span></label>
-            </div>
-            <p class="nk-section-title">Add Group Members To This Group</p>
-            <div class="add-to-groups-list" id="createGroupAddGroupList"><label class="add-group-row"><input
-                  type="checkbox" data-group-id="g2"><span class="add-group-ava">DS</span><span
-                  class="add-group-name">Dev Squad</span><span class="add-group-check"><i
-                    data-lucide="check"></i></span></label></div>
-            <p class="nk-section-title">Permissions</p>
-            <div class="contact-section-border">
-              <div class="nk-permission-row">
-                <div class="nk-permission-info">
-                  <p class="nk-permission-title">Send Messages</p>
-                </div><button class="nk-toggle" data-create-permission="send" data-on="true"><span
-                    class="nk-toggle-knob"></span></button>
-              </div>
-              <div class="nk-permission-row">
-                <div class="nk-permission-info">
-                  <p class="nk-permission-title">Add Members</p>
-                </div><button class="nk-toggle" data-create-permission="add" data-on="false"><span
-                    class="nk-toggle-knob"></span></button>
-              </div>
-              <div class="nk-permission-row">
-                <div class="nk-permission-info">
-                  <p class="nk-permission-title">Change Group Info</p>
-                </div><button class="nk-toggle" data-create-permission="change-info" data-on="false"><span
-                    class="nk-toggle-knob"></span></button>
-              </div>
-            </div>
-            <button class="nk-next-border" id="createGroupConfirmBtn">Create Group</button>
+            <p class="nk-section-title">Enter 6 digit ID</p>
+            <div class="nk-input-line-box"><input id="nkNewIdInput" type="text" inputmode="numeric" maxlength="6"
+                placeholder="123456"></div><button class="nk-next-border" id="nkNewIdConfirmBtn">Continue</button>
           </div>
         </div>
       </div>
 
-      <!-- HIDDEN: Add Member To Group for V2 -->
-      <div id="addMemberBg" class="add-to-groups-bg hide-group" hidden>
-        <div class="contact-info-top"><button class="contact-back-btn" data-close-add-member><i
-              data-lucide="x"></i></button>
-          <p class="contact-info-title">Add Member to Group</p><button class="contact-save-top-btn"
-            data-confirm-add-member>Add</button>
-        </div>
-        <div class="add-to-groups-list" id="addMemberList"><label class="add-group-row"><input type="checkbox"
-              data-user-id="1"><span class="add-group-ava">JD</span><span class="add-group-name">Joshua dayo</span><span
-              class="add-group-check"><i data-lucide="check"></i></span></label></div>
-        <div class="add-to-groups-list"><button class="nk-next-border" data-add-to-group-confirm>Add to Group</button>
+      <!-- FIX: User profile preview - was missing -->
+      <div id="nkUserProfileOverlay" class="nk-newchat-overlay" hidden>
+        <div class="nk-newchat-sheet">
+          <div class="nk-newchat-header"><button class="nk-back-btn" data-close-user-profile><i
+                data-lucide="arrow-left"></i></button>
+            <p class="nk-newchat-title" id="nkUserProfileName">Profile</p><button class="nk-close-btn"
+              data-close-user-profile><i data-lucide="x"></i></button>
+          </div>
+          <div class="nk-plus-scroll-area">
+            <p class="contact-id" id="nkUserProfileId">@user</p><button class="nk-next-border"
+              id="nkUserProfileChatBtn">Chat</button>
+          </div>
         </div>
       </div>
 
-      <!-- ========== CALL UI: 1-1 ONLY ========== -->
-      <!-- FIX: On mobile, sidebar must NOT show - call is full screen only -->
+      <div id="nkCreateGroupOverlay" class="nk-newchat-overlay hide-group" hidden></div>
+      <div id="addMemberBg" class="add-to-groups-bg hide-group" hidden></div>
+
+      <!-- ========== CALL UI ========== -->
       <div class="konnekt-call-overlay" id="callOverlay" hidden>
         <div class="konnekt-call-top">
           <div style="width:68px"></div>
@@ -1504,14 +1117,11 @@
         <div class="konnekt-call-bottom"><button class="konnekt-end-btn" id="callEndBtn"><i
               data-lucide="phone"></i></button><span class="konnekt-end-label">end</span></div>
       </div>
-
-      <!-- Mini pill when call minimized -->
       <div class="konnekt-dynamic-pill hidden" id="dynamicPill">
         <div class="konnekt-dot"></div><img class="konnekt-pill-ava" id="pillAva" src="konnekt-10-img.png" alt=""><span
           class="konnekt-pill-name" id="pillName">Joshua dayo</span><span class="konnekt-pill-time"
           id="pillTime">00:00</span>
       </div>
-      <!-- Expanded pill: back to call -->
       <div class="konnekt-expanded-pill hidden" id="expandedPill">
         <div class="konnekt-expanded-left" id="expandBackToCall"><img class="konnekt-expanded-ava" id="expandedAva"
             src="konnekt-10-img.png" alt="">
@@ -1524,7 +1134,6 @@
       </div>
 
       <!-- ========== VIDEO WAITLIST ========== -->
-      <!-- Video call click opens this, not real video yet -->
       <div id="videoWaitlistOverlay" class="konnekt-waitlist-overlay">
         <div id="videoWaitlistSheet" class="konnekt-waitlist-sheet">
           <div class="konnekt-waitlist-scroll-track">
@@ -1563,7 +1172,6 @@
           <p class="konnekt-waitlist-footer">No spam. We'll only notify you once when it's ready.</p>
         </div>
       </div>
-
     </div>
 
 

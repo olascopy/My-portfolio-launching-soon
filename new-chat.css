@@ -1,74 +1,72 @@
-/* ================================================================ */
-/* NK NEW CHAT - CSS - CLEAN - FULL - NO CUT */
+/* ===== KONNEKT - NEW CHAT CSS - CLEAN - NO DUPLICATE ===== */
 /* Load AFTER main.css + extra.css */
-/* FIX: Custom-scroll, Toggle blue, Recents = Add Member, Blocked blur */
-/* FIX: Overlay front, New Chat instant, Groups hidden for V1 */
-/* ================================================================ */
+/* ONLY New Chat. Main owns layout/scroll/popup/toggle/input, Extra owns animation */
+/* FIX: HTML owns overlay, JS only show/hide, no createElement */
+/* FIX: Blocked blur ONLY in Recents, NOT in Chat List */
 
-/* FIX: Hide ALL group UI for V1 */
 .hide-group {
   display: none !important
 }
 
-/* ===== BASE ===== */
-html {
+/* ===== Overlay - Desktop side panel 500px, Mobile full screen ===== */
+.nk-newchat-overlay {
+  position: fixed;
+  left: 55px;
+  top: 0;
+  bottom: 0;
+  width: 500px;
+  height: 100dvh;
+  z-index: 9999999;
+  background: rgba(0, 0, 0, .4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid #232326;
+}
+
+.nk-newchat-overlay.show {
+  display: flex
+}
+
+.nk-newchat-overlay.nk-second {
+  z-index: 99999991
+}
+
+.nk-newchat-overlay.nk-third {
+  z-index: 99999992
+}
+
+.nk-newchat-overlay.nk-fourth {
+  z-index: 99999993
+}
+
+.nk-newchat-sheet {
+  width: 100%;
   height: 100%;
-  background: #000
-}
-
-body {
-  min-height: 100%;
   background: #000;
-  margin: 0;
-  padding: 0
+  display: flex;
+  flex-direction: column;
+  overflow: hidden
 }
 
-@media (max-width:768px) {
-  html {
-    height: 100%;
-    height: 100dvh;
-    height: -webkit-fill-available;
-    background: #0f0f0f;
-    overscroll-behavior: none
-  }
-
-  body {
-    min-height: 100%;
-    min-height: 100dvh;
-    min-height: -webkit-fill-available;
-    background: #0f0f0f;
-    overscroll-behavior: none
-  }
-}
-
+/* PWA lock - when New Chat open, body no scroll */
 body.nk-lock-scroll {
   overflow: hidden !important;
   overscroll-behavior: none !important
 }
 
-@media (max-width:768px) {
-  body.nk-lock-scroll {
-    height: 100dvh !important;
-    height: 100svh !important;
-    min-height: -webkit-fill-available !important;
-    position: fixed !important;
-    width: 100% !important;
-    left: 0 !important;
-    top: 0 !important;
-    background: #0f0f0f !important
-  }
-
-  body.nk-lock-scroll .sidebar-section,
-  body.nk-lock-scroll .bottom-nav,
-  body.nk-lock-scroll .nav-pill,
-  body.nk-lock-scroll .pill-nav,
-  body.nk-lock-scroll .sidebar,
-  body.nk-lock-scroll nav.mobile-nav {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
-    transform: translateY(100%) !important
-  }
+body.nk-lock-scroll .sidebar-section,
+body.nk-lock-scroll .bottom-nav,
+body.nk-lock-scroll .nav-pill,
+body.nk-lock-scroll .pill-nav,
+body.nk-lock-scroll .sidebar,
+body.nk-lock-scroll nav.mobile-nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  transform: translateY(100%) !important
 }
 
 .nk-hide-pill-sidebar {
@@ -78,81 +76,9 @@ body.nk-lock-scroll {
   transform: translateY(100%) !important
 }
 
-/* ===== CUSTOM SCROLL ===== */
-.nk-plus-scroll-area,
-.nk-newchat-list,
-.nk-results,
-.nk-down-section,
-.nk-permission-list,
-.nk-form-wrap,
-.nk-profile-wrap {
-  scrollbar-width: thin;
-  scrollbar-color: #2a2a2e transparent;
-  -webkit-overflow-scrolling: touch
-}
-
-.nk-plus-scroll-area::-webkit-scrollbar,
-.nk-newchat-list::-webkit-scrollbar,
-.nk-results::-webkit-scrollbar,
-.nk-down-section::-webkit-scrollbar,
-.nk-permission-list::-webkit-scrollbar,
-.nk-form-wrap::-webkit-scrollbar,
-.nk-profile-wrap::-webkit-scrollbar {
-  width: 4px;
-  height: 4px
-}
-
-.nk-plus-scroll-area::-webkit-scrollbar-track,
-.nk-newchat-list::-webkit-scrollbar-track,
-.nk-results::-webkit-scrollbar-track,
-.nk-down-section::-webkit-scrollbar-track,
-.nk-permission-list::-webkit-scrollbar-track {
-  background: transparent
-}
-
-.nk-plus-scroll-area::-webkit-scrollbar-thumb,
-.nk-newchat-list::-webkit-scrollbar-thumb,
-.nk-results::-webkit-scrollbar-thumb,
-.nk-down-section::-webkit-scrollbar-thumb,
-.nk-permission-list::-webkit-scrollbar-thumb {
-  background: #2a2a2e;
-  border-radius: 20px;
-  min-height: 40px
-}
-
-.nk-plus-scroll-area::-webkit-scrollbar-thumb:hover,
-.nk-newchat-list::-webkit-scrollbar-thumb:hover,
-.nk-results::-webkit-scrollbar-thumb:hover {
-  background: #0a84ff
-}
-
-/* ===== POPUP - Scoped to New Chat ONLY ===== */
+/* Popup inside New Chat - ONLY position, box in Main */
 .nk-newchat-overlay .nk-popup-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
-  z-index: 100000000;
-  background: rgba(0, 0, 0, .4);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .24s ease
-}
-
-.nk-newchat-overlay .nk-popup-overlay.show {
-  opacity: 1;
-  pointer-events: auto
-}
-
-.nk-newchat-overlay .nk-popup-overlay.hidden {
-  display: none
+  z-index: 100000000
 }
 
 @media (min-width:769px) {
@@ -163,239 +89,7 @@ body.nk-lock-scroll {
   }
 }
 
-.nk-newchat-overlay .nk-popup-box {
-  width: 100%;
-  max-width: 310px;
-  background: #1c1c1e;
-  border: 1px solid #2a2a2e;
-  border-radius: 20px;
-  padding: 22px 20px 14px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  transform: scale(.9) translateY(10px);
-  transition: transform .34s cubic-bezier(.32, .72, 0, 1)
-}
-
-.nk-newchat-overlay .nk-popup-overlay.show .nk-popup-box {
-  transform: scale(1) translateY(0)
-}
-
-.nk-newchat-overlay .nk-popup-icon-wrap {
-  width: 52px;
-  height: 52px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .08);
-  display: grid;
-  place-items: center;
-  margin-bottom: 12px
-}
-
-.nk-newchat-overlay .nk-popup-icon {
-  width: 24px;
-  height: 24px;
-  color: #fff
-}
-
-.nk-newchat-overlay .nk-popup-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 6px
-}
-
-.nk-newchat-overlay .nk-popup-desc {
-  font-size: 14px;
-  color: #8e8e93;
-  line-height: 1.4;
-  margin-bottom: 18px
-}
-
-.nk-newchat-overlay .nk-popup-btn {
-  width: 100%;
-  height: 44px;
-  border-radius: 999px;
-  border: none;
-  background: #0a84ff;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer
-}
-
-.nk-newchat-overlay .nk-popup-btn:active {
-  transform: scale(.96)
-}
-
-/* ===== DESKTOP OVERLAY - Side panel 500px ===== */
-@media (min-width:769px) {
-  .nk-newchat-overlay {
-    position: fixed;
-    left: 55px;
-    top: 0;
-    bottom: 0;
-    width: 500px;
-    height: 100vh;
-    z-index: 9999999;
-    background: rgba(0, 0, 0, .4);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    display: none;
-    flex-direction: column;
-    overflow: hidden;
-    border-right: 1px solid #232326
-  }
-
-  .nk-newchat-overlay.show {
-    display: flex
-  }
-
-  .nk-newchat-overlay.nk-second {
-    z-index: 99999991
-  }
-
-  .nk-newchat-overlay.nk-third {
-    z-index: 99999992
-  }
-
-  .nk-newchat-overlay.nk-fourth {
-    z-index: 99999993
-  }
-
-  .nk-newchat-sheet {
-    width: 100%;
-    height: 100%;
-    background: #000;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-sizing: border-box
-  }
-}
-
-/* ===== MOBILE OVERLAY - Full screen, instant ===== */
-@media (max-width:768px) {
-  .nk-newchat-overlay {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    height: 100svh !important;
-    min-height: 100dvh !important;
-    min-height: -webkit-fill-available !important;
-    min-height: calc(100dvh + env(safe-area-inset-bottom) + 20px) !important;
-    max-height: calc(100dvh + env(safe-area-inset-bottom) + 20px) !important;
-    z-index: 9999999 !important;
-    background: #0f0f0f !important;
-    display: none;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    border: none !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overscroll-behavior: contain !important
-  }
-
-  .nk-newchat-overlay.show {
-    display: flex !important
-  }
-
-  .nk-newchat-sheet {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: calc(100dvh + env(safe-area-inset-bottom) + 20px) !important;
-    max-height: calc(100dvh + env(safe-area-inset-bottom) + 20px) !important;
-    height: 100dvh !important;
-    height: 100svh !important;
-    min-height: -webkit-fill-available !important;
-    background: #0f0f0f !important;
-    overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-    box-sizing: border-box !important;
-    padding-top: calc(env(safe-area-inset-top) + 8px) !important;
-    padding-bottom: 0 !important;
-    animation: nkSlideUpFull .38s cubic-bezier(.32, .72, 0, 1) forwards
-  }
-
-  @keyframes nkSlideUpFull {
-    0% {
-      transform: translateY(100%)
-    }
-
-    100% {
-      transform: translateY(0)
-    }
-  }
-}
-
-/* ===== PWA STANDALONE ===== */
-@media (max-width:768px) and (display-mode:standalone) {
-  html {
-    background: #0f0f0f !important
-  }
-
-  body {
-    background: #0f0f0f !important
-  }
-
-  body.nk-lock-scroll {
-    background: #0f0f0f !important
-  }
-
-  .nk-newchat-overlay {
-    background: #0f0f0f !important;
-    height: 100vh !important;
-    min-height: 100vh !important;
-    max-height: 100vh !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    top: 0 !important;
-    bottom: 0 !important
-  }
-
-  .nk-newchat-sheet {
-    background: #0f0f0f !important;
-    height: 100vh !important;
-    min-height: 100vh !important;
-    max-height: 100vh !important;
-    padding-top: env(safe-area-inset-top) !important;
-    padding-bottom: env(safe-area-inset-bottom) !important
-  }
-
-  .nk-newchat-header,
-  .nk-glass-fixed {
-    padding-top: calc(env(safe-area-inset-top) + 6px) !important;
-    min-height: calc(56px + env(safe-area-inset-top)) !important;
-    background: #0f0f0f !important
-  }
-
-  .nk-bottom-next-wrap {
-    background: #0f0f0f !important;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important
-  }
-}
-
-@media (max-width:768px) and (display-mode:fullscreen) {
-  .nk-newchat-overlay {
-    background: #0f0f0f !important;
-    height: 100vh !important;
-    min-height: 100vh !important;
-    max-height: 100vh !important
-  }
-
-  .nk-newchat-sheet {
-    background: #0f0f0f !important;
-    height: 100vh !important;
-    min-height: 100vh !important;
-    max-height: 100vh !important;
-    padding-top: env(safe-area-inset-top) !important
-  }
-}
-
-/* ===== HEADER ===== */
+/* ===== Header - fixed, only scroll area scrolls ===== */
 .nk-newchat-header {
   height: 56px;
   min-height: 56px;
@@ -407,7 +101,7 @@ body.nk-lock-scroll {
   flex-shrink: 0 !important;
   z-index: 10;
   position: relative;
-  overflow: hidden !important
+  overflow: hidden !important;
 }
 
 .nk-glass-fixed {
@@ -417,23 +111,6 @@ body.nk-lock-scroll {
   flex-shrink: 0 !important;
   z-index: 10;
   overflow: hidden !important
-}
-
-@media (max-width:768px) {
-  .nk-newchat-header {
-    background: #0f0f0f !important;
-    border-bottom: 1px solid #232326 !important;
-    min-height: calc(52px + env(safe-area-inset-top) + 8px) !important;
-    padding-top: calc(env(safe-area-inset-top) + 8px) !important;
-    padding-bottom: 8px !important
-  }
-
-  .nk-glass-fixed {
-    background: #0f0f0f !important;
-    border-bottom: 1px solid #232326 !important;
-    min-height: calc(56px + env(safe-area-inset-top) + 8px) !important;
-    padding-top: calc(env(safe-area-inset-top) + 8px) !important
-  }
 }
 
 .nk-newchat-title {
@@ -496,7 +173,7 @@ body.nk-lock-scroll {
   }
 }
 
-/* ===== SEARCH ===== */
+/* ===== Search - fixed ===== */
 .nk-search-wrap {
   padding: 10px 16px;
   flex-shrink: 0 !important;
@@ -535,15 +212,17 @@ body.nk-lock-scroll {
 }
 
 .nk-glass-fixed-search {
-  padding: 6px 0 10px 0;
+  padding: 6px 0 10px;
   flex-shrink: 0 !important;
   background: transparent;
   overflow: hidden !important
 }
 
-/* ===== SCROLL AREAS - Only this scrolls ===== */
+/* ===== Scroll areas - ONLY these scroll ===== */
 .nk-plus-scroll-area,
-.nk-newchat-list {
+.nk-newchat-list,
+.nk-results,
+.nk-down-section {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   overflow-y: auto !important;
@@ -551,25 +230,7 @@ body.nk-lock-scroll {
   overscroll-behavior: contain !important;
   touch-action: pan-y !important;
   box-sizing: border-box !important;
-  background: transparent !important
-}
-
-.nk-permission-list {
-  flex: 1 1 0 !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  overscroll-behavior: contain !important;
-  touch-action: pan-y !important;
-  padding: 8px 0;
-  box-sizing: border-box !important;
-  background: transparent !important
-}
-
-@media (max-height:640px) {
-  .nk-permission-list {
-    overflow-y: auto !important
-  }
+  background: transparent !important;
 }
 
 .nk-form-wrap,
@@ -592,12 +253,31 @@ body.nk-lock-scroll {
 }
 
 .nk-profile-wrap {
-  padding: 0 0 10px 0;
+  padding: 0 0 10px;
   display: flex;
   flex-direction: column
 }
 
-/* ===== INPUTS ===== */
+.nk-newchat-sheet .nk-down-section {
+  flex: 1 1 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important
+}
+
+.nk-newchat-sheet .nk-results {
+  flex: 1 1 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-bottom: 16px !important
+}
+
+.nk-newchat-sheet .nk-result-row,
+.nk-newchat-sheet .nk-newchat-row {
+  flex-shrink: 0 !important
+}
+
+/* ===== Inputs - ONLY New Chat labels, box in Main ===== */
 .nk-input-group {
   display: flex;
   flex-direction: column;
@@ -615,53 +295,13 @@ body.nk-lock-scroll {
   letter-spacing: .4px
 }
 
-.nk-input-line-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: none !important;
-  border-bottom: 1px solid #2a2a2e !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  padding: 12px 0 10px 0 !important;
-  flex-shrink: 0 !important
-}
-
-.nk-input-line-box:focus-within {
-  border-bottom-color: #fff !important
-}
-
-.nk-input-line-box input {
-  flex: 1;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  color: #fff;
-  font-size: 16px
-}
-
-.nk-input-line-box input::placeholder {
-  color: #3a3a3c
-}
-
-.nk-input-line-box textarea {
-  flex: 1;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  color: #fff;
-  font-size: 15px;
-  resize: none;
-  font-family: inherit
-}
-
 .nk-id-prefix {
   color: #8e8e93;
   font-size: 15px;
   font-weight: 500
 }
 
-/* ===== ROWS - New ID / New Group ===== */
+/* ===== Rows - New ID / New Group ===== */
 .nk-newchat-row {
   width: 100%;
   display: flex;
@@ -687,11 +327,6 @@ body.nk-lock-scroll {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: #1c1c1e;
-  border: 1px solid #232326
-}
-
-.nk-row-icon.nk-round-icon {
   background: #1c1c1e;
   border: 1px solid #232326
 }
@@ -755,7 +390,7 @@ body.nk-lock-scroll {
 }
 
 .nk-down-section {
-  padding: 0 0 10px 0;
+  padding: 0 0 10px;
   flex-shrink: 0 !important;
   background: transparent;
   overflow: hidden !important
@@ -772,7 +407,7 @@ body.nk-lock-scroll {
   font-size: 12px;
   font-weight: 600;
   color: #8e8e93;
-  padding: 14px 20px 8px 20px;
+  padding: 14px 20px 8px;
   text-transform: uppercase;
   flex-shrink: 0 !important
 }
@@ -788,12 +423,12 @@ body.nk-lock-scroll {
   display: none !important
 }
 
-/* ===== RECENTS - Like Add Member - Round + Name + Blocked blur ===== */
+/* ===== RECENTS - Like Add Member - Blocked blur ONLY HERE ===== */
 .nk-recents-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 0 16px 16px 16px;
+  padding: 0 16px 16px;
   position: relative;
   z-index: 2
 }
@@ -869,6 +504,7 @@ body.nk-lock-scroll {
   z-index: 1
 }
 
+/* Blocked: avatar + name blur, Blocked tag sharp */
 .nk-recent-blocked {
   display: none;
   border: 1px solid rgba(255, 255, 255, .18);
@@ -899,7 +535,8 @@ body.nk-lock-scroll {
   display: block
 }
 
-/* Click blocked recent -> Unblock popup, handled by JS */
+/* Click blocked recent -> Unblock popup Yes/No, JS handles */
+
 .nk-newchat-empty-hint,
 .nk-encryption-only {
   display: flex;
@@ -921,11 +558,72 @@ body.nk-lock-scroll {
   margin: 0
 }
 
-/* ===== PROFILE IMAGE ===== */
+/* ===== Results - search / chatted people ===== */
+.nk-result-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #232326;
+  cursor: pointer;
+  text-align: left
+}
+
+.nk-result-row:active {
+  background: rgba(255, 255, 255, .04)
+}
+
+.nk-result-ava {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ava-bg, #2a2a2a);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative
+}
+
+.nk-result-ava img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2
+}
+
+.nk-result-ava span {
+  position: relative;
+  z-index: 1
+}
+
+.nk-result-ava.has-image span {
+  display: none
+}
+
+.nk-result-name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+/* ===== Profile image / info ===== */
 .nk-profile-image-wrap {
   display: flex;
   justify-content: center;
-  padding: 22px 20px 12px 20px;
+  padding: 22px 20px 12px;
   flex-shrink: 0 !important;
   background: transparent;
   overflow: hidden !important
@@ -971,7 +669,7 @@ body.nk-lock-scroll {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 0 20px 10px 20px;
+  padding: 0 20px 10px;
   text-align: center;
   flex-shrink: 0 !important;
   background: transparent;
@@ -999,7 +697,7 @@ body.nk-lock-scroll {
   border: 1px solid rgba(255, 159, 10, .15)
 }
 
-/* ===== KONNEKTING ===== */
+/* ===== Konnekting - leaves spin ===== */
 .nk-konnekting-wrap {
   display: flex;
   flex-direction: column;
@@ -1102,10 +800,10 @@ body.nk-lock-scroll {
   }
 }
 
-/* ===== BOTTOM NEXT ===== */
+/* ===== Bottom Next - fixed, safe-area ===== */
 .nk-bottom-next-wrap {
   flex-shrink: 0 !important;
-  padding: 14px 20px 14px 20px;
+  padding: 14px 20px;
   border-top: 1px solid #232326;
   background: #000;
   z-index: 15;
@@ -1113,7 +811,107 @@ body.nk-lock-scroll {
   overflow: hidden !important
 }
 
+.nk-group-image-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 22px 20px 12px;
+  flex-shrink: 0 !important;
+  background: transparent;
+  overflow: hidden !important
+}
+
+/* ===== Create Group - shell only, hidden for V1, layout in Main ===== */
+#nkCreateGroupOverlay .contact-section-border {
+  margin: 12px 16px 0;
+  width: auto;
+  max-width: none
+}
+
+#nkCreateGroupOverlay .nk-section-title {
+  padding: 14px 16px 8px
+}
+
+#nkCreateGroupOverlay .add-to-groups-list {
+  padding: 0 16px 12px
+}
+
+/* ===== MOBILE - New Chat only ===== */
 @media (max-width:768px) {
+  html {
+    height: 100dvh;
+    background: #0f0f0f;
+    overscroll-behavior: none
+  }
+
+  body {
+    min-height: 100dvh;
+    background: #0f0f0f;
+    overscroll-behavior: none
+  }
+
+  .nk-newchat-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    min-height: 100dvh !important;
+    min-height: -webkit-fill-available !important;
+    z-index: 9999999 !important;
+    background: #0f0f0f !important;
+    display: none;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overscroll-behavior: contain !important;
+  }
+
+  .nk-newchat-overlay.show {
+    display: flex !important
+  }
+
+  .nk-newchat-sheet {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: -webkit-fill-available !important;
+    background: #0f0f0f !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    padding-top: calc(env(safe-area-inset-top) + 8px) !important;
+    padding-bottom: 0 !important;
+    animation: nkSlideUpFull .38s cubic-bezier(.32, .72, 0, 1) forwards;
+  }
+
+  @keyframes nkSlideUpFull {
+    0% {
+      transform: translateY(100%)
+    }
+
+    100% {
+      transform: translateY(0)
+    }
+  }
+
+  .nk-newchat-header {
+    background: #0f0f0f !important;
+    border-bottom: 1px solid #232326 !important;
+    min-height: calc(52px + env(safe-area-inset-top) + 8px) !important;
+    padding-top: calc(env(safe-area-inset-top) + 8px) !important;
+    padding-bottom: 8px !important
+  }
+
+  .nk-glass-fixed {
+    background: #0f0f0f !important;
+    border-bottom: 1px solid #232326 !important;
+    min-height: calc(56px + env(safe-area-inset-top) + 8px) !important;
+    padding-top: calc(env(safe-area-inset-top) + 8px) !important
+  }
+
   .nk-bottom-next-wrap {
     position: sticky !important;
     bottom: 0 !important;
@@ -1125,159 +923,23 @@ body.nk-lock-scroll {
     min-height: calc(88px + env(safe-area-inset-bottom)) !important;
     transform: translateZ(0) !important
   }
-}
 
-.nk-next-border {
-  width: 100%;
-  height: 48px;
-  border-radius: 999px;
-  border: 1px solid #0a84ff;
-  background: #0a84ff;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer
-}
-
-.nk-next-border:active {
-  transform: scale(.97)
-}
-
-.nk-group-image-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 22px 20px 12px 20px;
-  flex-shrink: 0 !important;
-  background: transparent;
-  overflow: hidden !important
-}
-
-.nk-permission-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  border-bottom: 1px solid #232326;
-  flex-shrink: 0 !important;
-  background: transparent
-}
-
-.nk-permission-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff
-}
-
-.nk-permission-desc {
-  font-size: 12px;
-  color: #8e8e93;
-  margin-top: 5px;
-  line-height: 1.4
-}
-
-/* Toggle blue, NOT green */
-.nk-toggle {
-  width: 48px;
-  height: 28px;
-  border-radius: 999px;
-  background: #3a3a3c;
-  border: none;
-  position: relative;
-  cursor: pointer;
-  flex-shrink: 0
-}
-
-.nk-toggle[data-on="true"] {
-  background: #0a84ff
-}
-
-.nk-toggle-knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: #fff;
-  transition: transform .28s ease
-}
-
-.nk-toggle[data-on="true"] .nk-toggle-knob {
-  transform: translateX(20px)
-}
-
-/* ===== CREATE GROUP - in New Chat overlay, HIDDEN for V1 ===== */
-#nkCreateGroupOverlay .contact-section-border {
-  margin: 12px 16px 0 16px;
-  width: auto;
-  max-width: none
-}
-
-#nkCreateGroupOverlay .nk-section-title {
-  padding: 14px 16px 8px 16px
-}
-
-#nkCreateGroupOverlay .add-to-groups-list {
-  padding: 0 16px 12px 16px
-}
-
-/* ===== SAFARI FIX ===== */
-@supports (-webkit-touch-callout:none) {
-  @media (max-width:768px) {
-
-    html,
-    body {
-      background: #0f0f0f !important;
-      background-color: #0f0f0f !important;
-      overscroll-behavior: none !important
-    }
-
-    .nk-newchat-overlay {
-      background: #0f0f0f !important;
-      background-color: #0f0f0f !important;
-      box-shadow: 0 0 0 100vh #0f0f0f !important;
-      -webkit-transform: translateZ(0)
-    }
-
-    .nk-newchat-sheet {
-      background: #0f0f0f !important;
-      background-color: #0f0f0f !important;
-      overscroll-behavior: none !important
-    }
-
-    .nk-newchat-overlay.nk-third,
-    .nk-newchat-overlay.nk-third .nk-newchat-sheet,
-    .nk-newchat-overlay.nk-fourth,
-    .nk-newchat-overlay.nk-fourth .nk-newchat-sheet,
-    .nk-permission-list {
-      background: #0f0f0f !important;
-      background-color: #0f0f0f !important;
-      overscroll-behavior: none !important
-    }
-
-    .nk-bottom-next-wrap {
-      background: #0f0f0f !important;
-      background-color: #0f0f0f !important;
-      padding-top: 16px !important;
-      padding-bottom: calc(22px + env(safe-area-inset-bottom) + 14px) !important;
-      min-height: calc(90px + env(safe-area-inset-bottom)) !important;
-      transform: translateZ(0) !important;
-      -webkit-transform: translateZ(0) !important
-    }
-
-    .nk-next-border {
-      height: 50px !important;
-      transform: translateZ(0)
-    }
+  .nk-newchat-overlay {
+    overscroll-behavior: contain !important
   }
-}
 
-@media (max-width:768px) {
+  .nk-newchat-sheet .nk-plus-scroll-area,
+  .nk-newchat-sheet .nk-newchat-list,
+  .nk-newchat-sheet .nk-down-section,
+  .nk-newchat-sheet .nk-results {
+    touch-action: pan-y !important;
+    pointer-events: auto !important
+  }
+
+  .nk-newchat-sheet .nk-newchat-list {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important
+  }
+
   body::before {
     content: "";
     position: fixed;
@@ -1303,110 +965,37 @@ body.nk-lock-scroll {
   }
 }
 
-/* ===== Recent / Results scroll ===== */
-.nk-newchat-sheet .nk-down-section {
-  flex: 1 1 0 !important;
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  overscroll-behavior: contain !important;
-  touch-action: pan-y !important;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important
-}
-
-.nk-newchat-sheet .nk-results {
-  flex: 1 1 0 !important;
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  overscroll-behavior: contain !important;
-  touch-action: pan-y !important;
-  padding-bottom: 16px !important
-}
-
-.nk-newchat-sheet .nk-result-row,
-.nk-newchat-sheet .nk-newchat-row {
-  flex-shrink: 0 !important
-}
-
-.nk-result-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #232326;
-  cursor: pointer;
-  text-align: left
-}
-
-.nk-result-row:active {
-  background: rgba(255, 255, 255, .04)
-}
-
-.nk-result-ava {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--ava-bg, #2a2a2a);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 13px;
-  flex-shrink: 0;
-  overflow: hidden;
-  position: relative
-}
-
-.nk-result-ava img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 2
-}
-
-.nk-result-ava span {
-  position: relative;
-  z-index: 1
-}
-
-.nk-result-ava.has-image span {
-  display: none
-}
-
-.nk-result-name {
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
-@media (max-width:768px) {
+/* ===== PWA Standalone - New Chat only ===== */
+@media (max-width:768px) and (display-mode:standalone) {
   .nk-newchat-overlay {
-    overscroll-behavior: contain !important
+    background: #0f0f0f !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important
   }
 
-  .nk-newchat-sheet .nk-plus-scroll-area,
-  .nk-newchat-sheet .nk-newchat-list,
-  .nk-newchat-sheet .nk-down-section,
-  .nk-newchat-sheet .nk-results {
-    touch-action: pan-y !important;
-    pointer-events: auto !important
+  .nk-newchat-sheet {
+    background: #0f0f0f !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important
   }
 
-  .nk-newchat-sheet .nk-newchat-list {
-    padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important
+  .nk-newchat-header,
+  .nk-glass-fixed {
+    padding-top: calc(env(safe-area-inset-top) + 6px) !important;
+    min-height: calc(56px + env(safe-area-inset-top)) !important;
+    background: #0f0f0f !important
+  }
+
+  .nk-bottom-next-wrap {
+    background: #0f0f0f !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important
   }
 }

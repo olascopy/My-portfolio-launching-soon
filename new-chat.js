@@ -1,366 +1,861 @@
 // ================================================================
-// NK NEW CHAT JS - FIXED - CLEAN - NO CUT - NO GROUP
-// FIX: New ID border click MUST open First Name / Last Name / ID background
-// FIX: Inject CSS with !important - CSS display:none was blocking overlay
-// FIX: Direct click + delegation - both work, no dead bind
+// konnekt-newchat.js - NEW CHAT - LOGIC ONLY - NO DUPLICATE
+// FIX:
+//  - Search: @ alone = NOTHING. @j = ONLY users starting with j. No includes.
+//  - Search list = Recents UI: nk-recent-row, nk-recent-ava, nk-recent-name.
+//    Beside profile: "Requires ID" for Both ON, else nothing.
+//  - Typing: Recents HIDE, Search / People you may know SHOW.
+//    Clear input: Search HIDE, Recents SHOW.
+//  - Requires ID click: Opens NEW ID BACKGROUND ONLY, not Profile overlay.
+//    New ID bg shows name + @username + Requires ID, type ID there, Continue -> start.
+//  - Avatar: Pic -> <img>, Letter -> letter + gradient. Same everywhere.
+// TEST USERS:
+//  @james_k / James K / 482917 / Both ON / LETTER -> Requires ID -> New ID bg
+//  @jola_o / Jola O / 739201 / Username only / PIC -> tap -> start straight
+//  @jude_m / Jude M / 260487 / Both ON / PIC -> Requires ID -> New ID bg
+//  @zara_k / Zara K / 482918 / Both ON / LETTER -> Requires ID -> New ID bg
+//  @mide_o / Mide O / 817395 / Username only / LETTER -> tap -> start straight
+//  @chidi_o / Chidi O / 915284 / ID only / PIC -> search no result, New ID 915284 works
+//  Wrong: 000000, 999999 -> Invalid ID
 // ================================================================
 (function(){
-  // ---------- 1. INJECT CSS - FORCE OVERLAY TO SHOW ----------
-  // Your CSS hides .nk-newchat-overlay, so JS must override with !important
-  (function(){
-    if(document.getElementById('nk-newchat-fix-css')) return;
-    const s=document.createElement('style');
-    s.id='nk-newchat-fix-css';
-    s.textContent=`
-      .nk-newchat-overlay{display:none !important;visibility:hidden !important;opacity:0 !important;pointer-events:none !important;}
-      .nk-newchat-overlay.show,.nk-newchat-overlay.open{display:flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;position:fixed !important;inset:0 !important;z-index:9999 !important;background:rgba(0,0,0,0.6) !important;}
-      #nkNewIdOverlay.show,#nkNewIdOverlay.open{z-index:10000 !important;background:#000 !important;}
-      #nkUserProfileOverlay.show,#nkUserProfileOverlay.open{z-index:10000 !important;background:#000 !important;}
-      .nk-newchat-sheet{width:100%;max-width:520px;margin:auto;background:#0a0a0a;border-radius:20px 20px 0 0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;}
-      @media(min-width:769px){ .nk-newchat-sheet{border-radius:20px;max-height:85vh;} }
-      .nk-plus-scroll-area{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:16px;}
-      .hide-group{display:none !important;}
-      body.nk-lock-scroll{overflow:hidden !important;}
-    `;
-    document.head.appendChild(s);
-  })();
+  'use strict';
 
-  // ---------- 2. HELPERS ----------
-  function refreshIcons(){ if(window.lucide) lucide.createIcons(); }
-  function getGradient(name){ const g=["linear-gradient(135deg,#FF6B6B,#EE5A24)","linear-gradient(135deg,#70A1FF,#1E90FF)","linear-gradient(135deg,#7BED9F,#2ED573)","linear-gradient(135deg,#FFA502,#FF7F50)","linear-gradient(135deg,#A29BFE,#6C5CE7)"]; let h=0; const n=name||'User'; for(let i=0;i<n.length;i++) h+=n.charCodeAt(i); return g[h%g.length]; }
-  function nkAvatarFromItem(item){
-    if(!item) return {hasImage:false,src:'',initials:'U',bg:'#2a2a2a'};
-    const av=item.querySelector('.chat-avatar'); const name=item.querySelector('.chat-name')?.textContent||'User';
-    const parts=name.trim().split(/\s+/); const initials=(parts.length===1?parts[0][0]:parts[0][0]+parts[parts.length-1][0]).toUpperCase().slice(0,2);
-    const img=av?.querySelector('img'); const hasImage=!!(av?.classList.contains('has-image')&&img?.src);
-    return {hasImage,src:img?.src||'',initials,bg:av?.style.background||getGradient(name),name};
-  }
+  function findEl(list){ for(const s of list){ const el = document.querySelector(s); if(el) return el; } return null; }
+  const newChatOverlay = findEl(['#nkNewChatOverlay', '.nk-newchat-overlay']);
+  const chatContainer = findEl(['#chatContainer', '.chat-container', '.chat-list']);
+  const chatLoadList = findEl(['#chatLoadList', '.chat-load-list', '.chat-list-wrap']);
+  if(!newChatOverlay || !chatContainer) return;
 
-  // ---------- 3. STATE ----------
-  let fakeChats=[], fakeMessagesMap={}, selectedProfileUser=null;
-  const mockGlobalUsers=[
-    {username:"ola",name:"Ola John",requiresId:false,avatar:"O",id:"111111",gradient:"linear-gradient(135deg,#FF6B6B,#EE5A24)"},
-    {username:"king",name:"King David",requiresId:true,avatar:"K",id:"123456",gradient:"linear-gradient(135deg,#70A1FF,#1E90FF)"},
-    {username:"testuser",name:"Test User",requiresId:false,avatar:"T",id:"222222",gradient:"linear-gradient(135deg,#7BED9F,#2ED573)"},
-    {username:"joshua",name:"joshua",requiresId:true,avatar:"j",id:"333333",gradient:"linear-gradient(135deg,#FFA502,#FF7F50)"},
-    {username:"olarenwaju",name:"olarenwaju",requiresId:false,avatar:"o",id:"444444",gradient:"linear-gradient(135deg,#A29BFE,#6C5CE7)"},
-  ];
-  function searchUsers(q){ if(!q) return {type:"none",results:[]}; if(q.startsWith("@")){ const s=q.slice(1).toLowerCase(); return {type:"global",results:mockGlobalUsers.filter(u=>u.username.toLowerCase().includes(s))}; } return {type:"local",query:q}; }
-  function getUserByUsername(u){ const c=(u||'').replace("@","").toLowerCase(); return mockGlobalUsers.find(x=>x.username.toLowerCase()===c)||null; }
-  window.nkSearchUsers=searchUsers; window.nkGetUserByUsername=getUserByUsername;
+  const popupOverlay = findEl(['#nkPopupOverlay', '.nk-popup-overlay', '[data-popup="generic"]']);
+  const popupTitle = findEl(['#nkPopupTitle', '.nk-popup-title', '[data-popup-title]']);
+  const popupDesc = findEl(['#nkPopupDesc', '.nk-popup-desc', '[data-popup-desc]']);
 
-  // ---------- 4. CREATE OVERLAYS IF HTML MISS THEM ----------
-  // Your HTML no get these, so JS builds them. NO GROUP inside.
-  function ensureOverlays(){
-    // --- New Chat Overlay ---
-    if(!document.getElementById('nkNewChatOverlay')){
-      const d=document.createElement('div');
-      d.id='nkNewChatOverlay'; d.className='nk-newchat-overlay'; d.hidden=true;
-      d.innerHTML=`
-      <div class="nk-newchat-sheet nk-plus-sheet">
-        <div class="nk-newchat-header nk-glass-fixed">
-          <button id="nkNewChatBackDesktop" class="nk-back-btn nk-desktop-only" type="button"><i data-lucide="arrow-left"></i></button>
-          <p class="nk-newchat-title">New Chat</p>
-          <button id="nkNewChatClose" class="nk-close-btn" type="button"><i data-lucide="x"></i></button>
-        </div>
-        <div class="nk-search-wrap nk-glass-fixed-search">
-          <div class="nk-search-box nk-line-only"><i data-lucide="search" class="nk-search-icon"></i><input id="nkMainSearchInput" type="text" placeholder="Search @username, name" autocomplete="off"></div>
-        </div>
-        <div class="nk-plus-scroll-area">
-          <div class="nk-up-section">
-            <button id="nkNewIdRow" class="nk-newchat-row" type="button">
-              <div class="nk-row-icon nk-round-icon"><div class="nk-icon-stack"><i data-lucide="user" class="nk-main-icon"></i><i data-lucide="plus" class="nk-plus-small"></i></div></div>
-              <div class="nk-row-info"><p class="nk-row-title">New ID</p><p class="nk-row-sub">Add new contact with 6 digit ID</p></div><i data-lucide="chevron-right" class="nk-chevron"></i>
-            </button>
-          </div>
-          <div id="nkMainSearchResults" class="nk-results" hidden></div>
-          <p class="nk-section-title">Recents</p>
-          <div class="nk-recents-list" id="nkRecentsList"></div>
-          <div id="nkChattedPeopleList" class="nk-recents-list"></div>
-        </div>
-      </div>`;
-      document.body.appendChild(d);
-    }
-    // --- New ID Overlay - First Name / Last Name / ID ---
-    if(!document.getElementById('nkNewIdOverlay')){
-      const d=document.createElement('div');
-      d.id='nkNewIdOverlay'; d.className='nk-newchat-overlay'; d.hidden=true;
-      d.innerHTML=`
-      <div class="nk-newchat-sheet">
-        <div class="nk-newchat-header">
-          <button id="nkNewIdBack" class="nk-back-btn" type="button"><i data-lucide="arrow-left"></i></button>
-          <p class="nk-newchat-title">New ID</p>
-          <button class="nk-close-btn" data-close-new-id type="button"><i data-lucide="x"></i></button>
-        </div>
-        <div class="nk-plus-scroll-area">
-          <div class="contact-section-border"><label class="nk-input-label">First Name</label><div class="nk-input-line-box"><input id="nkFirstName" type="text" placeholder="First name" autocomplete="off"></div></div>
-          <div class="contact-section-border"><label class="nk-input-label">Last Name</label><div class="nk-input-line-box"><input id="nkLastName" type="text" placeholder="Last name" autocomplete="off"></div></div>
-          <div class="contact-section-border"><label class="nk-input-label">6-Digit ID</label><div class="nk-input-line-box"><input id="nkIdInput" type="text" inputmode="numeric" placeholder="123456" maxlength="6" autocomplete="off"></div></div>
-          <div id="nkKonnektingWrap" class="konnekt-waitlist-success" hidden><p style="color:#fff;font-weight:700;">Konnekting...</p></div>
-          <button id="nkNewIdMark" class="nk-next-border" type="button">Konnekt</button>
-        </div>
-      </div>`;
-      document.body.appendChild(d);
-    }
-    // --- Profile ID Required Overlay ---
-    if(!document.getElementById('nkUserProfileOverlay')){
-      const d=document.createElement('div');
-      d.id='nkUserProfileOverlay'; d.className='nk-newchat-overlay'; d.hidden=true;
-      d.innerHTML=`
-      <div class="nk-newchat-sheet">
-        <div class="nk-newchat-header">
-          <button id="nkUserProfileBack" class="nk-back-btn" type="button"><i data-lucide="arrow-left"></i></button>
-          <p class="nk-newchat-title" id="nkUserProfileHeaderTitle">New User</p>
-          <button id="nkUserProfileClose" class="nk-close-btn" type="button"><i data-lucide="x"></i></button>
-        </div>
-        <div class="nk-plus-scroll-area" style="align-items:center;text-align:center;">
-          <div id="nkProfileBigCircle" class="contact-round-profile"><span id="nkProfileInitial">U</span></div>
-          <p id="nkProfileName" style="color:#fff;font-weight:700;margin:12px 0 0;">User</p>
-          <p id="nkProfileUsername" style="color:#888;margin:4px 0 0;">@user</p>
-          <div class="contact-section-border"><label class="nk-input-label">Enter 6-Digit ID</label><div class="nk-input-line-box"><input id="nkProfileIdInput" type="text" inputmode="numeric" placeholder="123456" maxlength="6" autocomplete="off"></div></div>
-          <div id="nkProfileKonnektingWrap" class="konnekt-waitlist-success" hidden><p style="color:#fff;font-weight:700;">Konnekting...</p></div>
-          <button id="nkProfileNextBtn" class="nk-next-border" type="button">Next</button>
-        </div>
-      </div>`;
-      document.body.appendChild(d);
-    }
-    // --- Popup if missing ---
-    if(!document.getElementById('nkPopupOverlay')){
-      const d=document.createElement('div'); d.id='nkPopupOverlay'; d.className='nk-popup-overlay hidden'; d.hidden=true;
-      d.innerHTML=`<div class="nk-popup-box"><p id="nkPopupTitle" class="nk-popup-title">Enter ID</p><p id="nkPopupDesc" class="nk-popup-desc">Please enter 6 digit ID</p><div class="nk-popup-actions"><button id="nkPopupCancelBtn" class="nk-popup-btn secondary">Cancel</button><button id="nkPopupBtn" class="nk-popup-btn">OK</button></div></div>`;
-      document.body.appendChild(d);
-    }
-  }
-  ensureOverlays();
+  let newIdOverlay = findEl(['#nkNewIdOverlay', '[data-overlay="new-id"]', '.nk-new-id-overlay']);
+  let profileOverlay = findEl(['#nkUserProfileOverlay', '[data-overlay="profile-id"]', '.nk-user-profile-overlay']);
+  const allOverlays = Array.from(document.querySelectorAll('.nk-newchat-overlay, .nk-overlay, [data-overlay]'));
+  if(!newIdOverlay && allOverlays[1]) newIdOverlay = allOverlays[1];
+  if(!profileOverlay && allOverlays[2]) profileOverlay = allOverlays[2];
 
-  // ---------- 5. OVERLAY HELPERS ----------
-  function nkShowOverlay(el){
-    if(!el) return;
-    el.hidden=false; el.removeAttribute('hidden');
-    el.classList.remove('hidden'); el.classList.add('show','open');
-    // Force inline too, so no CSS fit block am
-    el.style.cssText='display:flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;position:fixed !important;inset:0 !important;z-index:9999 !important;';
-    refreshIcons();
+  function getSearchInput(){
+    let el = document.getElementById('nkMainSearchInput');
+    if(el) return el;
+    const inputs = Array.from(newChatOverlay.querySelectorAll('input'));
+    const visible = inputs.filter(i => i.offsetParent !== null || i === document.activeElement);
+    return visible[0] || inputs[0] || null;
   }
-  function nkHideOverlay(el){
-    if(!el) return;
-    el.hidden=true; el.classList.add('hidden'); el.classList.remove('show','open');
-    el.style.cssText='display:none !important;visibility:hidden !important;opacity:0 !important;pointer-events:none !important;';
-  }
+  function getRecentsList(){ return document.getElementById('nkRecentsList') || newChatOverlay.querySelector('.nk-recents-list, [data-recents]'); }
+
+  let selectedProfileUser = null;
+  let pendingRecentUser = null;
+  let pendingFoundUser = null;
+  let isSubmitting = false;
+  let currentKonnektingName = '';
+  let lastSearchResults = [];
+
+  function isMobile(){ return window.innerWidth <= 768; }
+  function refreshIcons(){ if(window.lucide) window.lucide.createIcons(); }
   function lockBody(){ document.body.classList.add('nk-lock-scroll'); }
   function unlockBody(){ if(!document.querySelector('.nk-newchat-overlay.show')) document.body.classList.remove('nk-lock-scroll'); }
-  function showNewChatPopup(t,d){
-    const pop=document.getElementById('nkPopupOverlay'); if(!pop) return;
-    const pt=document.getElementById('nkPopupTitle'); if(pt) pt.textContent=t;
-    const pd=document.getElementById('nkPopupDesc'); if(pd) pd.textContent=d;
-    pop.hidden=false; pop.classList.remove('hidden'); pop.classList.add('show'); refreshIcons();
+  function showOverlay(el){ if(!el) return; el.hidden = false; el.classList.remove('hidden'); el.classList.add('show'); refreshIcons(); }
+  function hideOverlay(el){ if(!el) return; el.hidden = true; el.classList.add('hidden'); el.classList.remove('show'); }
+  function isGroupEl(el){ return el?.classList?.contains('hide-group'); }
+  function showToast(t){ if(window.showToast) window.showToast(t); else console.log(t); }
+
+  // ---------- AVATAR - Pic vs Letter ----------
+  const GRADIENTS = [
+    'linear-gradient(135deg,#FF6B6B,#EE5A24)',
+    'linear-gradient(135deg,#70A1FF,#1E90FF)',
+    'linear-gradient(135deg,#7BED9F,#2ED573)',
+    'linear-gradient(135deg,#FFA502,#FF7F50)',
+    'linear-gradient(135deg,#A29BFE,#6C5CE7)',
+    'linear-gradient(135deg,#FD79A8,#E84393)',
+    'linear-gradient(135deg,#00CEC9,#00B894)',
+    'linear-gradient(135deg,#FDCB6E,#E17055)',
+  ];
+  function getGradientFor(username, name){
+    const key = (username || name || 'user').toLowerCase();
+    let h = 0;
+    for(let i = 0; i < key.length; i++){ h = (h * 31 + key.charCodeAt(i)) >>> 0; }
+    return GRADIENTS[h % GRADIENTS.length];
   }
-  function hideNewChatPopup(){ const pop=document.getElementById('nkPopupOverlay'); if(!pop) return; pop.hidden=true; pop.classList.remove('show'); pop.classList.add('hidden'); }
-  window.nkShowNewChatPopup=showNewChatPopup;
-
-  // ---------- 6. HIDE GROUP EVERYWHERE - NO GROUP ----------
-  (function(){
-    ['nkNewGroupRow','nkCreateGroupOverlay','nkNewGroupOverlay','nkGroupCreateOverlay','nkGroupPermissionOverlay','emptyCreateGroupBtnMobile','emptyCreateGroupBtn','openCreateGroupWithContactBtn'].forEach(id=>{
-      const el=document.getElementById(id); if(el){ el.classList.add('hide-group'); el.hidden=true; el.style.display='none'; }
-    });
-  })();
-  window.openAddMember=function(){ return; };
-
-  // ---------- 7. OPEN / CLOSE NEW CHAT ----------
-  function openNewChat(){
-    renderChattedList('');
-    const si=document.getElementById('nkMainSearchInput'); if(si) si.value='';
-    const sr=document.getElementById('nkMainSearchResults'); if(sr){ sr.hidden=true; sr.classList.add('hidden'); sr.innerHTML=''; }
-    const rl=document.getElementById('nkRecentsList'); if(rl){ rl.hidden=false; rl.classList.remove('hidden'); rl.style.display=''; }
-    const cl=document.getElementById('nkChattedPeopleList'); if(cl){ cl.hidden=false; cl.classList.remove('hidden'); }
-    nkShowOverlay(document.getElementById('nkNewChatOverlay')); lockBody(); fixNewChatScroll();
+  function getInitials(name){
+    const p = (name || 'User').trim().split(/\s+/);
+    if(p.length === 1) return p[0].slice(0,2).toUpperCase();
+    return (p[0][0] + p[p.length-1][0]).toUpperCase();
   }
-  function closeAllNewChat(){ document.querySelectorAll('.nk-newchat-overlay').forEach(o=>nkHideOverlay(o)); unlockBody(); }
-  window.openNewChat=openNewChat; window.closeNewChat=closeAllNewChat;
-
-  // ---------- 8. RENDER RECENTS ----------
-  function renderChattedList(filter=''){
-    const f=(filter||'').trim();
-    const sr=document.getElementById('nkMainSearchResults');
-    const rl=document.getElementById('nkRecentsList');
-    const cl=document.getElementById('nkChattedPeopleList');
-    // @username search
-    if(f.startsWith("@")){
-      const {results}=searchUsers(f);
-      if(sr){ sr.hidden=false; sr.classList.remove('hidden'); sr.classList.add('show'); }
-      if(rl) rl.hidden=true; if(cl) cl.hidden=true;
-      if(sr){
-        if(!results.length) sr.innerHTML=`<div class="nk-empty">No @username found for "${f}"</div>`;
-        else {
-          let html=''; results.forEach(u=>{
-            const badge=u.requiresId?`<span style="font-size:11px;color:#ff9f0a;margin-left:6px;">• Requires ID</span>`:`<span style="font-size:11px;color:#0a84ff;margin-left:6px;">• Direct</span>`;
-            html+=`<button class="nk-newchat-row nk-person-row" data-global-username="${u.username}"><div class="nk-row-icon nk-person-avatar" style="background:${u.gradient}"><span>${u.avatar}</span></div><div class="nk-row-info"><p class="nk-row-title">${u.name} ${badge}</p><p class="nk-row-sub">@${u.username}</p></div><i data-lucide="chevron-right"></i></button>`;
-          });
-          sr.innerHTML=html;
-        }
+  function applyAvatar(avaEl, user){
+    if(!avaEl || !user) return;
+    const hasPic = !!(user.pic || user.hasImage);
+    const oldImg = avaEl.querySelector('img');
+    const oldLetter = avaEl.querySelector('span');
+    if(hasPic){
+      avaEl.style.background = '';
+      avaEl.classList.add('has-image');
+      if(oldLetter) oldLetter.style.display = 'none';
+      if(oldImg){ oldImg.src = user.pic; oldImg.style.display = ''; oldImg.alt = user.name; }
+      else {
+        const img = document.createElement('img');
+        img.src = user.pic;
+        img.alt = user.name;
+        img.className = 'nk-ava-img';
+        avaEl.prepend(img);
       }
-      refreshIcons(); fixNewChatScroll(); return;
-    }
-    // Normal recents
-    if(sr){ sr.hidden=true; sr.classList.add('hidden'); }
-    if(rl) rl.hidden=false; if(cl) cl.hidden=false;
-    let html=''; const lower=f.toLowerCase();
-    // Real chats from #chatContainer - image OR initials + colour, blocked = blur + tag
-    document.querySelectorAll('#chatContainer .chat-item').forEach(item=>{
-      const name=item.querySelector('.chat-name')?.textContent?.trim()||'User';
-      const blocked=item.classList.contains('blocked-item')||item.dataset.blocked==='true';
-      if(!lower||name.toLowerCase().includes(lower)){
-        const av=nkAvatarFromItem(item);
-        const avHtml=av.hasImage?`<span class="nk-recent-ava has-image" style="background:${av.bg}"><img src="${av.src}" alt=""><span>${av.initials}</span></span>`:`<span class="nk-recent-ava" style="background:${av.bg}"><span>${av.initials}</span></span>`;
-        html+=`<button class="nk-recent-row ${blocked?'blocked-row':''}" data-chat-name="${name}" data-blocked="${blocked?'true':'false'}">${avHtml}<span class="nk-recent-name">${name}</span>${blocked?'<span class="nk-recent-blocked">Blocked</span>':''}</button>`;
+    } else {
+      avaEl.classList.remove('has-image');
+      avaEl.style.background = getGradientFor(user.username, user.name);
+      if(oldImg) oldImg.remove();
+      if(oldLetter){ oldLetter.style.display = ''; oldLetter.textContent = getInitials(user.name); }
+      else {
+        const span = document.createElement('span');
+        span.textContent = getInitials(user.name);
+        span.className = avaEl.classList.contains('nk-recent-ava') ? 'nk-recent-ava-letter' : 'avatar-initials';
+        avaEl.appendChild(span);
       }
-    });
-    fakeChats.filter(c=>!lower||c.name.toLowerCase().includes(lower)).forEach(c=>{
-      html+=`<button class="nk-recent-row" data-fake-id="${c.id}"><span class="nk-recent-ava" style="background:${c.gradient||getGradient(c.name)}"><span>${c.name[0].toUpperCase()}</span></span><span class="nk-recent-name">${c.name}</span></button>`;
-    });
-    if(rl) rl.innerHTML=html||(f?`<div class="nk-empty">No results for "${f}"</div>`:`<div class="nk-encryption-only"><p>Messages are end-to-end encrypted. No one outside of this chat, not even Konnekt, can read or listen to them.</p></div>`);
-    if(cl) cl.innerHTML='';
-    refreshIcons(); fixNewChatScroll();
-  }
-  window.nkRenderChattedList=renderChattedList;
-
-  function createFakeChatElement(chatObj,subText){
-    const initials=(chatObj.name||'U').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-    const div=document.createElement('div'); div.className='chat-item nk-fake';
-    div.dataset.chat=chatObj.id; div.dataset.type='chat'; div.dataset.userId=chatObj.id; div.dataset.username=chatObj.username||chatObj.name.toLowerCase().replace(/\s+/g,'_');
-    div.innerHTML=`<div class="chat-avatar" style="background:${chatObj.gradient||getGradient(chatObj.name)}"><span class="avatar-initials">${initials}</span></div><div class="chat-info"><div class="chat-top-row"><p class="chat-name">${chatObj.name}</p><span class="chat-date">now</span></div><div class="chat-bottom-row"><p class="chat-last-message">${subText||''}</p></div></div>`;
-    div.addEventListener('click',()=>{ if(window.openChat) window.openChat(div); });
-    document.getElementById('chatContainer')?.prepend(div); return div;
-  }
-  function openFakeChatBg(id){
-    const el=document.querySelector(`#chatContainer .chat-item[data-user-id="${id}"]`);
-    if(el&&window.openChat) window.openChat(el);
-  }
-
-  // ---------- 9. NEW ID - MAIN FIX ----------
-  // Opens background with First Name / Last Name / ID
-  function openNewId(){
-    const overlay=document.getElementById('nkNewIdOverlay');
-    if(!overlay){ console.log('nkNewIdOverlay NOT FOUND'); return; }
-    // Keep New Chat behind, New ID on top
-    const nc=document.getElementById('nkNewChatOverlay');
-    if(nc){ nc.classList.add('show'); nc.hidden=false; }
-    // Force show - CSS !important + inline !important
-    overlay.hidden=false; overlay.removeAttribute('hidden');
-    overlay.classList.remove('hidden'); overlay.classList.add('show','open');
-    overlay.style.cssText='display:flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;position:fixed !important;inset:0 !important;z-index:10000 !important;background:#000 !important;';
-    lockBody(); refreshIcons();
-    setTimeout(()=>{ document.getElementById('nkFirstName')?.focus(); },150);
-  }
-  window.openNewId=openNewId;
-
-  // Direct bind - runs after overlay is created
-  (function bindNewIdDirect(){
-    const btn=document.getElementById('nkNewIdRow');
-    if(btn){
-      btn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openNewId(); });
     }
-  })();
+    avaEl.dataset.name = user.name;
+  }
+  window.nkApplyAvatar = applyAvatar;
+  window.nkGetGradientFor = getGradientFor;
 
-  function createFakeChatFromId(){
-    const fn=document.getElementById('nkFirstName')?.value.trim()||'User';
-    const ln=document.getElementById('nkLastName')?.value.trim()||'';
-    const id=document.getElementById('nkIdInput')?.value.trim();
-    if(!id){ showNewChatPopup('Enter ID','Please enter 6 digit ID'); return; }
-    if(id.length!==6||!/^\d+$/.test(id)){ showNewChatPopup('Invalid ID','ID must be 6 numbers only'); return; }
-    const kw=document.getElementById('nkKonnektingWrap'); if(kw){ kw.hidden=false; kw.classList.remove('hidden'); }
-    setTimeout(()=>{
-      const name=`${fn} ${ln}`.trim();
-      const chatObj={id,name,fake:true,gradient:getGradient(name)};
-      fakeChats.unshift(chatObj); fakeMessagesMap[id]=[{text:`Chat with ${name} started`,sender:'other'}];
-      createFakeChatElement(chatObj,`ID: ${id} - Chat`);
-      if(kw){ kw.hidden=true; kw.classList.add('hidden'); }
-      nkHideOverlay(document.getElementById('nkNewIdOverlay')); nkHideOverlay(document.getElementById('nkNewChatOverlay')); unlockBody();
-      const f=document.getElementById('nkFirstName'); if(f) f.value='';
-      const l=document.getElementById('nkLastName'); if(l) l.value='';
-      const ii=document.getElementById('nkIdInput'); if(ii) ii.value='';
-      openFakeChatBg(id);
-    },1200);
+  // ---------- POPUP - CENTER ----------
+  function showPopup(title, desc, mode){
+    if(!popupOverlay){ showToast(title + ': ' + desc); return; }
+    if(popupTitle) popupTitle.textContent = title;
+    if(popupDesc) popupDesc.textContent = desc;
+    if(mode) popupOverlay.dataset.mode = mode;
+    popupOverlay.style.zIndex = '99999';
+    popupOverlay.style.position = 'fixed';
+    popupOverlay.style.inset = '0';
+    popupOverlay.classList.add('nk-popup-front', 'nk-popup-center', 'show');
+    popupOverlay.classList.remove('hidden');
+    popupOverlay.hidden = false;
+    [newChatOverlay, newIdOverlay, profileOverlay].forEach(el=>{
+      if(el){ el.style.zIndex = '9000'; el.classList.add('nk-behind-popup'); }
+    });
+    refreshIcons();
+  }
+  function hidePopup(){
+    if(!popupOverlay) return;
+    popupOverlay.hidden = true;
+    popupOverlay.classList.add('hidden');
+    popupOverlay.classList.remove('show', 'nk-popup-front', 'nk-popup-center');
+    popupOverlay.dataset.mode = '';
+    popupOverlay.style.zIndex = '';
+    [newChatOverlay, newIdOverlay, profileOverlay].forEach(el=>{
+      if(el){ el.style.zIndex = ''; el.classList.remove('nk-behind-popup'); }
+    });
+  }
+  function isPopupOpen(){ return popupOverlay && !popupOverlay.hidden && popupOverlay.classList.contains('show'); }
+
+  // ---------- TEST USERS ----------
+  const TEST_USERS = [
+    { name:'James K', username:'james_k', id:'482917', usernameOn:true, idOn:true, pic:null, hasImage:false },
+    { name:'Jola O', username:'jola_o', id:'739201', usernameOn:true, idOn:false, pic:'https://i.pravatar.cc/100?img=47', hasImage:true },
+    { name:'Jude M', username:'jude_m', id:'260487', usernameOn:true, idOn:true, pic:'https://i.pravatar.cc/100?img=12', hasImage:true },
+    { name:'Zara K', username:'zara_k', id:'482918', usernameOn:true, idOn:true, pic:null, hasImage:false },
+    { name:'Mide O', username:'mide_o', id:'817395', usernameOn:true, idOn:false, pic:null, hasImage:false },
+    { name:'Chidi O', username:'chidi_o', id:'915284', usernameOn:false, idOn:true, pic:'https://i.pravatar.cc/100?img=33', hasImage:true },
+  ];
+  function getAllKnownUsers(){
+    const map = new Map();
+    TEST_USERS.forEach(u => map.set(u.username.toLowerCase(), { ...u }));
+    const recents = getRecentsList();
+    if(recents) recents.querySelectorAll('.nk-recent-row').forEach(row=>{
+      const name = row.querySelector('.nk-recent-name')?.textContent?.trim() || '';
+      const uid = row.dataset.userId || '';
+      if(!name) return;
+      const username = name.toLowerCase().replace(/\s+/g,'_');
+      if(map.has(username)) return;
+      const img = row.querySelector('.nk-recent-ava img');
+      const pic = img ? img.src : null;
+      map.set(username, { name, username, id: uid || username, usernameOn:true, idOn:false, pic, hasImage: !!pic });
+    });
+    chatContainer.querySelectorAll('.chat-item').forEach(item=>{
+      if(isGroupEl(item)) return;
+      const name = item.querySelector('.chat-name')?.textContent?.trim() || '';
+      const username = (item.dataset.username || '').toLowerCase();
+      if(!name || !username) return;
+      if(map.has(username)) return;
+      const img = item.querySelector('.chat-avatar img');
+      const pic = img ? img.src : null;
+      map.set(username, { name, username, id: item.dataset.userId || username, usernameOn:true, idOn:false, pic, hasImage: !!pic });
+    });
+    return Array.from(map.values());
+  }
+  async function backendCheckId(id){
+    await new Promise(r => setTimeout(r, 400));
+    return getAllKnownUsers().find(u => String(u.id) === String(id)) || null;
+  }
+  async function backendCheckUsername(username){
+    await new Promise(r => setTimeout(r, 300));
+    const clean = username.replace('@','').toLowerCase();
+    const found = getAllKnownUsers().find(u => u.username.toLowerCase() === clean);
+    if(!found) return null;
+    if(!found.usernameOn) return { ...found, blockedByPrivacy:true };
+    return found;
+  }
+  window.nkBackendCheckId = backendCheckId;
+  window.nkBackendCheckUsername = backendCheckUsername;
+  window.nkTestUsers = TEST_USERS;
+
+  // ---------- HIDE ON LOAD ----------
+  hideOverlay(newChatOverlay);
+  if(newIdOverlay) hideOverlay(newIdOverlay);
+  if(profileOverlay) hideOverlay(profileOverlay);
+
+  // ---------- SIDEBAR ----------
+  function applySidebarForNewChat(open){
+    if(!chatLoadList) return;
+    if(open){
+      if(isMobile()){
+        chatLoadList.classList.add('mobile-hide', 'nk-newchat-hide');
+        newChatOverlay.classList.add('mobile-full');
+        newChatOverlay.classList.remove('desktop-side');
+      } else {
+        chatLoadList.classList.remove('mobile-hide', 'nk-newchat-hide');
+        newChatOverlay.classList.add('desktop-side');
+        newChatOverlay.classList.remove('mobile-full');
+      }
+    } else {
+      chatLoadList.classList.remove('mobile-hide', 'nk-newchat-hide');
+      newChatOverlay.classList.remove('mobile-full', 'desktop-side');
+    }
+  }
+  window.addEventListener('resize', ()=>{ if(newChatOverlay.classList.contains('show')) applySidebarForNewChat(true); });
+
+  // ---------- KONNEKTING ----------
+  function showKonnekting(wrap){
+    if(wrap){ wrap.hidden = false; wrap.classList.remove('hidden'); wrap.classList.add('show'); }
+    const nameEl = document.getElementById('nkKonnektingName') || (newIdOverlay ? newIdOverlay.querySelector('[data-konnekting-name]') : null);
+    if(nameEl && currentKonnektingName) nameEl.textContent = currentKonnektingName;
+    if(newIdOverlay) newIdOverlay.querySelectorAll('button, [role="button"]').forEach(b=>{
+      if(/continue|konnekt|next/i.test(b.textContent || '')) b.setAttribute('disabled','');
+    });
+  }
+  function hideKonnekting(wrap){
+    if(wrap){ wrap.hidden = true; wrap.classList.add('hidden'); wrap.classList.remove('show'); }
+    if(newIdOverlay) newIdOverlay.querySelectorAll('button, [role="button"]').forEach(b=> b.removeAttribute('disabled'));
+    if(profileOverlay) profileOverlay.querySelectorAll('button, [role="button"]').forEach(b=> b.removeAttribute('disabled'));
+  }
+  function getKonnektingWrap(){ return document.getElementById('nkKonnektingWrap') || (newIdOverlay ? newIdOverlay.querySelector('[data-konnekting], .nk-konnekting-wrap') : null); }
+  function getProfileKonnektingWrap(){ return document.getElementById('nkProfileKonnektingWrap') || (profileOverlay ? profileOverlay.querySelector('[data-konnekting], .nk-konnekting-wrap') : null); }
+
+  // ---------- FIND NEW ID INPUTS ----------
+  function getNewIdInputs(){
+    let inputs = [];
+    if(newIdOverlay) inputs = Array.from(newIdOverlay.querySelectorAll('input')).filter(i => i.type !== 'hidden' && i.type !== 'checkbox' && i.type !== 'file');
+    const byIdFirst = document.getElementById('nkFirstName');
+    const byIdLast = document.getElementById('nkLastName');
+    const byIdId = document.getElementById('nkIdInput');
+    if(byIdId && !inputs.includes(byIdId)) inputs.push(byIdId);
+    if(inputs.length === 0) return { first: byIdFirst, last: byIdLast, idEl: byIdId };
+    const idEl = byIdId || inputs[inputs.length - 1];
+    const first = byIdFirst || inputs[0];
+    const last = byIdLast || (inputs.length >= 3 ? inputs[1] : null);
+    const firstClean = (first === idEl && inputs.length === 1) ? null : first;
+    const lastClean = (last === idEl) ? null : last;
+    return { first: firstClean, last: lastClean, idEl };
+  }
+  function getProfileIdInput(){
+    if(profileOverlay){
+      const inputs = Array.from(profileOverlay.querySelectorAll('input')).filter(i => i.type !== 'hidden');
+      if(inputs.length) return inputs[inputs.length - 1];
+    }
+    return document.getElementById('nkProfileIdInput');
+  }
+  function isIdInput(el){
+    if(!el) return false;
+    if(el.id === 'nkIdInput' || el.id === 'nkProfileIdInput') return true;
+    if(newIdOverlay && newIdOverlay.contains(el)){
+      const inputs = Array.from(newIdOverlay.querySelectorAll('input')).filter(i => i.type !== 'hidden');
+      if(inputs[inputs.length - 1] === el) return true;
+    }
+    if(profileOverlay && profileOverlay.contains(el)){
+      const inputs = Array.from(profileOverlay.querySelectorAll('input')).filter(i => i.type !== 'hidden');
+      if(inputs[inputs.length - 1] === el) return true;
+    }
+    return false;
   }
 
-  // ---------- 10. PROFILE ID REQUIRED ----------
-  function openProfileIdRequired(user){
-    selectedProfileUser=user;
-    const ht=document.getElementById('nkUserProfileHeaderTitle'); if(ht) ht.textContent=`New @${user.username}`;
-    const pn=document.getElementById('nkProfileName'); if(pn) pn.textContent=user.name;
-    const pu=document.getElementById('nkProfileUsername'); if(pu) pu.textContent=`@${user.username}`;
-    const pi=document.getElementById('nkProfileInitial'); if(pi) pi.textContent=user.avatar;
-    const pc=document.getElementById('nkProfileBigCircle'); if(pc) pc.style.background=user.gradient;
-    const pii=document.getElementById('nkProfileIdInput'); if(pii) pii.value='';
-    const pkw=document.getElementById('nkProfileKonnektingWrap'); if(pkw){ pkw.hidden=true; pkw.classList.add('hidden'); }
-    const ov=document.getElementById('nkUserProfileOverlay'); if(!ov) return;
-    ov.style.cssText='display:flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;position:fixed !important;inset:0 !important;z-index:10000 !important;background:#000 !important;';
-    ov.hidden=false; ov.classList.add('show','open'); lockBody(); setTimeout(()=>pii?.focus(),150);
+  // ---------- SEARCH RESULTS - Same UI as Recents ----------
+  // Header: "People you may know" when typing @, else Recents.
+  function getResultsBox(){
+    let box = document.getElementById('nkMainSearchResults');
+    if(box) return box;
+    box = newChatOverlay.querySelector('[data-search-results]');
+    if(box) return box;
+    box = document.createElement('div');
+    box.id = 'nkMainSearchResults';
+    box.setAttribute('data-search-results', '');
+    box.className = 'nk-recents-list';
+    const scrollArea = newChatOverlay.querySelector('.nk-plus-scroll-area') || newChatOverlay;
+    scrollArea.prepend(box);
+    return box;
   }
-  function handleProfileNext(){
-    if(!selectedProfileUser){ showNewChatPopup('No user','Select user first'); return; }
-    const pii=document.getElementById('nkProfileIdInput'); const entered=pii?.value.trim();
-    if(!entered){ showNewChatPopup('Enter ID',`This user @${selectedProfileUser.username} requires 6 digit ID`); return; }
-    if(entered.length!==6||!/^\d+$/.test(entered)){ showNewChatPopup('Invalid ID','ID must be 6 numbers'); return; }
-    if(entered!==selectedProfileUser.id){ showNewChatPopup('Wrong ID',`Wrong ID for @${selectedProfileUser.username}. Try ${selectedProfileUser.id}`); return; }
-    const pkw=document.getElementById('nkProfileKonnektingWrap'); if(pkw){ pkw.hidden=false; pkw.classList.remove('hidden'); }
-    setTimeout(()=>{
-      const id=selectedProfileUser.id;
-      if(!fakeChats.find(c=>c.id===id)){ const o={id,name:selectedProfileUser.name,username:selectedProfileUser.username,gradient:selectedProfileUser.gradient}; fakeChats.unshift(o); fakeMessagesMap[id]=[{text:`Chat with ${o.name} verified`,sender:'other'}]; createFakeChatElement(o,`@${o.username} - ID verified`); }
-      if(pkw){ pkw.hidden=true; pkw.classList.add('hidden'); }
-      nkHideOverlay(document.getElementById('nkUserProfileOverlay')); nkHideOverlay(document.getElementById('nkNewChatOverlay')); const cid=selectedProfileUser.id; selectedProfileUser=null; unlockBody(); openFakeChatBg(cid);
-    },1200);
+  function hideResultsBox(){
+    const box = document.getElementById('nkMainSearchResults');
+    if(box){ box.hidden = true; box.classList.add('hidden'); box.innerHTML = ''; }
+    lastSearchResults = [];
   }
-
-  // ---------- 11. GLOBAL CLICK - Delegation + Capture (backup) ----------
-  // Capture = runs before any other handler fit block am
-  document.addEventListener('click', (e)=>{
-    // Open New Chat
-    if(e.target.closest('#openNewChatBtn')||e.target.closest('[data-open-new-chat]')||e.target.closest('#emptyStartChatBtnMobile')||e.target.closest('#emptyStartChatBtn')){ e.preventDefault(); openNewChat(); return; }
-    // Close New Chat
-    if(e.target.closest('#nkNewChatClose')||e.target.closest('#nkNewChatBackDesktop')){ nkHideOverlay(document.getElementById('nkNewChatOverlay')); unlockBody(); return; }
-    // NEW ID ROW - backup delegation
-    if(e.target.closest('#nkNewIdRow')){ e.preventDefault(); e.stopPropagation(); openNewId(); return; }
-    // New ID Back / Close
-    if(e.target.closest('#nkNewIdBack')||e.target.closest('[data-close-new-id]')){ nkHideOverlay(document.getElementById('nkNewIdOverlay')); lockBody(); return; }
-    // New ID Mark
-    if(e.target.closest('#nkNewIdMark')){ createFakeChatFromId(); return; }
-    // Profile Back / Close
-    if(e.target.closest('#nkUserProfileBack')){ nkHideOverlay(document.getElementById('nkUserProfileOverlay')); lockBody(); return; }
-    if(e.target.closest('#nkUserProfileClose')){ nkHideOverlay(document.getElementById('nkUserProfileOverlay')); nkHideOverlay(document.getElementById('nkNewChatOverlay')); unlockBody(); return; }
-    // Profile Next
-    if(e.target.closest('#nkProfileNextBtn')){ handleProfileNext(); return; }
-    // Popup OK / Cancel
-    if(e.target.closest('#nkPopupBtn')||e.target.closest('#nkPopupCancelBtn')){ hideNewChatPopup(); return; }
-    // Global @user
-    const g=e.target.closest('[data-global-username]');
-    if(g){ const u=getUserByUsername(g.dataset.globalUsername); if(!u) return; if(!u.requiresId){ const id=u.id; if(!fakeChats.find(c=>c.id===id)){ const o={id,name:u.name,username:u.username,gradient:u.gradient}; fakeChats.unshift(o); createFakeChatElement(o,`@${u.username} - Direct chat`); } closeAllNewChat(); openFakeChatBg(id); } else openProfileIdRequired(u); return; }
-    // Recent row
-    const r=e.target.closest('#nkRecentsList .nk-recent-row');
-    if(r){
-      if(r.dataset.blocked==='true'||r.classList.contains('blocked-row')){ if(window.openUnblockPopup) window.openUnblockPopup(); else showNewChatPopup('Blocked','Unblock to chat'); return; }
-      const name=r.querySelector('.nk-recent-name')?.textContent.trim();
-      let found=null;
-      document.querySelectorAll('#chatContainer .chat-item').forEach(it=>{ if((it.querySelector('.chat-name')?.textContent||'').trim()===name) found=it; });
-      closeAllNewChat();
-      if(found&&window.openChat) window.openChat(found);
-      else if(r.dataset.fakeId) openFakeChatBg(r.dataset.fakeId);
+  function renderSearchResults(users){
+    const box = getResultsBox();
+    if(!users.length){
+      box.hidden = false; box.classList.remove('hidden');
+      box.innerHTML = '<p class="nk-recents-title">People you may know</p><p class="nk-recents-empty">No user found</p>';
+      lastSearchResults = [];
+      refreshIcons();
       return;
     }
-    const f=e.target.closest('[data-fake-id]');
-    if(f){ closeAllNewChat(); openFakeChatBg(f.dataset.fakeId); return; }
-  }, true); // <-- capture true, so no other click fit block am
+    lastSearchResults = users;
+    box.hidden = false; box.classList.remove('hidden');
+    box.innerHTML = '';
+    // Header - People you may know
+    const head = document.createElement('p');
+    head.className = 'nk-recents-title';
+    head.textContent = 'People you may know';
+    box.appendChild(head);
+    users.forEach((u, idx)=>{
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'nk-recent-row nk-search-row';
+      row.dataset.searchIdx = String(idx);
+      row.dataset.username = u.username;
+      row.dataset.userId = u.id;
+      row.dataset.requiresId = u.idOn ? 'true' : 'false';
+      const ava = document.createElement('span');
+      ava.className = 'nk-recent-ava';
+      applyAvatar(ava, u);
+      const nameWrap = document.createElement('span');
+      nameWrap.className = 'nk-recent-name-wrap';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'nk-recent-name';
+      nameEl.textContent = u.name;
+      const userEl = document.createElement('span');
+      userEl.className = 'nk-recent-username';
+      userEl.textContent = '@' + u.username;
+      nameWrap.appendChild(nameEl);
+      nameWrap.appendChild(userEl);
+      // Beside profile: Requires ID - only for Both ON
+      const badge = document.createElement('span');
+      badge.className = 'nk-recent-blocked';
+      if(u.idOn){
+        badge.textContent = 'Requires ID';
+        badge.hidden = false;
+      } else {
+        badge.textContent = '';
+        badge.hidden = true;
+      }
+      row.appendChild(ava);
+      row.appendChild(nameWrap);
+      row.appendChild(badge);
+      box.appendChild(row);
+    });
+    refreshIcons();
+  }
+  // Click search result - Username only = start straight, Requires ID = New ID bg ONLY
+  document.addEventListener('click', (e)=>{
+    const row = e.target.closest('[data-search-idx]');
+    if(!row) return;
+    e.preventDefault(); e.stopPropagation();
+    const idx = parseInt(row.dataset.searchIdx, 10);
+    const user = lastSearchResults[idx];
+    if(!user) return;
+    hideResultsBox();
+    if(user.idOn){
+      // Requires ID -> New ID background ONLY, not Profile overlay
+      openNewIdForUser({ username: user.username, name: user.name, id: user.id, pic: user.pic, hasImage: user.hasImage });
+    } else {
+      startNewChat(user.name, user.id, user.username);
+    }
+  });
 
-  // ---------- 12. INPUTS ----------
+  // ---------- SHOW FOUND PERSON ----------
+  function showFoundPerson(user){
+    const wrap = document.getElementById('nkFoundWrap') || (newIdOverlay ? newIdOverlay.querySelector('[data-found]') : null);
+    const nameEl = document.getElementById('nkFoundName') || document.getElementById('nkProfileName');
+    const userEl = document.getElementById('nkFoundUsername') || document.getElementById('nkProfileUsername');
+    if(wrap){ wrap.hidden = false; wrap.classList.remove('hidden'); wrap.classList.add('show'); }
+    if(nameEl) nameEl.textContent = user.name;
+    if(userEl) userEl.textContent = '@' + user.username;
+    const bigCircle = document.getElementById('nkProfileBigCircle');
+    if(bigCircle) applyAvatar(bigCircle, user);
+    const profileInitial = document.getElementById('nkProfileInitial');
+    if(profileInitial){
+      if(user.pic || user.hasImage) profileInitial.style.display = 'none';
+      else { profileInitial.style.display = ''; profileInitial.textContent = getInitials(user.name); }
+    }
+    // New ID bg also shows Requires ID tag if user requires ID
+    const reqTag = document.getElementById('nkFoundRequiresId');
+    if(reqTag){ reqTag.hidden = !user.idOn; reqTag.textContent = user.idOn ? 'Requires ID' : ''; }
+    const { first, last } = getNewIdInputs();
+    const parts = user.name.trim().split(/\s+/);
+    if(first) first.value = parts[0] || '';
+    if(last) last.value = parts.slice(1).join(' ') || '';
+    showToast('Found: ' + user.name + ' @' + user.username);
+  }
+
+  // ---------- OPEN / CLOSE ----------
+  function openNewChat(){
+    const sInput = getSearchInput();
+    if(sInput) sInput.value = '';
+    hideResultsBox();
+    const recents = getRecentsList();
+    if(recents){ recents.hidden = false; recents.classList.remove('hidden'); }
+    if(recents) recents.querySelectorAll('.nk-recent-row').forEach(r=>{ r.style.display = ''; r.classList.remove('search-match'); });
+    showOverlay(newChatOverlay);
+    applySidebarForNewChat(true);
+    lockBody();
+    syncRecentsFromList();
+    if(window.closeStickerAndEmoji) window.closeStickerAndEmoji();
+    setTimeout(()=> getSearchInput()?.focus(), 150);
+  }
+  function closeAllNewChat(){
+    [newChatOverlay, newIdOverlay, profileOverlay].forEach(hideOverlay);
+    hideKonnekting(getKonnektingWrap());
+    hideKonnekting(getProfileKonnektingWrap());
+    hidePopup();
+    hideResultsBox();
+    applySidebarForNewChat(false);
+    unlockBody();
+    isSubmitting = false;
+    pendingFoundUser = null;
+    selectedProfileUser = null;
+  }
+  window.openNewChat = openNewChat;
+  window.closeNewChat = closeAllNewChat;
+
+  // ---------- CREATE CHAT ITEM ----------
+  function createChatItem(name, id, username){
+    const cleanId = String(id || name).trim();
+    const cleanUser = (username || name.toLowerCase().replace(/\s+/g, '_')).replace('@','');
+    const known = getAllKnownUsers().find(u => u.username === cleanUser || u.id === cleanId);
+    const userObj = known || { name, username: cleanUser, id: cleanId, pic: null, hasImage: false };
+    let existing = chatContainer.querySelector(`.chat-item[data-chat="${cleanUser}"]`);
+    if(existing){
+      const av = existing.querySelector('.chat-avatar');
+      if(av) applyAvatar(av, userObj);
+      return existing;
+    }
+    existing = chatContainer.querySelector(`.chat-item[data-user-id="${cleanId}"]`);
+    if(existing){
+      const av = existing.querySelector('.chat-avatar');
+      if(av) applyAvatar(av, userObj);
+      return existing;
+    }
+    existing = Array.from(chatContainer.querySelectorAll('.chat-item')).find(it => (it.querySelector('.chat-name')?.textContent || '').trim() === name);
+    if(existing) return existing;
+    const template = chatContainer.querySelector('.chat-item:not(.hide-group)');
+    if(!template) return null;
+    const div = template.cloneNode(true);
+    div.classList.remove('active', 'unread', 'blocked-item', 'hide-group');
+    div.dataset.type = 'chat';
+    div.dataset.chat = cleanUser;
+    div.dataset.userId = cleanId;
+    div.dataset.username = cleanUser;
+    div.dataset.hasImage = userObj.hasImage ? 'true' : 'false';
+    const avatar = div.querySelector('.chat-avatar');
+    if(avatar) applyAvatar(avatar, userObj);
+    const nameEl = div.querySelector('.chat-name');
+    if(nameEl) nameEl.textContent = name;
+    const dateEl = div.querySelector('.chat-date');
+    if(dateEl) dateEl.textContent = 'now';
+    const lastEl = div.querySelector('.chat-last-message');
+    if(lastEl){ lastEl.textContent = 'Say hi 👋'; lastEl.classList.remove('deleted-preview', 'is-draft'); }
+    const unreadEl = div.querySelector('.chat-unread');
+    if(unreadEl) unreadEl.remove();
+    const blockedTag = div.querySelector('.chat-blocked-tag');
+    if(blockedTag) blockedTag.hidden = true;
+    chatContainer.prepend(div);
+    return div;
+  }
+  function openChatItem(item){
+    if(!item) return;
+    const username = item.dataset.username || '';
+    const name = item.querySelector('.chat-name')?.textContent || '';
+    const known = getAllKnownUsers().find(u => u.username === username);
+    const userObj = known || { name, username, pic: null, hasImage: false };
+    const headerAva = document.querySelector('#chatHeaderAvatar, .chat-header-avatar, [data-chat-header-avatar], .profile-headerchatBackground .chat-avatar');
+    if(headerAva) applyAvatar(headerAva, userObj);
+    if(window.openChat){ window.openChat(item); return; }
+    document.querySelector('.chat-load-list')?.classList.add('mobile-hide');
+    document.querySelector('.chat-right-wrap')?.classList.add('open');
+    document.body.classList.add('chat-open');
+    const headerName = document.querySelector('#chatHeaderName');
+    if(headerName) headerName.textContent = name;
+  }
+  function startNewChat(name, id, username){
+    const item = createChatItem(name, id, username);
+    if(!item){ showToast('Could not create chat'); return; }
+    closeAllNewChat();
+    setTimeout(()=> openChatItem(item), 80);
+  }
+  window.nkStartNewChat = startNewChat;
+
+  // ---------- SEARCH AS YOU TYPE ----------
+  // @ alone = NOTHING. @j = ONLY startsWith j. Typing = Recents HIDE, Search SHOW. Clear = Recents SHOW.
+  let searchTimer = null;
+  function onSearchInput(value){
+    const q = (value || '').trim();
+    if(isPopupOpen()) hidePopup();
+    const recents = getRecentsList();
+    if(!q){
+      // Clear input -> Search hide, Recents show
+      hideResultsBox();
+      if(recents){ recents.hidden = false; recents.classList.remove('hidden'); recents.querySelectorAll('.nk-recent-row').forEach(r=>{ r.style.display = ''; r.classList.remove('search-match'); }); }
+      return;
+    }
+    if(!q.startsWith('@')){
+      // Name search, not @ - hide search results, filter Recents by name
+      hideResultsBox();
+      if(recents){
+        recents.hidden = false;
+        recents.classList.remove('hidden');
+        recents.querySelectorAll('.nk-recent-row').forEach(row=>{
+          const name = row.querySelector('.nk-recent-name')?.textContent.toLowerCase() || '';
+          row.style.display = (!q || name.includes(q.toLowerCase())) ? '' : 'none';
+          row.classList.remove('search-match');
+        });
+      }
+      return;
+    }
+    // @ search
+    const term = q.replace('@','').toLowerCase();
+    if(!term){
+      // @ alone = NOTHING - hide both? Show Recents again, no search list
+      hideResultsBox();
+      if(recents){ recents.hidden = false; recents.classList.remove('hidden'); recents.querySelectorAll('.nk-recent-row').forEach(r=>{ r.style.display = ''; }); }
+      return;
+    }
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(()=>{
+      const all = getAllKnownUsers();
+      // ONLY startsWith, not includes. @j -> only j...
+      const matched = all.filter(u => u.usernameOn && u.username.toLowerCase().startsWith(term));
+      // Typing @ -> Recents HIDE, Search / People you may know SHOW
+      if(recents){ recents.hidden = true; recents.classList.add('hidden'); }
+      renderSearchResults(matched);
+    }, 120);
+  }
+  function handleSearchEnter(){
+    if(lastSearchResults.length === 1){
+      const user = lastSearchResults[0];
+      hideResultsBox();
+      if(!user.idOn) startNewChat(user.name, user.id, user.username);
+      else openNewIdForUser({ username: user.username, name: user.name, id: user.id, pic: user.pic, hasImage: user.hasImage });
+      return;
+    }
+  }
+
+  // ---------- NEW ID - Continue ----------
+  async function submitNewId(){
+    if(isSubmitting) return;
+    const { first, last, idEl } = getNewIdInputs();
+    const idVal = (idEl?.value || '').trim();
+    if(!idVal){ showPopup('Please enter ID', 'Please enter 6 digit ID', 'new-id-error'); return; }
+    if(idVal.length !== 6 || !/^\d+$/.test(idVal)){ showPopup('Invalid ID', 'ID must be 6 numbers only', 'new-id-error'); return; }
+    if(pendingFoundUser && pendingFoundUser.id === idVal){
+      const firstVal = first?.value.trim() || '';
+      const lastVal = last?.value.trim() || '';
+      const finalName = `${firstVal} ${lastVal}`.trim() || pendingFoundUser.name;
+      isSubmitting = true;
+      currentKonnektingName = finalName;
+      showKonnekting(getKonnektingWrap());
+      setTimeout(()=>{
+        hideKonnekting(getKonnektingWrap());
+        isSubmitting = false;
+        const user = pendingFoundUser; pendingFoundUser = null;
+        if(first) first.value = '';
+        if(last) last.value = '';
+        if(idEl) idEl.value = '';
+        startNewChat(finalName, user.id, user.username);
+      }, 1200);
+      return;
+    }
+    isSubmitting = true;
+    currentKonnektingName = 'Checking ID...';
+    showKonnekting(getKonnektingWrap());
+    const found = await backendCheckId(idVal);
+    hideKonnekting(getKonnektingWrap());
+    isSubmitting = false;
+    if(!found){
+      showPopup('Invalid ID', 'User does not exist. Please check ID and try again.', 'new-id-error');
+      pendingFoundUser = null;
+      return;
+    }
+    pendingFoundUser = found;
+    showFoundPerson(found);
+    showToast('Found: ' + found.name + ' - Tap Continue to start chat');
+  }
+  window.nkSubmitNewId = submitNewId;
+
+  // ---------- NEW ID BACKGROUND - For Requires ID click ----------
+  // This is the ONLY flow for Requires ID: Opens New ID bg, not Profile overlay.
+  function openNewIdForUser(user){
+    if(!user || !newIdOverlay) return;
+    selectedProfileUser = user;
+    pendingFoundUser = user;
+    // Show name + @username + Requires ID inside New ID bg
+    showFoundPerson(user);
+    const headerTitle = document.getElementById('nkNewIdHeaderTitle') || document.getElementById('nkUserProfileHeaderTitle');
+    if(headerTitle) headerTitle.textContent = `New @${user.username}`;
+    // Clear ID input, user must type ID for this user
+    const { idEl } = getNewIdInputs();
+    if(idEl) idEl.value = '';
+    // Hide New Chat, show New ID bg ONLY
+    hideOverlay(newChatOverlay);
+    hideResultsBox();
+    if(profileOverlay) hideOverlay(profileOverlay);
+    showOverlay(newIdOverlay);
+    if(isMobile()) newIdOverlay.classList.add('mobile-full');
+    else newIdOverlay.classList.add('desktop-side');
+    lockBody();
+    setTimeout(()=>{ const { idEl: id2 } = getNewIdInputs(); id2?.focus(); }, 150);
+  }
+  window.nkOpenProfileIdRequired = openNewIdForUser;
+  window.nkOpenNewIdForUser = openNewIdForUser;
+
+  // ---------- PROFILE ID - Kept for old calls, but redirects to New ID bg ----------
+  async function submitProfileId(){
+    if(!selectedProfileUser){ showPopup('No user', 'Select user first', 'profile-id-error'); return; }
+    const idEl = getProfileIdInput() || getNewIdInputs().idEl;
+    const entered = (idEl?.value || '').trim();
+    if(!entered){ showPopup('Please enter ID', 'Please enter 6 digit ID', 'profile-id-error'); return; }
+    if(entered.length !== 6 || !/^\d+$/.test(entered)){ showPopup('Invalid ID', 'ID must be 6 numbers', 'profile-id-error'); return; }
+    const found = await backendCheckId(entered);
+    if(!found || found.username !== selectedProfileUser.username){
+      showPopup('Invalid ID', 'Wrong ID for @' + selectedProfileUser.username, 'profile-id-error');
+      return;
+    }
+    currentKonnektingName = selectedProfileUser.name;
+    showKonnekting(getProfileKonnektingWrap() || getKonnektingWrap());
+    setTimeout(()=>{
+      hideKonnekting(getProfileKonnektingWrap() || getKonnektingWrap());
+      const user = selectedProfileUser;
+      selectedProfileUser = null;
+      pendingFoundUser = null;
+      startNewChat(user.name, user.id, user.username);
+    }, 1200);
+  }
+
+  // ---------- RECENTS ----------
+  function openChatFromRecent(row){
+    if(!row || isGroupEl(row)) return;
+    const isBlocked = row.dataset.blocked === 'true' || row.classList.contains('blocked-row');
+    if(isBlocked){
+      pendingRecentUser = { userId: row.dataset.userId, name: row.querySelector('.nk-recent-name')?.textContent?.trim() || '', row };
+      if(window.openUnblockPopup) window.openUnblockPopup(pendingRecentUser.name);
+      else showPopup('Blocked', 'Unblock to chat', 'unblock');
+      return;
+    }
+    const name = row.querySelector('.nk-recent-name')?.textContent.trim();
+    const username = name.toLowerCase().replace(/\s+/g,'_');
+    const known = getAllKnownUsers().find(u => u.username === username || u.name === name);
+    if(known && known.idOn && known.usernameOn){
+      // Recents Requires ID -> New ID bg ONLY
+      openNewIdForUser({ username: known.username, name: known.name, id: known.id, pic: known.pic, hasImage: known.hasImage });
+      return;
+    }
+    let found = null;
+    chatContainer.querySelectorAll('.chat-item').forEach(item=>{
+      if((item.querySelector('.chat-name')?.textContent || '').trim() === name) found = item;
+    });
+    closeAllNewChat();
+    if(found) openChatItem(found);
+    else if(name) startNewChat(name, row.dataset.userId || name, name.toLowerCase().replace(/\s+/g,'_'));
+  }
+  function bindRecentRow(row){
+    if(row.dataset.ncBound) return; row.dataset.ncBound = '1';
+    row.addEventListener('click', (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      openChatFromRecent(row);
+    });
+  }
+  const recents0 = getRecentsList();
+  if(recents0) recents0.querySelectorAll('.nk-recent-row').forEach(bindRecentRow);
+  window.openChatFromRecent = openChatFromRecent;
+
+  document.addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-confirm-unblock]'); if(!b) return;
+    if(!pendingRecentUser) return;
+    const { userId, row } = pendingRecentUser;
+    pendingRecentUser = null;
+    if(row){ row.dataset.blocked = 'false'; row.classList.remove('blocked-row'); const tag = row.querySelector('.nk-recent-blocked'); if(tag) tag.hidden = true; }
+    const item = userId ? document.querySelector(`.chat-item[data-user-id="${userId}"]`) : null;
+    if(item){ item.dataset.blocked = 'false'; item.classList.remove('blocked-item'); const tag = item.querySelector('.chat-blocked-tag'); if(tag) tag.hidden = true; }
+    setTimeout(()=>{
+      closeAllNewChat();
+      if(item) openChatItem(item);
+      else if(row) openChatFromRecent(row);
+    }, 150);
+  });
+
+  // ---------- SYNC RECENTS ----------
+  function syncRecentsFromList(){
+    const recents = getRecentsList();
+    if(!recents) return;
+    recents.querySelectorAll('.nk-recent-row').forEach(row=>{
+      const uid = row.dataset.userId;
+      const item = uid ? document.querySelector(`.chat-item[data-user-id="${uid}"]`) : null;
+      if(item){
+        const blocked = item.dataset.blocked === 'true' || item.classList.contains('blocked-item');
+        row.dataset.blocked = blocked ? 'true' : 'false';
+        row.classList.toggle('blocked-row', blocked);
+        const tag = row.querySelector('.nk-recent-blocked'); if(tag) tag.hidden = !blocked;
+      }
+      const ava = row.querySelector('.nk-recent-ava');
+      const nm = row.querySelector('.nk-recent-name')?.textContent?.trim() || '';
+      const img = ava?.querySelector('img');
+      if(ava && !img){
+        const username = nm.toLowerCase().replace(/\s+/g,'_');
+        const known = getAllKnownUsers().find(u => u.username === username);
+        if(known) applyAvatar(ava, known);
+        else ava.style.background = getGradientFor(username, nm);
+      }
+    });
+  }
+  window.syncRecentsFromList = syncRecentsFromList;
+
+  // ---------- CONTINUE ----------
+  function isContinueButton(el){
+    if(!el) return false;
+    const txt = (el.textContent || '').trim().toLowerCase();
+    const id = (el.id || '').toLowerCase();
+    if(id === 'nknewidmark' || id === 'nknewidcontinue' || id === 'nknewidsubmit') return true;
+    if(el.dataset && el.dataset.submitNewId !== undefined) return true;
+    if(newIdOverlay && newIdOverlay.contains(el) && /^(continue|konnekt|next|start chat|create)$/i.test(txt)) return true;
+    return false;
+  }
+  function isProfileNextButton(el){
+    if(!el) return false;
+    if(el.id === 'nkProfileNextBtn') return true;
+    if(profileOverlay && profileOverlay.contains(el) && /^(continue|next|konnekt)$/i.test((el.textContent || '').trim())) return true;
+    return false;
+  }
+  function findClickable(e){ return e.target.closest('button, [role="button"], a, div, span'); }
+
+  // ---------- CLICKS ----------
+  document.addEventListener('click', (e)=>{
+    if(e.target.closest('#openNewChatBtn, [data-open-new-chat], #emptyStartChatBtnMobile, #emptyStartChatBtn')){
+      e.preventDefault(); e.stopPropagation();
+      openNewChat();
+      return;
+    }
+    if(e.target.closest('#nkNewChatClose, #nkNewChatBackDesktop, [data-close-new-chat]')){
+      e.preventDefault(); e.stopPropagation();
+      hideOverlay(newChatOverlay);
+      hidePopup();
+      hideResultsBox();
+      applySidebarForNewChat(false);
+      unlockBody();
+      return;
+    }
+    const newIdRow = e.target.closest('#nkNewIdRow, [data-open-new-id]');
+    if(newIdRow){
+      e.preventDefault(); e.stopPropagation();
+      if(!newIdOverlay) return;
+      pendingFoundUser = null;
+      selectedProfileUser = null;
+      hideResultsBox();
+      const { first, last, idEl } = getNewIdInputs();
+      if(first) first.value = '';
+      if(last) last.value = '';
+      if(idEl) idEl.value = '';
+      const foundWrap = document.getElementById('nkFoundWrap');
+      if(foundWrap){ foundWrap.hidden = true; foundWrap.classList.add('hidden'); }
+      showOverlay(newIdOverlay);
+      if(isMobile()) newIdOverlay.classList.add('mobile-full');
+      else newIdOverlay.classList.add('desktop-side');
+      lockBody();
+      setTimeout(()=>{ const { idEl: id2 } = getNewIdInputs(); id2?.focus(); }, 150);
+      return;
+    }
+    if(e.target.closest('#nkNewIdBack, [data-close-new-id]')){
+      e.preventDefault();
+      hideOverlay(newIdOverlay);
+      showOverlay(newChatOverlay);
+      return;
+    }
+    const clickable = findClickable(e);
+    if(clickable && isContinueButton(clickable)){
+      e.preventDefault(); e.stopPropagation();
+      submitNewId();
+      return;
+    }
+    if(e.target.closest('#nkUserProfileBack')){
+      hideOverlay(profileOverlay);
+      showOverlay(newChatOverlay);
+      return;
+    }
+    if(e.target.closest('#nkUserProfileClose')){
+      closeAllNewChat();
+      return;
+    }
+    if(clickable && isProfileNextButton(clickable)){
+      e.preventDefault(); e.stopPropagation();
+      submitProfileId();
+      return;
+    }
+    if(e.target.closest('#nkPopupBtn, #nkPopupCancelBtn, [data-popup-btn], [data-popup-cancel]')){
+      const mode = popupOverlay?.dataset.mode || '';
+      if(mode === 'new-id-error' || mode === 'profile-id-error' || mode === 'unblock' || mode === 'new-id'){
+        hidePopup();
+        return;
+      }
+      return;
+    }
+    if(e.target.closest('#waitlistCloseBtn, [data-close-waitlist]')){
+      hideKonnekting(getKonnektingWrap());
+      hideKonnekting(getProfileKonnektingWrap());
+      return;
+    }
+    const globalRow = e.target.closest('[data-global-username]');
+    if(globalRow){
+      e.preventDefault(); e.stopPropagation();
+      const username = globalRow.dataset.globalUsername;
+      const name = globalRow.querySelector('.nk-row-title')?.textContent.trim() || username;
+      const requiresId = globalRow.dataset.requiresId === 'true';
+      const userId = globalRow.dataset.userId || '';
+      if(requiresId) openNewIdForUser({ username, name, id: userId });
+      else {
+        currentKonnektingName = name;
+        showKonnekting(getKonnektingWrap());
+        setTimeout(()=>{ hideKonnekting(getKonnektingWrap()); startNewChat(name, userId || ('@' + username), username); }, 1000);
+      }
+      return;
+    }
+    if(e.target.closest('#nkNewGroupRow')){ e.preventDefault(); return; }
+  });
+
+  // ---------- INPUTS ----------
   document.addEventListener('input', (e)=>{
-    if(e.target.id==='nkMainSearchInput'){ renderChattedList(e.target.value); return; }
-    if(e.target.id==='nkIdInput'||e.target.id==='nkProfileIdInput'){ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); return; }
+    const target = e.target;
+    if(!target || target.tagName !== 'INPUT') return;
+    if(newChatOverlay.contains(target) && !(newIdOverlay && newIdOverlay.contains(target)) && !(profileOverlay && profileOverlay.contains(target))){
+      onSearchInput(target.value);
+      return;
+    }
+    if(isIdInput(target)){
+      target.value = target.value.replace(/\D/g, '').slice(0, 6);
+      if(pendingFoundUser) pendingFoundUser = null;
+      return;
+    }
   });
   document.addEventListener('keydown', (e)=>{
-    if(e.key!=='Enter') return;
-    if(e.target.id==='nkIdInput'){ createFakeChatFromId(); return; }
-    if(e.target.id==='nkProfileIdInput'){ handleProfileNext(); return; }
+    if(e.key !== 'Enter') return;
+    const target = e.target;
+    if(newChatOverlay.contains(target) && !(newIdOverlay && newIdOverlay.contains(target))){
+      e.preventDefault(); handleSearchEnter(); return;
+    }
+    if(newIdOverlay && newIdOverlay.contains(target)){ e.preventDefault(); submitNewId(); return; }
+    if(profileOverlay && profileOverlay.contains(target)){ e.preventDefault(); submitProfileId(); return; }
   });
-  function fixNewChatScroll(){ document.querySelectorAll('.nk-plus-scroll-area,.nk-results,#nkRecentsList').forEach(el=>{ el.style.overflowY='auto'; el.style.touchAction='pan-y'; }); }
-  console.log('NK NEW CHAT FIXED - NO GROUP - New ID opens with !important CSS');
+  newChatOverlay.addEventListener('click', (e)=>{ if(e.target === newChatOverlay){ hideOverlay(newChatOverlay); hidePopup(); hideResultsBox(); applySidebarForNewChat(false); unlockBody(); } });
+  if(newIdOverlay) newIdOverlay.addEventListener('click', (e)=>{ if(e.target === newIdOverlay){ hideOverlay(newIdOverlay); showOverlay(newChatOverlay); } });
+  if(profileOverlay) profileOverlay.addEventListener('click', (e)=>{ if(e.target === profileOverlay){ hideOverlay(profileOverlay); showOverlay(newChatOverlay); } });
+  if(popupOverlay) popupOverlay.addEventListener('click', (e)=>{ if(e.target === popupOverlay){ hidePopup(); } });
+
+  window.openAddMember = function(){ return; };
+  refreshIcons();
+  console.log('NK NEW CHAT JS - @ ALONE NOTHING - @j ONLY j - RECENTS HIDE - NEW ID BG ONLY - FIXED');
 })();
