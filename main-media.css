@@ -1,5 +1,6 @@
 /* ===== KONNEKT - MOBILE CSS - CLEAN - FULL - NO CUT ===== */
 /* ONLY Mobile 0-768px. Load LAST: Main -> Extra -> New Chat -> Mobile */
+/* FIX: NEW CHAT = FULL SCREEN MOBILE, SEARCH TAPPABLE, NEW ID BG FULL SCREEN, POPUP CENTER */
 /* FIX: CALL = FULL SCREEN. Sidebar + Chat List HIDDEN during call, BACK after end */
 /* FIX: Responsive well, PWA + iPhone Dynamic Island, Stickers 88px / 56px, Contact Info text responsive */
 
@@ -10,7 +11,7 @@
     display: none !important;
   }
 
-  /* ---------- BASE - Safe area, no zoom, no bounce ---------- */
+  /* ---------- BASE ---------- */
   html,
   body {
     touch-action: pan-x pan-y !important;
@@ -41,7 +42,7 @@
     touch-action: manipulation !important;
   }
 
-  /* ---------- SCROLL - One rule for all ---------- */
+  /* ---------- SCROLL ---------- */
   .chat-items-list,
   .chat-messages,
   .contact-info-scroll,
@@ -55,7 +56,9 @@
   .nk-newchat-list,
   .nk-results,
   .nk-down-section,
-  .nk-permission-list {
+  .nk-permission-list,
+  .nk-main-search-results,
+  .nk-recents-list {
     scrollbar-width: thin;
     scrollbar-color: #2a2a2e transparent;
     -webkit-overflow-scrolling: touch;
@@ -69,7 +72,8 @@
   .add-to-groups-list::-webkit-scrollbar,
   .nk-plus-scroll-area::-webkit-scrollbar,
   .nk-newchat-list::-webkit-scrollbar,
-  .nk-results::-webkit-scrollbar {
+  .nk-results::-webkit-scrollbar,
+  .nk-main-search-results::-webkit-scrollbar {
     width: 4px;
     height: 4px;
   }
@@ -467,6 +471,601 @@
 
   .read-more-btn.show {
     display: inline-block;
+  }
+
+  /* ================================================================ */
+  /* ===== NEW CHAT - MOBILE - FULL SCREEN, WORKING ===== */
+  /* ================================================================ */
+  /* Overlay - Full screen, on top of list, tappable */
+  #nkNewChatOverlay,
+  .nk-newchat-overlay,
+  .nk-newchat-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    max-height: 100dvh !important;
+    z-index: 90 !important;
+    background: var(--bg-app, #1a1a1a) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    border-radius: 0 !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    box-sizing: border-box !important;
+  }
+
+  #nkNewChatOverlay.hidden,
+  #nkNewChatOverlay[hidden],
+  .nk-newchat-overlay.hidden,
+  .nk-newchat-overlay[hidden],
+  .nk-newchat-sheet.hidden {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* When New Chat open, list hides behind, not blocking */
+  body:has(#nkNewChatOverlay:not(.hidden):not([hidden])) .chat-load-list,
+  body:has(.nk-newchat-overlay.show) .chat-load-list {
+    transform: translateX(-100%) !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+
+  /* New Chat header - Back + title + New ID */
+  #nkNewChatOverlay .nk-newchat-header,
+  .nk-newchat-overlay .nk-newchat-header,
+  .nk-newchat-sheet .nk-newchat-header {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 12px 16px !important;
+    padding-left: max(16px, env(safe-area-inset-left)) !important;
+    padding-right: max(16px, env(safe-area-inset-right)) !important;
+    background: var(--bg-app, #1a1a1a) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+    box-sizing: border-box !important;
+  }
+
+  #nkNewChatOverlay .nk-newchat-header button,
+  .nk-newchat-overlay .nk-newchat-header button,
+  #nkNewChatClose,
+  #nkNewChatBackDesktop,
+  [data-close-new-chat] {
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: grid !important;
+    place-items: center !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  #nkNewChatOverlay .nk-newchat-title,
+  .nk-newchat-overlay .nk-newchat-title {
+    font-size: clamp(18px, 5vw, 20px) !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    flex: 1 !important;
+    text-align: left !important;
+  }
+
+  /* New Chat scroll area - Recents + Search results scroll, not page */
+  #nkNewChatOverlay .nk-plus-scroll-area,
+  .nk-newchat-overlay .nk-plus-scroll-area,
+  .nk-newchat-sheet .nk-plus-scroll-area,
+  #nkNewChatOverlay .nk-newchat-list,
+  .nk-newchat-overlay .nk-newchat-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    overscroll-behavior: contain !important;
+    padding: 12px 16px calc(20px + env(safe-area-inset-bottom)) !important;
+    padding-left: max(16px, env(safe-area-inset-left)) !important;
+    padding-right: max(16px, env(safe-area-inset-right)) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  /* Search input - TAPPABLE, no zoom, full width */
+  #nkMainSearchInput,
+  .nk-newchat-overlay input[type="text"],
+  .nk-newchat-overlay input[type="search"],
+  #nkNewChatOverlay input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    border-radius: 999px !important;
+    padding: 0 16px 0 40px !important;
+    box-sizing: border-box !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    background: #2a2a2e !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, .08) !important;
+    outline: none !important;
+  }
+
+  #nkMainSearchInput:focus,
+  .nk-newchat-overlay input:focus {
+    border-color: #0a84ff !important;
+    background: #2a2a2e !important;
+  }
+
+  /* Search wrap - icon stays, input not blocked */
+  #nkNewChatOverlay .nk-search-wrap,
+  .nk-newchat-overlay .nk-search-wrap,
+  .nk-newchat-sheet .nk-search-wrap {
+    position: relative !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    pointer-events: auto !important;
+    z-index: 2 !important;
+  }
+
+  #nkNewChatOverlay .nk-search-wrap i,
+  .nk-newchat-overlay .nk-search-wrap i,
+  .nk-newchat-overlay .search-chat-icon {
+    pointer-events: none !important;
+  }
+
+  /* New ID Row - tappable, full width */
+  #nkNewIdRow,
+  [data-open-new-id],
+  .nk-newchat-overlay .nk-new-id-row {
+    width: 100% !important;
+    min-height: 56px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  #nkNewIdRow:active,
+  [data-open-new-id]:active {
+    transform: scale(.98);
+  }
+
+  /* Recents list - hide when typing, show when clear */
+  #nkRecentsList,
+  .nk-newchat-overlay .nk-recents-list,
+  .nk-newchat-sheet .nk-recents-list {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+  }
+
+  #nkRecentsList[hidden],
+  #nkRecentsList.hidden,
+  .nk-recents-list[hidden] {
+    display: none !important;
+  }
+
+  /* Recents row + Search result row - SAME UI, tappable, 56px min */
+  .nk-recent-row,
+  .nk-search-row,
+  #nkMainSearchResults .nk-recent-row {
+    width: 100% !important;
+    min-height: 60px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 8px 10px !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+    text-align: left !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent !important;
+    background: transparent !important;
+    border: none !important;
+    color: #fff !important;
+  }
+
+  .nk-recent-row:active,
+  .nk-search-row:active {
+    background: rgba(255, 255, 255, .06) !important;
+    transform: scale(.99);
+  }
+
+  .nk-recent-ava,
+  #nkMainSearchResults .nk-recent-ava {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    overflow: hidden !important;
+    background: var(--ava-bg, #2a2a2a) !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+  }
+
+  .nk-recent-ava img,
+  #nkMainSearchResults .nk-recent-ava img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+  }
+
+  .nk-recent-name-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    align-items: flex-start !important;
+  }
+
+  .nk-recent-name {
+    font-size: clamp(15px, 4.2vw, 16px) !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    max-width: 100% !important;
+  }
+
+  .nk-recent-username {
+    font-size: clamp(12px, 3.5vw, 13px) !important;
+    opacity: .6 !important;
+    word-break: break-all !important;
+  }
+
+  .nk-recent-blocked,
+  .nk-recent-tap {
+    flex-shrink: 0 !important;
+    font-size: clamp(11px, 3.2vw, 12px) !important;
+    font-weight: 600 !important;
+    padding: 4px 8px !important;
+    border-radius: 999px !important;
+    background: rgba(10, 132, 255, .15) !important;
+    color: #0a84ff !important;
+    white-space: nowrap !important;
+    max-width: 90px !important;
+    text-align: center !important;
+  }
+
+  .nk-recent-blocked[hidden] {
+    display: none !important;
+  }
+
+  /* Search results box - People you may know */
+  #nkMainSearchResults,
+  [data-search-results] {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding-bottom: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  #nkMainSearchResults.hidden,
+  #nkMainSearchResults[hidden] {
+    display: none !important;
+  }
+
+  .nk-recents-title {
+    font-size: clamp(13px, 3.8vw, 14px) !important;
+    font-weight: 600 !important;
+    opacity: .7 !important;
+    padding: 8px 10px 4px 10px !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+
+  .nk-recents-empty {
+    font-size: clamp(13px, 3.8vw, 14px) !important;
+    opacity: .6 !important;
+    text-align: center !important;
+    padding: 20px 12px !important;
+  }
+
+  /* ---------- NEW ID BACKGROUND - FULL SCREEN MOBILE ---------- */
+  #nkNewIdOverlay,
+  [data-overlay="new-id"],
+  .nk-new-id-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    max-height: 100dvh !important;
+    z-index: 95 !important;
+    background: var(--bg-app, #1a1a1a) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    border-radius: 0 !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    box-sizing: border-box !important;
+  }
+
+  #nkNewIdOverlay.hidden,
+  #nkNewIdOverlay[hidden],
+  .nk-new-id-overlay.hidden,
+  .nk-new-id-overlay[hidden] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  #nkNewIdOverlay .nk-new-id-scroll,
+  .nk-new-id-overlay .nk-new-id-scroll,
+  #nkNewIdOverlay .nk-plus-scroll-area {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    padding: 16px !important;
+    padding-left: max(16px, env(safe-area-inset-left)) !important;
+    padding-right: max(16px, env(safe-area-inset-right)) !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  #nkNewIdOverlay input,
+  .nk-new-id-overlay input {
+    width: 100% !important;
+    min-height: 52px !important;
+    height: 52px !important;
+    font-size: 16px !important;
+    border-radius: 12px !important;
+    padding: 0 14px !important;
+    box-sizing: border-box !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    background: #2a2a2e !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, .08) !important;
+    outline: none !important;
+  }
+
+  #nkNewIdOverlay input:focus,
+  .nk-new-id-overlay input:focus {
+    border-color: #0a84ff !important;
+  }
+
+  /* ID input - numbers, spaced, centered */
+  #nkIdInput,
+  #nkProfileIdInput,
+  .nk-new-id-overlay input[data-field="id"],
+  .nk-new-id-overlay input[name="id"] {
+    letter-spacing: 6px !important;
+    text-align: center !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+  }
+
+  /* Found person in New ID bg - name + @username + Requires ID */
+  #nkFoundWrap,
+  .nk-new-id-overlay [data-found] {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 12px 14px !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .05) !important;
+  }
+
+  #nkFoundWrap.hidden,
+  #nkFoundWrap[hidden] {
+    display: none !important;
+  }
+
+  #nkFoundName,
+  #nkProfileName {
+    font-size: clamp(16px, 4.5vw, 18px) !important;
+    font-weight: 700 !important;
+    word-break: break-word !important;
+  }
+
+  #nkFoundUsername,
+  #nkProfileUsername {
+    font-size: clamp(13px, 3.8vw, 14px) !important;
+    opacity: .7 !important;
+    word-break: break-all !important;
+  }
+
+  #nkFoundRequiresId {
+    font-size: clamp(11px, 3.2vw, 12px) !important;
+    font-weight: 600 !important;
+    color: #0a84ff !important;
+  }
+
+  /* New ID Continue - full width, sticky, tappable */
+  #nkNewIdOverlay button,
+  .nk-new-id-overlay button,
+  #nkNewIdOverlay [role="button"] {
+    width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #nkNewIdOverlay button:active {
+    transform: scale(.98);
+  }
+
+  #nkNewIdOverlay button[disabled] {
+    opacity: .5 !important;
+    pointer-events: none !important;
+  }
+
+  /* Profile ID overlay - same as New ID, not different */
+  #nkUserProfileOverlay,
+  [data-overlay="profile-id"],
+  .nk-user-profile-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    z-index: 95 !important;
+    background: var(--bg-app, #1a1a1a) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    border-radius: 0 !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    box-sizing: border-box !important;
+  }
+
+  #nkUserProfileOverlay.hidden,
+  #nkUserProfileOverlay[hidden] {
+    display: none !important;
+  }
+
+  #nkUserProfileOverlay input {
+    width: 100% !important;
+    min-height: 52px !important;
+    font-size: 16px !important;
+  }
+
+  #nkUserProfileOverlay button {
+    min-height: 48px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+
+  /* ---------- POPUP - CENTER FOR MOBILE ---------- */
+  #nkPopupOverlay,
+  .nk-popup-overlay,
+  [data-popup="generic"] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 20px !important;
+    padding-left: max(20px, env(safe-area-inset-left)) !important;
+    padding-right: max(20px, env(safe-area-inset-right)) !important;
+    background: rgba(0, 0, 0, .6) !important;
+    backdrop-filter: blur(4px) !important;
+    pointer-events: auto !important;
+  }
+
+  #nkPopupOverlay.hidden,
+  #nkPopupOverlay[hidden],
+  .nk-popup-overlay.hidden {
+    display: none !important;
+  }
+
+  #nkPopupOverlay .nk-popup-box,
+  .nk-popup-overlay .nk-popup-box,
+  #nkPopupOverlay>div {
+    width: 100% !important;
+    max-width: min(92vw, 340px) !important;
+    box-sizing: border-box !important;
+    border-radius: 20px !important;
+    padding: 20px 16px !important;
+    background: #1c1c1e !important;
+    pointer-events: auto !important;
+    text-align: center !important;
+  }
+
+  #nkPopupTitle,
+  .nk-popup-title {
+    font-size: clamp(16px, 4.5vw, 18px) !important;
+    font-weight: 700 !important;
+    word-break: break-word !important;
+  }
+
+  #nkPopupDesc,
+  .nk-popup-desc {
+    font-size: clamp(13px, 3.8vw, 14px) !important;
+    line-height: 1.4 !important;
+    word-break: break-word !important;
+  }
+
+  #nkPopupBtn,
+  #nkPopupCancelBtn,
+  [data-popup-btn],
+  [data-popup-cancel] {
+    min-height: 44px !important;
+    min-width: 100px !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    cursor: pointer !important;
+  }
+
+  .nk-popup-front,
+  .nk-popup-center {
+    z-index: 99999 !important;
+  }
+
+  .nk-behind-popup {
+    z-index: 90 !important;
   }
 
   /* ---------- REACTION ---------- */
@@ -877,7 +1476,7 @@
     top: calc(82px + env(safe-area-inset-top)) !important;
   }
 
-  /* ---------- CONTACT / GROUP INFO - RESPONSIVE, TEXT NO CUT ---------- */
+  /* ---------- CONTACT / GROUP INFO - RESPONSIVE ---------- */
   .contact-info-bg,
   .group-info-bg,
   .group-qr-bg,
@@ -914,7 +1513,6 @@
     box-sizing: border-box !important;
   }
 
-  /* Contact name + about + phone - responsive, wrap, no overflow */
   .contact-info-name,
   .contact-name,
   .contact-info-scroll h1,
@@ -993,7 +1591,6 @@
     opacity: .6 !important;
   }
 
-  /* Contact big profile - responsive, thought bubble centered, no cut */
   .contact-round-profile {
     width: clamp(100px, 32vw, 120px) !important;
     height: clamp(100px, 32vw, 120px) !important;
@@ -1156,7 +1753,7 @@
     object-fit: contain !important;
   }
 
-  /* ---------- NEW CHAT / CALL / WAITLIST ---------- */
+  /* ---------- NEW CHAT SHEET / CALL / WAITLIST ---------- */
   .nk-newchat-sheet {
     max-height: calc(94dvh - env(safe-area-inset-bottom)) !important;
     padding-bottom: env(safe-area-inset-bottom) !important;
@@ -1197,7 +1794,7 @@
     padding-bottom: env(safe-area-inset-bottom) !important;
   }
 
-  /* ---------- CALL FIX - Full screen ---------- */
+  /* ---------- CALL FIX ---------- */
   body:has(.konnekt-call-overlay:not([hidden])) .chat-load-list,
   body:has(.konnekt-call-overlay:not([hidden])) .chat-right-wrap,
   body:has(.konnekt-call-overlay:not([hidden])) .chat-background,
@@ -1370,6 +1967,33 @@
   .contact-about {
     font-size: 13px !important;
   }
+
+  /* New Chat small phone */
+  #nkNewChatOverlay .nk-plus-scroll-area,
+  .nk-newchat-overlay .nk-plus-scroll-area {
+    padding: 10px 12px calc(16px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .nk-recent-row,
+  .nk-search-row {
+    min-height: 56px !important;
+    padding: 6px 8px !important;
+  }
+
+  .nk-recent-ava {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  #nkNewIdOverlay .nk-new-id-scroll {
+    padding: 12px !important;
+  }
+
+  #nkPopupOverlay .nk-popup-box {
+    max-width: 92vw !important;
+  }
 }
 
 /* ===== iPhone LANDSCAPE ===== */
@@ -1405,5 +2029,10 @@
 
   .contact-info-scroll {
     padding-bottom: 16px !important;
+  }
+
+  #nkNewChatOverlay,
+  #nkNewIdOverlay {
+    height: 100dvh !important;
   }
 }

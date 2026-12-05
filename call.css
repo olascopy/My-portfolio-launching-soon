@@ -227,10 +227,7 @@
 }
 
 @media (max-width:768px) {
-  .konnekt-dynamic-pill {
-    left: 50% !important;
-    top: calc(12px + env(safe-area-inset-top, 0px)) !important
-  }
+
 
   /* Mobile: when you dey chat list OR chat background, pill still dey top, no hide */
   .chat-load-list.mobile-hide~.konnekt-dynamic-pill,
