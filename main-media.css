@@ -1,10 +1,12 @@
-/* ===== KONNEKT - MOBILE CSS - CLEAN - FULL - NO CUT - NO DUPLICATES ===== */
-/* ONLY Mobile 0-768px. Main + Extra + New Chat already have their own @media - this file does NOT re-declare them. */
-/* Load LAST: Main -> Extra -> New Chat -> Mobile (Mobile wins on mobile) */
-/* FIX: Reaction border function proper on Mobile. When you select image, e no go trigger hold / reaction / swipe. */
-/* FIX: Share Thought = Profile UI exactly: 120px, overflow visible, Thought top -30 left -18 160x35 + dots + ellipsis */
+/* ===== KONNEKT - MOBILE CSS - CLEAN - FULL - NO CUT ===== */
+/* ONLY Mobile 0-768px. Load LAST: Main -> Extra -> New Chat -> Mobile */
+/* FIX: Call Expanded Pill = NOT black. Full Call hides list, Pill shows list behind */
+/* FIX: Reaction proper, Image no hold, Thought 120px, Stickers 88px / 56px */
 
 @media (max-width:768px) {
+  .hide-group {
+    display: none !important
+  }
 
   html,
   body {
@@ -17,7 +19,7 @@
     min-height: -webkit-fill-available !important;
     padding-top: env(safe-area-inset-top) !important;
     padding-bottom: env(safe-area-inset-bottom) !important;
-    background: var(--bg-app) !important;
+    background: var(--bg-app) !important
   }
 
   #pageChats {
@@ -27,9 +29,10 @@
     padding-top: env(safe-area-inset-top) !important;
     padding-bottom: env(safe-area-inset-bottom) !important;
     box-sizing: border-box !important;
+    isolation: isolate !important
   }
 
-  /* ===== CUSTOM SCROLL - NO DEFAULT SCROLL ===== */
+  /* ===== CUSTOM SCROLL ===== */
   .chat-items-list,
   .chat-messages,
   .contact-info-scroll,
@@ -46,7 +49,7 @@
   .nk-permission-list {
     scrollbar-width: thin;
     scrollbar-color: #2a2a2e transparent;
-    -webkit-overflow-scrolling: touch;
+    -webkit-overflow-scrolling: touch
   }
 
   .chat-items-list::-webkit-scrollbar,
@@ -98,7 +101,7 @@
     scrollbar-width: none
   }
 
-  /* ===== PWA Standalone ===== */
+  /* ===== PWA Standalone - Dynamic Island ===== */
   @media (display-mode:standalone) {
 
     html,
@@ -151,7 +154,7 @@
     }
   }
 
-  /* ===== Sidebar hidden in chat background ===== */
+  /* ===== Sidebar hidden when chat open ===== */
   .chat-background.mobile-show~.sidebar-section,
   .chat-background.mobile-show~.bottom-nav,
   .chat-background.mobile-show~.nav-pill,
@@ -171,48 +174,91 @@
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
-    pointer-events: none !important;
+    pointer-events: none !important
   }
 
   .chat-load-list:not(.mobile-hide)~.sidebar-section {
     display: flex !important
   }
 
-  /* ===== Slide List <-> Chat ===== */
+  /* ===== CHAT LOAD LIST FRONT ===== */
+  .chat-load-list {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    z-index: 50 !important;
+    isolation: isolate !important;
+    pointer-events: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transform: translateX(0) !important;
+    transition: transform .38s cubic-bezier(.32, .72, 0, 1);
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior: contain !important;
+    overscroll-behavior-y: contain !important;
+    padding-bottom: 50px;
+    padding-top: 0 !important
+  }
+
+  .chat-load-list.mobile-hide {
+    transform: translateX(-100%) !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    z-index: 1 !important
+  }
+
+  .chat-load-list .chat-items-list,
+  .chat-load-list .chat-item,
+  .chat-load-list .start-chat-btn,
+  .chat-load-list .search-chat,
+  .chat-load-list .tab-btn {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2
+  }
+
+  .chat-right-wrap {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    z-index: 1 !important;
+    display: none !important;
+    pointer-events: none !important;
+    visibility: hidden !important
+  }
+
+  .chat-right-wrap.open {
+    display: flex !important;
+    z-index: 60 !important;
+    pointer-events: auto !important;
+    visibility: visible !important
+  }
+
   .chat-background {
     transform: translateX(100%);
     transition: transform .38s cubic-bezier(.32, .72, 0, 1);
-    pointer-events: none;
+    pointer-events: none !important;
+    visibility: hidden !important;
     touch-action: pan-x pan-y !important;
     overscroll-behavior: none !important;
     height: 100dvh !important;
     height: 100svh !important;
     display: flex !important;
     flex-direction: column !important;
-    overflow: hidden !important;
+    overflow: hidden !important
   }
 
   .chat-background.mobile-show,
   .chat-right-wrap.open .chat-background {
     transform: translateX(0) !important;
-    pointer-events: auto
-  }
-
-  .chat-load-list {
-    transition: transform .38s cubic-bezier(.32, .72, 0, 1);
-    transform: translateX(0);
-    touch-action: pan-x pan-y !important;
-    overscroll-behavior: contain !important;
-    overscroll-behavior-y: contain !important;
-    padding-bottom: 50px;
-    padding-top: 0 !important;
-    height: 100dvh !important;
-    height: 100svh !important;
-  }
-
-  .chat-load-list.mobile-hide {
-    transform: translateX(-100%) !important;
-    pointer-events: none
+    pointer-events: auto !important;
+    visibility: visible !important
   }
 
   /* ===== Sticky Top Bar ===== */
@@ -231,7 +277,7 @@
     padding-top: env(safe-area-inset-top) !important;
     height: calc(52px + env(safe-area-inset-top)) !important;
     min-height: calc(52px + env(safe-area-inset-top)) !important;
-    box-sizing: border-box !important;
+    box-sizing: border-box !important
   }
 
   .app-name {
@@ -257,7 +303,7 @@
     color: var(--text-main) !important;
     pointer-events: none !important;
     z-index: 2 !important;
-    margin-top: calc(env(safe-area-inset-top) / 2) !important;
+    margin-top: calc(env(safe-area-inset-top) / 2) !important
   }
 
   .chat-load-list.scrolled .app-chats-mid {
@@ -309,7 +355,7 @@
     height: calc(70px + env(safe-area-inset-top)) !important;
     min-height: calc(70px + env(safe-area-inset-top)) !important;
     box-sizing: border-box !important;
-    flex-shrink: 0 !important;
+    flex-shrink: 0 !important
   }
 
   .sidebar-section-1 {
@@ -392,7 +438,7 @@
     background: var(--bg-app) !important;
     transition: transform .28s ease, margin-bottom .28s ease !important;
     transform: translateY(0) !important;
-    order: 3 !important;
+    order: 3 !important
   }
 
   .chat-messages {
@@ -404,15 +450,13 @@
     order: 2 !important
   }
 
-  /* ===== FIX: REACTION BORDER FUNCTION PROPER - MOBILE ONLY ===== */
-  /* Reaction = 3 layers, all must be clickable, no overlay go block am */
-  /* 1. Emoji React Bar (quick reactions) - on top of popped message */
+  /* ===== REACTION - Mobile only ===== */
   .emoji-react-bar {
     position: relative !important;
     z-index: 70 !important;
     pointer-events: auto !important;
     touch-action: manipulation !important;
-    display: none;
+    display: none
   }
 
   .emoji-react-bar.show {
@@ -424,14 +468,14 @@
     pointer-events: auto !important;
     touch-action: manipulation !important;
     -webkit-tap-highlight-color: transparent !important;
-    cursor: pointer;
+    cursor: pointer
   }
 
   .emoji-react-bar button:active {
     transform: scale(.86)
   }
 
-  /* 2. Emoji Picker Panel - UNDER input, input goes up, NO blur, clickable */
+  /* FIX: Emoji picker = ONLY from Hold Pill + button, NOT from input */
   .emoji-picker-panel {
     position: relative !important;
     left: 0 !important;
@@ -456,7 +500,7 @@
     transition: transform .28s ease, max-height .28s ease, opacity .28s ease !important;
     padding-bottom: env(safe-area-inset-bottom) !important;
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important
   }
 
   .emoji-picker-panel.show {
@@ -466,7 +510,7 @@
     min-height: 260px !important;
     opacity: 1 !important;
     visibility: visible !important;
-    pointer-events: auto !important;
+    pointer-events: auto !important
   }
 
   .emoji-picker-grid {
@@ -488,14 +532,13 @@
     cursor: pointer
   }
 
-  /* 3. Reaction Action Popup (Remove / Add) - must be clickable */
   .reaction-action-popup {
     position: absolute !important;
     bottom: 40px !important;
     right: 20px !important;
     z-index: 75 !important;
     pointer-events: auto !important;
-    touch-action: manipulation !important;
+    touch-action: manipulation !important
   }
 
   .reaction-action-popup.show {
@@ -508,12 +551,11 @@
     cursor: pointer
   }
 
-  /* Message Action Pill - Reply / Copy / Forward / Delete etc - clickable */
   .message-action-pill {
     position: relative !important;
     z-index: 70 !important;
     pointer-events: auto !important;
-    touch-action: manipulation !important;
+    touch-action: manipulation !important
   }
 
   .message-action-pill button {
@@ -522,7 +564,6 @@
     cursor: pointer
   }
 
-  /* Reaction badge on bubble - tap to open reaction popup */
   .msg-reaction-badge {
     pointer-events: auto !important;
     touch-action: manipulation !important;
@@ -534,7 +575,6 @@
     transform: scale(.9)
   }
 
-  /* Hold / Focus - overlay must NOT block reaction buttons */
   .message-focus-overlay {
     pointer-events: none !important
   }
@@ -545,7 +585,6 @@
     backdrop-filter: blur(16px) !important
   }
 
-  /* When emoji / sticker panel open, focus overlay OFF, so reaction no block */
   .chat-background.sticker-open .message-focus-overlay,
   .chat-background.emoji-open .message-focus-overlay {
     opacity: 0 !important;
@@ -556,7 +595,7 @@
   .popped-message-container {
     pointer-events: auto !important;
     z-index: 60 !important;
-    touch-action: manipulation !important;
+    touch-action: manipulation !important
   }
 
   .popped-message-container.active {
@@ -582,41 +621,42 @@
     pointer-events: auto !important
   }
 
-  /* ===== FIX: STICKER PANEL UNDER INPUT - INPUT GOES UP - MOBILE ONLY ===== */
+  /* ===== STICKER PANEL - WhatsApp small, ONLY from input emoji icon ===== */
   .sticker-border-panel {
-    position: relative !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: auto !important;
+    position: absolute !important;
+    left: 10px !important;
+    right: auto !important;
+    bottom: 78px !important;
     top: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    width: min(320px, 92vw) !important;
+    max-width: 92vw !important;
+    height: 380px !important;
+    max-height: 52vh !important;
+    min-height: 0 !important;
     flex-shrink: 0 !important;
     order: 10 !important;
-    z-index: 20 !important;
-    border-radius: 20px 20px 0 0 !important;
+    z-index: 78 !important;
+    border-radius: 16px !important;
     background: #1c1c1e !important;
-    border-top: 1px solid rgba(255, 255, 255, .08) !important;
+    border: 1px solid rgba(255, 255, 255, .12) !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    transform: translateY(100%) !important;
-    max-height: 0 !important;
+    transform: translateY(12px) scale(.96) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
-    transition: transform .28s ease, max-height .28s ease, opacity .28s ease !important;
-    padding-bottom: env(safe-area-inset-bottom) !important;
+    transition: transform .28s ease, opacity .28s ease !important;
+    padding-bottom: 0 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important
   }
 
   .sticker-border-panel.show,
   .chat-background.sticker-open .sticker-border-panel {
-    transform: translateY(0) !important;
-    max-height: 52vh !important;
-    min-height: 260px !important;
+    transform: translateY(0) scale(1) !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
-    display: flex !important;
+    display: flex !important
   }
 
   .chat-background.sticker-open,
@@ -628,16 +668,7 @@
   .chat-background.emoji-open .chat-input-bar {
     position: relative !important;
     z-index: 30 !important;
-    box-shadow: 0 -1px 0 rgba(255, 255, 255, .08) !important;
-  }
-
-  .sticker-border-panel[style*="position: fixed"],
-  .emoji-picker-panel[style*="position: fixed"] {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
-    top: auto !important;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, .08) !important
   }
 
   .sticker-grid {
@@ -648,7 +679,10 @@
   .sticker-grid video {
     pointer-events: auto !important;
     touch-action: manipulation !important;
-    cursor: pointer
+    cursor: pointer;
+    max-width: 56px !important;
+    max-height: 56px !important;
+    object-fit: contain !important
   }
 
   .sticker-item {
@@ -668,8 +702,7 @@
     z-index: 9999 !important
   }
 
-  /* ===== FIX: WHEN YOU SELECT IMAGE, E NO GO DO ANYHOW ===== */
-  /* Image / Video bubble itself = tap to open preview. Img / Video inside = NO hold, NO reaction, NO swipe, NO drag, NO callout */
+  /* ===== WHEN YOU SELECT IMAGE, E NO GO DO ANYHOW ===== */
   .image-bubble,
   .video-bubble {
     pointer-events: auto !important;
@@ -677,7 +710,7 @@
     cursor: pointer;
     -webkit-touch-callout: none !important;
     -webkit-user-select: none !important;
-    user-select: none !important;
+    user-select: none !important
   }
 
   .image-bubble img,
@@ -687,7 +720,7 @@
     -webkit-touch-callout: none !important;
     -webkit-user-drag: none !important;
     user-select: none !important;
-    -webkit-tap-highlight-color: transparent !important;
+    -webkit-tap-highlight-color: transparent !important
   }
 
   .image-bubble .img-wrap,
@@ -700,7 +733,6 @@
     pointer-events: none !important
   }
 
-  /* Image preview overlay - must be clickable, close works */
   .image-preview-overlay,
   .video-full-overlay {
     pointer-events: auto !important;
@@ -721,7 +753,6 @@
     cursor: pointer
   }
 
-  /* Sticker bubble - same rule: sticker img no trigger hold, bubble tap = preview / select */
   .sticker-bubble {
     pointer-events: auto !important;
     touch-action: manipulation !important
@@ -734,7 +765,6 @@
     -webkit-user-drag: none !important
   }
 
-  /* Normal text bubble - hold works, image bubble - hold NO work */
   .msg-row .bubble {
     pointer-events: auto !important
   }
@@ -744,13 +774,12 @@
     touch-action: manipulation !important
   }
 
-  /* Swipe reply must NOT trigger when you tap image */
   .msg-row:has(.image-bubble) .swipe-reply-icon,
   .msg-row:has(.video-bubble) .swipe-reply-icon {
     display: none !important
   }
 
-  /* ===== DRAFT - Gray ===== */
+  /* ===== DRAFT ===== */
   .chat-last-message.is-draft {
     font-size: 12px !important;
     color: #9a9a9a !important
@@ -776,21 +805,21 @@
     display: none !important
   }
 
-  /* ===== STICKER / VOICE / IMAGE sizes ===== */
+  /* ===== STICKER / VOICE / IMAGE - Small like WhatsApp ===== */
   .sticker-media-wrap {
-    width: 110px !important;
-    height: 110px !important;
+    width: 88px !important;
+    height: 88px !important;
     max-width: 38vw !important;
     max-height: 38vw !important
   }
 
   .sticker-bubble img,
   .sticker-bubble video {
-    width: 110px !important;
-    height: 110px !important;
+    width: 88px !important;
+    height: 88px !important;
     max-width: 38vw !important;
     max-height: 38vw !important;
-    object-fit: cover !important
+    object-fit: contain !important
   }
 
   .voice-bubble {
@@ -874,17 +903,16 @@
     width: 100% !important;
     left: 0 !important;
     right: 0 !important;
+    z-index: 200 !important
   }
 
-  /* FIX: Share Thought = Profile UI exactly - from your reference */
-  /* Round profile 120px, overflow visible, Thought top -30 left -18 160x35, dots + ellipsis, Edit bottom -10 right 20 */
   .contact-round-profile {
     width: 120px !important;
     height: 120px !important;
     margin: 40px 0 0 0 !important;
     background: var(--ava-bg, #2a2a2a) !important;
     border: 2px solid #fff !important;
-    overflow: visible !important;
+    overflow: visible !important
   }
 
   .contact-round-profile img {
@@ -921,7 +949,7 @@
     justify-content: center;
     z-index: 10;
     box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
-    overflow: visible;
+    overflow: visible
   }
 
   .contact-round-profile .first-circle {
@@ -956,10 +984,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 140px;
-    margin: 0;
+    margin: 0
   }
 
-  /* Edit button under profile - like Profile UI */
   .contact-round-profile .contact-edit-btn {
     position: absolute;
     bottom: -10px;
@@ -974,7 +1001,7 @@
     place-items: center;
     z-index: 11;
     box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
-    cursor: pointer;
+    cursor: pointer
   }
 
   .preview-about-text.long-text {
@@ -1023,6 +1050,13 @@
     overflow-y: auto
   }
 
+  .sticker-select-grid img,
+  .sticker-select-grid video {
+    width: 56px !important;
+    height: 56px !important;
+    object-fit: contain !important
+  }
+
   /* ===== NEW CHAT / CALL / WAITLIST ===== */
   .nk-newchat-sheet {
     max-height: calc(94dvh - env(safe-area-inset-bottom)) !important;
@@ -1055,13 +1089,172 @@
     padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important
   }
 
+  /* ===== CALL - FIX: Full Call hides list, Pill does NOT ===== */
+  /* Full Call only - when .show dey, hide list + sidebar */
+  body:has(.konnekt-call-overlay.show) .chat-load-list,
+  body:has(.konnekt-call-overlay.show) .chat-right-wrap,
+  body:has(.konnekt-call-overlay.show) .sidebar-section,
+  body:has(.konnekt-call-overlay.show) .bottom-nav,
+  body:has(.konnekt-call-overlay.show) .nav-pill,
+  body:has(.konnekt-call-overlay.show) .pill-nav,
+  body:has(.konnekt-call-overlay.show) .sidebar,
+  body:has(.konnekt-call-overlay.show) nav.mobile-nav,
+  body.call-active .chat-load-list,
+  body.call-active .chat-right-wrap,
+  body.call-active .sidebar-section,
+  body.call-active .bottom-nav,
+  body.call-active .nav-pill,
+  body.call-active .pill-nav {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important
+  }
+
+  /* FIX: When you minimize to Pill, JS MUST remove .show + .call-active, add pill .hidden=false */
+  /* Then list comes back, pill floats on top - NO black */
+  body:has(.konnekt-expanded-pill:not(.hidden)) .chat-load-list,
+  body:has(.konnekt-dynamic-pill:not(.hidden)) .chat-load-list {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateX(0) !important;
+    z-index: 50 !important
+  }
+
+  body:has(.konnekt-expanded-pill:not(.hidden)) .sidebar-section,
+  body:has(.konnekt-dynamic-pill:not(.hidden)) .sidebar-section {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important
+  }
+
+  .konnekt-call-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    height: 100svh !important;
+    z-index: 9999 !important;
+    background: #000 !important;
+    display: none !important;
+    flex-direction: column !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important
+  }
+
+  .konnekt-call-overlay.show {
+    display: flex !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important
+  }
+
+  .konnekt-call-overlay[hidden] {
+    display: none !important
+  }
+
   .konnekt-call-bottom {
     padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important
   }
 
-  .konnekt-call-overlay {
-    padding-top: env(safe-area-inset-top) !important;
-    padding-bottom: env(safe-area-inset-bottom) !important
+  /* FIX: Expanded Pill - solid bg, NOT transparent, floats over chat list */
+  .konnekt-expanded-pill {
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top) + 10px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    background: #1c1c1e !important;
+    background-color: #1c1c1e !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    z-index: 10000 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important
+  }
+
+  .konnekt-expanded-pill.hidden {
+    display: none !important
+  }
+
+  .konnekt-expanded-left {
+    flex: 1 !important;
+    min-width: 0 !important
+  }
+
+  .konnekt-expanded-ava {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    flex-shrink: 0 !important
+  }
+
+  .konnekt-expanded-left b {
+    color: #fff !important
+  }
+
+  .konnekt-expanded-left span {
+    color: #888 !important
+  }
+
+  .konnekt-expanded-actions {
+    flex-shrink: 0 !important
+  }
+
+  /* FIX: Dynamic Pill - small, solid, top center */
+  .konnekt-dynamic-pill {
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top) + 10px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    background: #1c1c1e !important;
+    background-color: #1c1c1e !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    border-radius: 100px !important;
+    padding: 8px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    z-index: 10000 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4) !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    white-space: nowrap !important
+  }
+
+  .konnekt-dynamic-pill.hidden {
+    display: none !important
+  }
+
+  .konnekt-pill-ava {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important
+  }
+
+  .konnekt-pill-name {
+    color: #fff !important
+  }
+
+  .konnekt-pill-time {
+    color: #888 !important
   }
 
   .toast {
@@ -1075,8 +1268,25 @@
     padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important
   }
 
+  /* FIX: Delete bar replaces input */
+  .chat-background.select-mode .chat-input-bar {
+    display: none !important
+  }
+
   .delete-action-bar {
-    padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important
+    padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important;
+    display: none;
+    flex-direction: column;
+    gap: 10px
+  }
+
+  .delete-action-bar.show {
+    display: flex !important
+  }
+
+  .delete-action-bar[data-scope="receiver-only"] .delete-opt[data-delete="everyone"],
+  .delete-action-bar[data-scope="mixed"] .delete-opt[data-delete="everyone"] {
+    display: none !important
   }
 
   #tooLongPopup {
@@ -1120,14 +1330,14 @@
   }
 
   .sticker-media-wrap {
-    width: 100px !important;
-    height: 100px !important
+    width: 80px !important;
+    height: 80px !important
   }
 
   .sticker-bubble img,
   .sticker-bubble video {
-    width: 100px !important;
-    height: 100px !important
+    width: 80px !important;
+    height: 80px !important
   }
 
   .voice-bubble {
@@ -1153,7 +1363,11 @@
     grid-template-columns: repeat(6, 1fr) !important
   }
 
-  .sticker-border-panel.show,
+  .sticker-border-panel.show {
+    min-height: 0 !important;
+    max-height: 52vh !important
+  }
+
   .emoji-picker-panel.show {
     min-height: 230px !important;
     max-height: 48vh !important
@@ -1169,6 +1383,12 @@
     height: 32px !important;
     top: -28px !important;
     left: -16px !important
+  }
+
+  .konnekt-expanded-pill {
+    left: 10px !important;
+    right: 10px !important;
+    padding: 10px !important
   }
 }
 
@@ -1197,5 +1417,3 @@
     min-height: 180px !important
   }
 }
-
-/* NOTE: No Desktop block in Mobile CSS. Desktop stays as in Main / Extra. Raise-input + Reaction fix is MOBILE ONLY. */

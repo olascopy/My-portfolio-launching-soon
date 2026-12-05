@@ -1,10 +1,12 @@
-/* ===== KONNEKT - EXTRA CSS - CLEAN - NO DUPLICATES WITH MAIN ===== */
-/* ONLY adds / overrides. Do NOT re-declare Main rules here. */
-/* Load AFTER main.css. New Chat CSS SEPARATE - no nk-newchat-* here. */
-/* FIX: Create Sticker background = DIFFERENT from Send File background. Both different from Chat background. */
-/* FIX: Draft gray, Raise-input MOBILE ONLY, No default scroll, Profile NOT blue, Sticker 3s */
+/* ===== KONNEKT - EXTRA CSS - CLEAN ===== */
+/* ONLY adds / overrides. Load AFTER main.css */
+/* FIX: Draft gray, Raise-input MOBILE ONLY, Sticker 3s, Small stickers */
 
-/* ===== EXTRA KEYFRAMES ONLY ===== */
+/* FIX: Hide ALL group UI for V1 */
+.hide-group {
+  display: none !important
+}
+
 @keyframes pillBouncePlus {
   0% {
     transform: scale(.6) translateY(10px) rotate(-2deg);
@@ -282,13 +284,29 @@
   height: 14px
 }
 
-/* ===== STICKER + VOICE LOADING - Overrides only ===== */
+/* ===== STICKER + VOICE LOADING - Small like WhatsApp ===== */
 .sticker-media-wrap {
   position: relative;
-  width: 110px;
-  height: 110px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-items: center
+}
+
+.sticker-bubble {
+  max-width: 120px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px !important
+}
+
+.sticker-bubble img,
+.sticker-bubble video {
+  width: 96px !important;
+  height: 96px !important;
+  max-width: 96px !important;
+  max-height: 96px !important;
+  object-fit: contain !important
 }
 
 .sticker-loading {
@@ -297,7 +315,8 @@
   display: grid;
   place-items: center;
   z-index: 3;
-  background: rgba(0, 0, 0, .25)
+  background: rgba(0, 0, 0, .25);
+  border-radius: 12px
 }
 
 .sticker-bubble.is-loading img,
@@ -354,7 +373,7 @@
   filter: blur(6px) brightness(.6)
 }
 
-/* ===== GROUP vs NORMAL ===== */
+/* ===== GROUP vs NORMAL - 1-1 hides group bits ===== */
 .chat-background.is-group .mood-float {
   display: none !important
 }
@@ -392,7 +411,7 @@
   display: none !important
 }
 
-/* ===== PLUS MENU - Bounce only ===== */
+/* ===== PLUS MENU ===== */
 .plus-pill-menu {
   position: absolute;
   bottom: 74px;
@@ -449,7 +468,7 @@
   animation: selectPopExtra .3s cubic-bezier(.34, 1.56, .64, 1)
 }
 
-/* ===== SELECT MODE - custom-scroll, NO BLUR ===== */
+/* ===== SELECT MODE - No blur ===== */
 .chat-background.select-mode .chat-messages,
 .chat-background.select-mode-active .chat-messages {
   overflow-y: auto !important;
@@ -471,7 +490,7 @@
   filter: none !important
 }
 
-/* ===== SELECT HEADER - ONLY X + COUNT ===== */
+/* ===== SELECT HEADER - Only X + Count ===== */
 .profile-headerchatBackground.select-mode-active {
   display: flex !important;
   justify-content: flex-start !important;
@@ -512,7 +531,7 @@
   display: none !important
 }
 
-/* ===== STICKER PANEL - DESKTOP NO raise, MOBILE raise in Mobile CSS ===== */
+/* ===== STICKER PANEL - Bigger panel, smaller stickers ===== */
 .sticker-border-panel.show {
   animation: stickerPanelBounceExtra .45s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -531,17 +550,19 @@
 
 .sticker-item img,
 .sticker-item video {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
+  width: 56px !important;
+  height: 56px !important;
+  max-width: 56px !important;
+  max-height: 56px !important;
+  object-fit: contain !important;
   display: block;
   border-radius: 10px
 }
 
 .sticker-item video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover
+  width: 56px !important;
+  height: 56px !important;
+  object-fit: contain !important
 }
 
 .sticker-add-box:active {
@@ -563,6 +584,19 @@
   .chat-background.sticker-open .chat-messages {
     padding-bottom: 0 !important
   }
+
+  .sticker-bubble img,
+  .sticker-bubble video {
+    width: 88px !important;
+    height: 88px !important;
+    max-width: 88px !important;
+    max-height: 88px !important
+  }
+
+  .sticker-media-wrap {
+    width: 88px;
+    height: 88px
+  }
 }
 
 /* ===== STICKER SELECT MODE - Blue low opacity ===== */
@@ -578,7 +612,7 @@
 }
 
 .sticker-select-grid {
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 12px;
   width: 100%;
   max-width: 360px;
@@ -591,8 +625,14 @@
 }
 
 .sticker-select-grid .sticker-item {
-  width: 90px;
-  height: 90px
+  width: 72px;
+  height: 72px
+}
+
+.sticker-select-grid .sticker-item img,
+.sticker-select-grid .sticker-item video {
+  width: 56px !important;
+  height: 56px !important
 }
 
 .sticker-item.selectable.selected {
@@ -663,8 +703,7 @@
   border: 1px solid rgba(255, 255, 255, .15)
 }
 
-/* ===== FIX: SEND FILE vs CREATE STICKER - DIFFERENT BACKGROUNDS ===== */
-/* Send File = its own background - dark flat, chat background hidden */
+/* ===== SEND FILE vs CREATE STICKER - Different backgrounds ===== */
 .send-file-bg {
   background: #0E0E0E !important;
   border-top: 1px solid rgba(255, 255, 255, .08) !important
@@ -683,7 +722,6 @@
   display: none !important
 }
 
-/* Create Sticker = DIFFERENT background - #141414 + blue tint gradient, NOT same as Send File, NOT chat background */
 .create-sticker-page {
   background: linear-gradient(180deg, #141414 0%, #101A26 55%, #0A0F16 100%) !important;
   border-top: 1px solid rgba(10, 132, 255, .25) !important
@@ -817,7 +855,7 @@
   inset: 0
 }
 
-/* ===== HOLD PILL ===== */
+/* ===== HOLD PILL - Focus mode blur ===== */
 .chat-background.focus-mode .profile-headerchatBackground,
 .chat-background.focus-mode .chat-messages,
 .chat-background.focus-mode .chat-input-bar,
@@ -893,6 +931,12 @@
   border: none !important
 }
 
+.popped-clone .sticker-bubble img,
+.popped-clone .sticker-bubble video {
+  width: 96px !important;
+  height: 96px !important
+}
+
 .emoji-react-bar.show {
   animation: emojiBarBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1)
 }
@@ -935,7 +979,7 @@
   transform: scale(.9)
 }
 
-/* ===== GROUP MEMBER + ADD-TO-GROUPS - Use chat-list avatar, NOT blue ===== */
+/* ===== GROUP MEMBER + ADD-TO-GROUPS - Kept for V2 ===== */
 .group-member-row,
 .add-group-row {
   border-top: 1px solid rgba(255, 255, 255, .06)
@@ -1076,7 +1120,7 @@
   transition: width .2s linear
 }
 
-/* ===== CONTACT / GROUP - Overrides only ===== */
+/* ===== CONTACT / GROUP ===== */
 .share-thought-border,
 #shareThoughtBox {
   display: none !important
@@ -1121,7 +1165,7 @@
   color: #aaa
 }
 
-/* ===== DELETE BAR ===== */
+/* ===== DELETE BAR - Everyone hidden for other person ===== */
 .delete-action-bar[data-scope="receiver-only"] .delete-opt[data-delete="everyone"] {
   display: none !important
 }
@@ -1209,7 +1253,7 @@
   display: none !important
 }
 
-/* ===== MOBILE - Extra only, Mobile CSS wins for raise-input ===== */
+/* ===== MOBILE - Extra only ===== */
 @media (max-width:768px) {
   .chat-input-bar {
     z-index: 80 !important
@@ -1244,13 +1288,18 @@
     z-index: 200
   }
 
-  /* Create Sticker background on mobile - same different background, no chat background */
   .create-sticker-page {
     background: linear-gradient(180deg, #141414 0%, #101A26 55%, #0A0F16 100%) !important
   }
 
   .send-file-bg {
     background: #0E0E0E !important
+  }
+
+  /* FIX: Call = full screen, sidebar hidden */
+  body.call-active .chat-load-list,
+  body.call-active .chat-right-wrap {
+    display: none !important
   }
 }
 

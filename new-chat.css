@@ -1,10 +1,16 @@
 /* ================================================================ */
-/* NK NEW CHAT - CSS - CLEAN - FULL - NO CUT - NO DUPLICATES */
-/* Load AFTER main.css + extra.css. No nk-popup duplicate - scoped only. */
-/* FIX: Custom-scroll everywhere, Toggle blue not green, Recents = Add Member, Blocked blur */
+/* NK NEW CHAT - CSS - CLEAN - FULL - NO CUT */
+/* Load AFTER main.css + extra.css */
+/* FIX: Custom-scroll, Toggle blue, Recents = Add Member, Blocked blur */
+/* FIX: Overlay front, New Chat instant, Groups hidden for V1 */
 /* ================================================================ */
 
-/* ===== BASE - Desktop normal, Mobile dvh fix ===== */
+/* FIX: Hide ALL group UI for V1 */
+.hide-group {
+  display: none !important
+}
+
+/* ===== BASE ===== */
 html {
   height: 100%;
   background: #000
@@ -72,7 +78,7 @@ body.nk-lock-scroll {
   transform: translateY(100%) !important
 }
 
-/* ===== CUSTOM SCROLL - NO DEFAULT SCROLL, NO HIDDEN SCROLLBAR ===== */
+/* ===== CUSTOM SCROLL ===== */
 .nk-plus-scroll-area,
 .nk-newchat-list,
 .nk-results,
@@ -82,7 +88,7 @@ body.nk-lock-scroll {
 .nk-profile-wrap {
   scrollbar-width: thin;
   scrollbar-color: #2a2a2e transparent;
-  -webkit-overflow-scrolling: touch;
+  -webkit-overflow-scrolling: touch
 }
 
 .nk-plus-scroll-area::-webkit-scrollbar,
@@ -120,7 +126,7 @@ body.nk-lock-scroll {
   background: #0a84ff
 }
 
-/* ===== POPUP - Scoped to New Chat ONLY, no duplicate with Main ===== */
+/* ===== POPUP - Scoped to New Chat ONLY ===== */
 .nk-newchat-overlay .nk-popup-overlay {
   position: fixed;
   inset: 0;
@@ -222,7 +228,7 @@ body.nk-lock-scroll {
   transform: scale(.96)
 }
 
-/* ===== DESKTOP OVERLAY - Side panel 500px, NOT full screen ===== */
+/* ===== DESKTOP OVERLAY - Side panel 500px ===== */
 @media (min-width:769px) {
   .nk-newchat-overlay {
     position: fixed;
@@ -268,7 +274,7 @@ body.nk-lock-scroll {
   }
 }
 
-/* ===== MOBILE OVERLAY - Full screen, only scroll areas scroll ===== */
+/* ===== MOBILE OVERLAY - Full screen, instant ===== */
 @media (max-width:768px) {
   .nk-newchat-overlay {
     position: fixed !important;
@@ -490,7 +496,7 @@ body.nk-lock-scroll {
   }
 }
 
-/* ===== SEARCH - FIXED ===== */
+/* ===== SEARCH ===== */
 .nk-search-wrap {
   padding: 10px 16px;
   flex-shrink: 0 !important;
@@ -535,7 +541,7 @@ body.nk-lock-scroll {
   overflow: hidden !important
 }
 
-/* ===== SCROLL AREAS - custom-scroll, NOT hidden ===== */
+/* ===== SCROLL AREAS - Only this scrolls ===== */
 .nk-plus-scroll-area,
 .nk-newchat-list {
   flex: 1 1 0 !important;
@@ -636,6 +642,17 @@ body.nk-lock-scroll {
 
 .nk-input-line-box input::placeholder {
   color: #3a3a3c
+}
+
+.nk-input-line-box textarea {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: #fff;
+  font-size: 15px;
+  resize: none;
+  font-family: inherit
 }
 
 .nk-id-prefix {
@@ -750,7 +767,8 @@ body.nk-lock-scroll {
   background: transparent
 }
 
-.nk-section-label {
+.nk-section-label,
+.nk-section-title {
   font-size: 12px;
   font-weight: 600;
   color: #8e8e93;
@@ -770,12 +788,14 @@ body.nk-lock-scroll {
   display: none !important
 }
 
-/* ===== FIX: RECENTS - Like Add Member - Round + Name + Blocked blur ===== */
+/* ===== RECENTS - Like Add Member - Round + Name + Blocked blur ===== */
 .nk-recents-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 0 16px 16px 16px
+  padding: 0 16px 16px 16px;
+  position: relative;
+  z-index: 2
 }
 
 .nk-recent-row {
@@ -789,7 +809,10 @@ body.nk-lock-scroll {
   background: #1a1a1a;
   cursor: pointer;
   text-align: left;
-  flex-shrink: 0
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  isolation: isolate
 }
 
 .nk-recent-row:active {
@@ -808,7 +831,8 @@ body.nk-lock-scroll {
   font-size: 13px;
   flex-shrink: 0;
   overflow: hidden;
-  position: relative
+  position: relative;
+  z-index: 1
 }
 
 .nk-recent-ava img {
@@ -840,7 +864,9 @@ body.nk-lock-scroll {
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis
+  text-overflow: ellipsis;
+  position: relative;
+  z-index: 1
 }
 
 .nk-recent-blocked {
@@ -852,11 +878,9 @@ body.nk-lock-scroll {
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 20px;
-  flex-shrink: 0
-}
-
-.nk-recent-row.blocked-row {
-  filter: blur(0)
+  flex-shrink: 0;
+  position: relative;
+  z-index: 3
 }
 
 .nk-recent-row.blocked-row .nk-recent-ava,
@@ -875,7 +899,8 @@ body.nk-lock-scroll {
   display: block
 }
 
-/* FIX: New Chat empty = only Konnekt encryption notice */
+/* Click blocked recent -> Unblock popup, handled by JS */
+.nk-newchat-empty-hint,
 .nk-encryption-only {
   display: flex;
   align-items: center;
@@ -888,7 +913,8 @@ body.nk-lock-scroll {
   padding: 10px 12px
 }
 
-.nk-encryption-only p {
+.nk-encryption-only p,
+.nk-newchat-empty-hint p {
   font-size: 11px;
   line-height: 14px;
   color: #9aa0a6;
@@ -1154,7 +1180,7 @@ body.nk-lock-scroll {
   line-height: 1.4
 }
 
-/* FIX: Toggle blue, NOT green */
+/* Toggle blue, NOT green */
 .nk-toggle {
   width: 48px;
   height: 28px;
@@ -1183,6 +1209,21 @@ body.nk-lock-scroll {
 
 .nk-toggle[data-on="true"] .nk-toggle-knob {
   transform: translateX(20px)
+}
+
+/* ===== CREATE GROUP - in New Chat overlay, HIDDEN for V1 ===== */
+#nkCreateGroupOverlay .contact-section-border {
+  margin: 12px 16px 0 16px;
+  width: auto;
+  max-width: none
+}
+
+#nkCreateGroupOverlay .nk-section-title {
+  padding: 14px 16px 8px 16px
+}
+
+#nkCreateGroupOverlay .add-to-groups-list {
+  padding: 0 16px 12px 16px
 }
 
 /* ===== SAFARI FIX ===== */
@@ -1262,7 +1303,7 @@ body.nk-lock-scroll {
   }
 }
 
-/* ===== FIX ADD ONLY - Recent / Results scroll with custom-scroll ===== */
+/* ===== Recent / Results scroll ===== */
 .nk-newchat-sheet .nk-down-section {
   flex: 1 1 0 !important;
   min-height: 0 !important;
@@ -1290,6 +1331,66 @@ body.nk-lock-scroll {
 .nk-newchat-sheet .nk-result-row,
 .nk-newchat-sheet .nk-newchat-row {
   flex-shrink: 0 !important
+}
+
+.nk-result-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #232326;
+  cursor: pointer;
+  text-align: left
+}
+
+.nk-result-row:active {
+  background: rgba(255, 255, 255, .04)
+}
+
+.nk-result-ava {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ava-bg, #2a2a2a);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative
+}
+
+.nk-result-ava img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2
+}
+
+.nk-result-ava span {
+  position: relative;
+  z-index: 1
+}
+
+.nk-result-ava.has-image span {
+  display: none
+}
+
+.nk-result-name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
 }
 
 @media (max-width:768px) {
