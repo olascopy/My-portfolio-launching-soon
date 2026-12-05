@@ -1,9 +1,11 @@
 /* ===== KONNEKT - MOBILE CSS - CLEAN - FULL - NO CUT ===== */
 /* ONLY Mobile 0-768px. Load LAST: Main -> Extra -> New Chat -> Mobile */
-/* FIX: Call Expanded Pill = NOT black. Full Call hides list, Pill shows list behind */
-/* FIX: Reaction proper, Image no hold, Thought 120px, Stickers 88px / 56px */
+/* FIX: CALL = FULL SCREEN. Sidebar + Chat List HIDDEN during call, BACK after end */
+/* FIX: Responsive well, PWA + iPhone Dynamic Island, Stickers 88px / 56px */
 
 @media (max-width:768px) {
+
+  /* FIX: Hide ALL group UI for V1 */
   .hide-group {
     display: none !important
   }
@@ -101,7 +103,7 @@
     scrollbar-width: none
   }
 
-  /* ===== PWA Standalone - Dynamic Island ===== */
+  /* ===== PWA Standalone - Dynamic Island safe ===== */
   @media (display-mode:standalone) {
 
     html,
@@ -181,7 +183,7 @@
     display: flex !important
   }
 
-  /* ===== CHAT LOAD LIST FRONT ===== */
+  /* ===== CHAT LOAD LIST FRONT - List no hide, clicks work ===== */
   .chat-load-list {
     position: fixed !important;
     left: 0 !important;
@@ -348,7 +350,7 @@
     display: none !important
   }
 
-  /* ===== Chat Header ===== */
+  /* ===== Chat Header - Dynamic Island safe ===== */
   .profile-headerchatBackground {
     padding-top: env(safe-area-inset-top) !important;
     padding-bottom: 0 !important;
@@ -450,7 +452,7 @@
     order: 2 !important
   }
 
-  /* ===== REACTION - Mobile only ===== */
+  /* ===== REACTION - Mobile only, border proper ===== */
   .emoji-react-bar {
     position: relative !important;
     z-index: 70 !important;
@@ -475,7 +477,6 @@
     transform: scale(.86)
   }
 
-  /* FIX: Emoji picker = ONLY from Hold Pill + button, NOT from input */
   .emoji-picker-panel {
     position: relative !important;
     left: 0 !important;
@@ -621,38 +622,37 @@
     pointer-events: auto !important
   }
 
-  /* ===== STICKER PANEL - WhatsApp small, ONLY from input emoji icon ===== */
+  /* ===== STICKER PANEL - Under input, input goes up ===== */
   .sticker-border-panel {
-    position: absolute !important;
-    left: 10px !important;
-    right: auto !important;
-    bottom: 78px !important;
+    position: relative !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
     top: auto !important;
-    width: min(320px, 92vw) !important;
-    max-width: 92vw !important;
-    height: 380px !important;
-    max-height: 52vh !important;
-    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     flex-shrink: 0 !important;
     order: 10 !important;
-    z-index: 78 !important;
-    border-radius: 16px !important;
+    z-index: 20 !important;
+    border-radius: 20px 20px 0 0 !important;
     background: #1c1c1e !important;
-    border: 1px solid rgba(255, 255, 255, .12) !important;
+    border-top: 1px solid rgba(255, 255, 255, .08) !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    transform: translateY(12px) scale(.96) !important;
+    transform: translateY(100%) !important;
+    max-height: 0 !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
-    transition: transform .28s ease, opacity .28s ease !important;
-    padding-bottom: 0 !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important
+    transition: transform .28s ease, max-height .28s ease, opacity .28s ease !important;
+    padding-bottom: env(safe-area-inset-bottom) !important
   }
 
   .sticker-border-panel.show,
   .chat-background.sticker-open .sticker-border-panel {
-    transform: translateY(0) scale(1) !important;
+    transform: translateY(0) !important;
+    max-height: 52vh !important;
+    min-height: 260px !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
@@ -669,6 +669,15 @@
     position: relative !important;
     z-index: 30 !important;
     box-shadow: 0 -1px 0 rgba(255, 255, 255, .08) !important
+  }
+
+  .sticker-border-panel[style*="position: fixed"],
+  .emoji-picker-panel[style*="position: fixed"] {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+    top: auto !important
   }
 
   .sticker-grid {
@@ -779,7 +788,7 @@
     display: none !important
   }
 
-  /* ===== DRAFT ===== */
+  /* ===== DRAFT - Gray ===== */
   .chat-last-message.is-draft {
     font-size: 12px !important;
     color: #9a9a9a !important
@@ -1021,7 +1030,7 @@
     color: #0a84ff !important
   }
 
-  /* ===== CREATE STICKER vs SEND FILE ===== */
+  /* ===== CREATE STICKER vs SEND FILE - Different BG ===== */
   .send-file-bg {
     background: #0E0E0E !important
   }
@@ -1057,7 +1066,7 @@
     object-fit: contain !important
   }
 
-  /* ===== NEW CHAT / CALL / WAITLIST ===== */
+  /* ===== NEW CHAT / CALL / WAITLIST - Dynamic Island safe ===== */
   .nk-newchat-sheet {
     max-height: calc(94dvh - env(safe-area-inset-bottom)) !important;
     padding-bottom: env(safe-area-inset-bottom) !important;
@@ -1089,48 +1098,43 @@
     padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important
   }
 
-  /* ===== CALL - FIX: Full Call hides list, Pill does NOT ===== */
-  /* Full Call only - when .show dey, hide list + sidebar */
-  body:has(.konnekt-call-overlay.show) .chat-load-list,
-  body:has(.konnekt-call-overlay.show) .chat-right-wrap,
-  body:has(.konnekt-call-overlay.show) .sidebar-section,
-  body:has(.konnekt-call-overlay.show) .bottom-nav,
-  body:has(.konnekt-call-overlay.show) .nav-pill,
-  body:has(.konnekt-call-overlay.show) .pill-nav,
-  body:has(.konnekt-call-overlay.show) .sidebar,
-  body:has(.konnekt-call-overlay.show) nav.mobile-nav,
+  .konnekt-call-bottom {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important
+  }
+
+  .konnekt-call-overlay {
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important
+  }
+
+  /* ===== CALL FIX - Full screen, sidebar + list HIDDEN during call ===== */
+  /* FIX 1: When call overlay is open (no hidden), hide everything behind it */
+  body:has(.konnekt-call-overlay:not([hidden])) .chat-load-list,
+  body:has(.konnekt-call-overlay:not([hidden])) .chat-right-wrap,
+  body:has(.konnekt-call-overlay:not([hidden])) .chat-background,
+  body:has(.konnekt-call-overlay:not([hidden])) .sidebar-section,
+  body:has(.konnekt-call-overlay:not([hidden])) .bottom-nav,
+  body:has(.konnekt-call-overlay:not([hidden])) .nav-pill,
+  body:has(.konnekt-call-overlay:not([hidden])) .pill-nav,
+  body:has(.konnekt-call-overlay:not([hidden])) .sidebar,
+  body:has(.konnekt-call-overlay:not([hidden])) nav.mobile-nav,
   body.call-active .chat-load-list,
   body.call-active .chat-right-wrap,
+  body.call-active .chat-background,
   body.call-active .sidebar-section,
   body.call-active .bottom-nav,
   body.call-active .nav-pill,
-  body.call-active .pill-nav {
+  body.call-active .pill-nav,
+  body.call-active .sidebar,
+  body.call-active nav.mobile-nav {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
-    pointer-events: none !important
+    pointer-events: none !important;
+    z-index: 1 !important
   }
 
-  /* FIX: When you minimize to Pill, JS MUST remove .show + .call-active, add pill .hidden=false */
-  /* Then list comes back, pill floats on top - NO black */
-  body:has(.konnekt-expanded-pill:not(.hidden)) .chat-load-list,
-  body:has(.konnekt-dynamic-pill:not(.hidden)) .chat-load-list {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    transform: translateX(0) !important;
-    z-index: 50 !important
-  }
-
-  body:has(.konnekt-expanded-pill:not(.hidden)) .sidebar-section,
-  body:has(.konnekt-dynamic-pill:not(.hidden)) .sidebar-section {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important
-  }
-
+  /* FIX 2: Call itself must be on top of everything */
   .konnekt-call-overlay {
     position: fixed !important;
     inset: 0 !important;
@@ -1139,17 +1143,8 @@
     height: 100svh !important;
     z-index: 9999 !important;
     background: #000 !important;
-    display: none !important;
-    flex-direction: column !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    padding-top: env(safe-area-inset-top) !important;
-    padding-bottom: env(safe-area-inset-bottom) !important
-  }
-
-  .konnekt-call-overlay.show {
     display: flex !important;
+    flex-direction: column !important;
     pointer-events: auto !important;
     visibility: visible !important;
     opacity: 1 !important
@@ -1159,102 +1154,18 @@
     display: none !important
   }
 
-  .konnekt-call-bottom {
-    padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important
-  }
-
-  /* FIX: Expanded Pill - solid bg, NOT transparent, floats over chat list */
+  /* FIX 3: When call ends (hidden / no call-active), list + sidebar come back - no extra CSS needed, :has() stops matching */
+  /* FIX 4: Mini pill / expanded pill still show when you minimize call */
+  .konnekt-dynamic-pill,
   .konnekt-expanded-pill {
-    position: fixed !important;
-    top: calc(env(safe-area-inset-top) + 10px) !important;
-    left: 12px !important;
-    right: 12px !important;
-    transform: none !important;
-    width: auto !important;
-    max-width: none !important;
-    background: #1c1c1e !important;
-    background-color: #1c1c1e !important;
-    border: 1px solid rgba(255, 255, 255, .14) !important;
-    border-radius: 16px !important;
-    padding: 12px !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
     z-index: 10000 !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important;
-    pointer-events: auto !important;
-    visibility: visible !important;
-    opacity: 1 !important
+    position: fixed !important;
+    pointer-events: auto !important
   }
 
+  .konnekt-dynamic-pill.hidden,
   .konnekt-expanded-pill.hidden {
     display: none !important
-  }
-
-  .konnekt-expanded-left {
-    flex: 1 !important;
-    min-width: 0 !important
-  }
-
-  .konnekt-expanded-ava {
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 50% !important;
-    object-fit: cover !important;
-    flex-shrink: 0 !important
-  }
-
-  .konnekt-expanded-left b {
-    color: #fff !important
-  }
-
-  .konnekt-expanded-left span {
-    color: #888 !important
-  }
-
-  .konnekt-expanded-actions {
-    flex-shrink: 0 !important
-  }
-
-  /* FIX: Dynamic Pill - small, solid, top center */
-  .konnekt-dynamic-pill {
-    position: fixed !important;
-    top: calc(env(safe-area-inset-top) + 10px) !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    background: #1c1c1e !important;
-    background-color: #1c1c1e !important;
-    border: 1px solid rgba(255, 255, 255, .14) !important;
-    border-radius: 100px !important;
-    padding: 8px 14px !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    z-index: 10000 !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .4) !important;
-    pointer-events: auto !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    white-space: nowrap !important
-  }
-
-  .konnekt-dynamic-pill.hidden {
-    display: none !important
-  }
-
-  .konnekt-pill-ava {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 50% !important;
-    object-fit: cover !important
-  }
-
-  .konnekt-pill-name {
-    color: #fff !important
-  }
-
-  .konnekt-pill-time {
-    color: #888 !important
   }
 
   .toast {
@@ -1268,25 +1179,8 @@
     padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important
   }
 
-  /* FIX: Delete bar replaces input */
-  .chat-background.select-mode .chat-input-bar {
-    display: none !important
-  }
-
   .delete-action-bar {
-    padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important;
-    display: none;
-    flex-direction: column;
-    gap: 10px
-  }
-
-  .delete-action-bar.show {
-    display: flex !important
-  }
-
-  .delete-action-bar[data-scope="receiver-only"] .delete-opt[data-delete="everyone"],
-  .delete-action-bar[data-scope="mixed"] .delete-opt[data-delete="everyone"] {
-    display: none !important
+    padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important
   }
 
   #tooLongPopup {
@@ -1308,7 +1202,7 @@
   }
 }
 
-/* ===== SMALL iPHONE ===== */
+/* ===== SMALL iPHONE - 390px and below ===== */
 @media (max-width:390px) {
   .app-name {
     font-size: 20px !important
@@ -1363,11 +1257,7 @@
     grid-template-columns: repeat(6, 1fr) !important
   }
 
-  .sticker-border-panel.show {
-    min-height: 0 !important;
-    max-height: 52vh !important
-  }
-
+  .sticker-border-panel.show,
   .emoji-picker-panel.show {
     min-height: 230px !important;
     max-height: 48vh !important
@@ -1383,12 +1273,6 @@
     height: 32px !important;
     top: -28px !important;
     left: -16px !important
-  }
-
-  .konnekt-expanded-pill {
-    left: 10px !important;
-    right: 10px !important;
-    padding: 10px !important
   }
 }
 
