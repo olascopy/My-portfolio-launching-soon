@@ -1,241 +1,245 @@
-/* ===== KONNEKT - EXTRA CSS - CLEAN - NO DUPLICATE WITH MAIN ===== */
-/* ONLY adds / overrides. Load AFTER main.css */
-/* FIX: Main owns layout, Extra owns only animation + special states */
-/* FIX: Select + Delete = ONE FLOW. Hold Delete -> Select Mode -> Same Delete Bar */
-/* FIX: Sticker = 6s, NOT 3s. Draft gray. */
+/* ============================================================
+  KONNEKT - EXTRA CSS - CLEAN - NO DUPLICATE
+  Load AFTER main.css, BEFORE mobile.css + newchat.css
+  RULES:
+    - Main owns layout. Extra owns ONLY animation + special states.
+    - Do NOT redefine what Main already defines.
+    - Select + Delete = ONE FLOW. Hold Delete -> Select Mode -> Same Delete Bar.
+    - Sticker = 6s, NOT 3s. Draft = gray.
+============================================================ */
 
-.hide-group {
-  display: none !important
-}
-
-/* ===== Extra animations ONLY - not in Main ===== */
+/* ============================================================
+    1. EXTRA ANIMATIONS ONLY - Not in Main
+============================================================ */
 @keyframes pillBouncePlus {
   0% {
     transform: scale(.6) translateY(10px) rotate(-2deg);
-    opacity: 0
+    opacity: 0;
   }
 
   55% {
     transform: scale(1.12) translateY(0) rotate(1deg);
-    opacity: 1
+    opacity: 1;
   }
 
   75% {
-    transform: scale(.96) rotate(-.5deg)
+    transform: scale(.96) rotate(-.5deg);
   }
 
   100% {
     transform: scale(1) rotate(0);
-    opacity: 1
+    opacity: 1;
   }
 }
 
 @keyframes pillCloseExtra {
   0% {
     transform: scale(1);
-    opacity: 1
+    opacity: 1;
   }
 
   100% {
     transform: scale(.6) translateY(8px);
-    opacity: 0
+    opacity: 0;
   }
 }
 
 @keyframes circleBounceExtra {
   0% {
-    transform: scale(0) rotate(-10deg)
+    transform: scale(0) rotate(-10deg);
   }
 
   60% {
-    transform: scale(1.25) rotate(3deg)
+    transform: scale(1.25) rotate(3deg);
   }
 
   80% {
-    transform: scale(.94)
+    transform: scale(.94);
   }
 
   100% {
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes selectPopExtra {
   0% {
-    transform: scale(.8)
+    transform: scale(.8);
   }
 
   60% {
-    transform: scale(1.18)
+    transform: scale(1.18);
   }
 
   100% {
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes stickerPanelBounceExtra {
   0% {
-    transform: translateY(100%)
+    transform: translateY(100%);
   }
 
   60% {
-    transform: translateY(-8px)
+    transform: translateY(-8px);
   }
 
   80% {
-    transform: translateY(3px)
+    transform: translateY(3px);
   }
 
   100% {
-    transform: translateY(0)
+    transform: translateY(0);
   }
 }
 
 @keyframes stickerSelectBounceExtra {
   0% {
     opacity: 0;
-    transform: scale(.96) translateY(10px)
+    transform: scale(.96) translateY(10px);
   }
 
   60% {
     opacity: 1;
-    transform: scale(1.02)
+    transform: scale(1.02);
   }
 
   100% {
     opacity: 1;
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes previewBounceExtra {
   0% {
     opacity: 0;
-    transform: scale(.94)
+    transform: scale(.94);
   }
 
   60% {
     opacity: 1;
-    transform: scale(1.02)
+    transform: scale(1.02);
   }
 
   100% {
     opacity: 1;
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes poppedBounceExtra {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(.8) rotate(-1deg)
+    transform: translate(-50%, -50%) scale(.8) rotate(-1deg);
   }
 
   55% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.06) rotate(.5deg)
+    transform: translate(-50%, -50%) scale(1.06) rotate(.5deg);
   }
 
   80% {
-    transform: translate(-50%, -50%) scale(.98)
+    transform: translate(-50%, -50%) scale(.98);
   }
 
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1)
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
 @keyframes emojiBarBounceExtra {
   0% {
     opacity: 0;
-    transform: scale(.8) translateY(8px) rotate(-1deg)
+    transform: scale(.8) translateY(8px) rotate(-1deg);
   }
 
   60% {
     opacity: 1;
-    transform: scale(1.08) rotate(.5deg)
+    transform: scale(1.08) rotate(.5deg);
   }
 
   100% {
     opacity: 1;
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes wiggleSaveExtra {
   0% {
-    transform: scale(1) rotate(0)
+    transform: scale(1) rotate(0);
   }
 
   25% {
-    transform: scale(1.06) rotate(-1.5deg)
+    transform: scale(1.06) rotate(-1.5deg);
   }
 
   50% {
-    transform: scale(1.03) rotate(1.5deg)
+    transform: scale(1.03) rotate(1.5deg);
   }
 
   75% {
-    transform: scale(1.01) rotate(-.7deg)
+    transform: scale(1.01) rotate(-.7deg);
   }
 
   100% {
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes wiggleAddExtra {
   0% {
-    transform: scale(1) rotate(0)
+    transform: scale(1) rotate(0);
   }
 
   25% {
-    transform: scale(1.07) rotate(1.5deg)
+    transform: scale(1.07) rotate(1.5deg);
   }
 
   50% {
-    transform: scale(1.04) rotate(-1.5deg)
+    transform: scale(1.04) rotate(-1.5deg);
   }
 
   75% {
-    transform: scale(1.01) rotate(.7deg)
+    transform: scale(1.01) rotate(.7deg);
   }
 
   100% {
-    transform: scale(1)
+    transform: scale(1);
   }
 }
 
 @keyframes stickerPanelBounceDesktopExtra {
   0% {
-    transform: translateX(-50%) translateY(110%)
+    transform: translateX(-50%) translateY(110%);
   }
 
   60% {
-    transform: translateX(-50%) translateY(-8px)
+    transform: translateX(-50%) translateY(-8px);
   }
 
   100% {
-    transform: translateX(-50%) translateY(0)
+    transform: translateX(-50%) translateY(0);
   }
 }
 
-/* ===== DRAFT - Gray, ONLY extra bits, base in Main ===== */
+/* ============================================================
+    2. DRAFT - Gray, ONLY extra bits, base in Main
+============================================================ */
 .chat-last-message.is-draft::before {
   content: 'Draft: ';
   color: #9a9a9a;
   font-weight: 700;
-  font-style: normal
+  font-style: normal;
 }
 
 .chat-item.has-draft .chat-name {
-  font-weight: 700
+  font-weight: 700;
 }
 
 .chat-item.has-draft {
-  position: relative
+  position: relative;
 }
 
 .chat-item.has-draft::after {
@@ -246,71 +250,66 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #9a9a9a
+  background: #9a9a9a;
 }
 
 .draft-clear-btn.show {
-  display: grid
+  display: grid;
 }
 
 .draft-clear-btn:active {
-  animation: wiggleSaveExtra .35s ease
+  animation: wiggleSaveExtra .35s ease;
 }
 
-/* ===== Loading - ONLY blur, base in Main ===== */
+/* ============================================================
+    3. LOADING - ONLY blur, base in Main
+============================================================ */
 .image-bubble.is-loading img,
 .video-bubble.is-loading video {
-  filter: blur(6px) brightness(.6)
+  filter: blur(6px) brightness(.6);
 }
 
-/* ===== TAIL - RESTORED, DO NOT REMOVE ===== */
-.receiver-bubble::before,
-.receiver-bubble::after,
-.sender-bubble::before,
-.sender-bubble::after {
-  display: block
-}
-
-/* ===== PLUS MENU - bounce only, base in Main ===== */
-.plus-pill-menu {
-  bottom: 74px;
-  z-index: 30
-}
-
+/* ============================================================
+    4. PLUS MENU - Bounce only, base in Main
+  FIX: Do NOT override bottom / z-index from Main here.
+============================================================ */
 .plus-pill-menu.show {
-  animation: none
+  animation: none;
 }
 
 .pill-btn {
   opacity: 0;
   transform: scale(.6) translateY(8px);
   animation: pillBouncePlus .45s cubic-bezier(.34, 1.56, .64, 1) forwards;
-  will-change: transform
+  will-change: transform;
 }
 
 .pill-btn:nth-child(1) {
-  animation-delay: 0ms
+  animation-delay: 0ms;
 }
 
 .pill-btn:nth-child(2) {
-  animation-delay: 45ms
+  animation-delay: 45ms;
 }
 
 .pill-btn:nth-child(3) {
-  animation-delay: 90ms
+  animation-delay: 90ms;
 }
 
 .pill-btn:active {
-  transform: scale(.92)
+  transform: scale(.92);
 }
 
 .plus-pill-menu.closing .pill-btn {
-  animation: pillCloseExtra .25s ease forwards
+  animation: pillCloseExtra .25s ease forwards;
 }
 
-/* ===== ONE SELECT / DELETE FLOW - SAME FOR HOLD DELETE + SELECT ===== */
-/* Hold Pill Delete -> enterSelectMode() -> same as Select Messages */
-/* Header: hide profile, show ONLY X + Count. Bottom: hide input, show Delete Bar. */
+/* ============================================================
+    5. ONE SELECT / DELETE FLOW - SAME FOR HOLD DELETE + SELECT
+  Hold Pill Delete -> enterSelectMode() -> same as Select Messages
+  Header: hide profile, show ONLY X + Count. Bottom: hide input, show Delete Bar.
+  Main owns base. Extra owns animation + extra scope.
+============================================================ */
 .chat-background.select-mode .chat-input-bar,
 .chat-background.select-mode .reply-preview,
 .chat-background.select-mode .plus-pill-menu,
@@ -331,24 +330,24 @@
 }
 
 .msg-row.select-mode {
-  pointer-events: auto !important
+  pointer-events: auto !important;
 }
 
 .select-circle {
-  transform: scale(0)
+  transform: scale(0);
 }
 
 .msg-row.select-mode .select-circle {
-  animation: circleBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1) forwards
+  animation: circleBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1) forwards;
 }
 
 .msg-row.selected .select-circle {
-  animation: selectPopExtra .3s cubic-bezier(.34, 1.56, .64, 1)
+  animation: selectPopExtra .3s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .msg-row.selected .bubble {
   outline: 2px solid #0a84ff;
-  outline-offset: 2px
+  outline-offset: 2px;
 }
 
 /* Header X + Count - ONE place */
@@ -360,7 +359,7 @@
 }
 
 .profile-headerchatBackground.select-mode-active .profile-extraBorder {
-  display: none !important
+  display: none !important;
 }
 
 .profile-headerchatBackground.select-mode-active .calls {
@@ -372,66 +371,72 @@
 }
 
 .selected-pill.show {
-  animation: pillBouncePlus .35s cubic-bezier(.34, 1.56, .64, 1)
+  animation: pillBouncePlus .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .header-cancel-btn:active {
-  transform: scale(.88)
+  transform: scale(.88);
 }
 
 /* Delete Bar scope - ONLY extra scope Main no get */
 /* Main already handles receiver-only / mixed / sender-only */
 /* Extra: sender-many = hide Delete for me, keep Delete for everyone */
 .delete-action-bar[data-scope="sender-many"] .delete-opt[data-delete="me"] {
-  display: none !important
+  display: none !important;
 }
 
-/* ===== STICKER PANEL - bounce + scroll-btn lift only, size in Main ===== */
+/* ============================================================
+    6. STICKER PANEL - Bounce + scroll-btn lift only, size in Main
+============================================================ */
 .sticker-border-panel.show {
-  animation: stickerPanelBounceExtra .45s cubic-bezier(.34, 1.56, .64, 1)
+  animation: stickerPanelBounceExtra .45s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .sticker-border-panel.show~.scroll-down-btn {
-  bottom: 400px
+  bottom: 400px;
 }
 
 .sticker-panel-close:active {
-  transform: scale(.88)
+  transform: scale(.88);
 }
 
 .sticker-item:active {
-  transform: scale(.92)
+  transform: scale(.92);
 }
 
 .sticker-add-box:active {
   transform: scale(.92);
-  animation: wiggleAddExtra .35s ease
+  animation: wiggleAddExtra .35s ease;
 }
 
-@media (min-width:769px) {
+@media (min-width: 769px) {
   .sticker-border-panel.show {
-    animation: stickerPanelBounceDesktopExtra .45s cubic-bezier(.34, 1.56, .64, 1)
+    animation: stickerPanelBounceDesktopExtra .45s cubic-bezier(.34, 1.56, .64, 1);
   }
 
   .sticker-border-panel.show~.chat-input-bar {
-    transform: translateY(0) !important
+    transform: translateY(0) !important;
   }
 }
 
-@media (max-width:768px) {
+@media (max-width: 768px) {
   .chat-background.sticker-open .chat-messages {
-    padding-bottom: 0 !important
+    padding-bottom: 0 !important;
   }
 }
 
-/* ===== STICKER SELECT MODE - layout only, base in Main ===== */
+/* ============================================================
+    7. STICKER SELECT MODE - Animation only, base in Main
+  FIX: Center wrap + Add + Cancel X beside am - layout in Main.
+  Extra only adds bounce + grid polish.
+============================================================ */
 .chat-sticker-select-mode {
-  z-index: 50
+  z-index: 50;
 }
 
 .chat-sticker-select-mode.show,
 .chat-sticker-select-mode.active {
-  animation: stickerSelectBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1)
+  animation: stickerSelectBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .sticker-select-grid {
@@ -444,36 +449,38 @@
   flex: 1;
   min-height: 0;
   max-height: 62vh;
-  padding-bottom: 10px
+  padding-bottom: 10px;
 }
 
 .sticker-select-grid .sticker-item {
   width: 72px;
-  height: 72px
+  height: 72px;
 }
 
 .sticker-item.selectable.selected {
   outline: 2px solid #0a84ff;
   background: rgba(10, 132, 255, .18);
-  animation: selectPopExtra .3s cubic-bezier(.34, 1.56, .64, 1)
+  animation: selectPopExtra .3s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .add-sticker-confirm-btn:active {
   transform: scale(.97);
-  animation: wiggleAddExtra .35s ease
+  animation: wiggleAddExtra .35s ease;
 }
 
 .add-sticker-cancel-x:active {
-  transform: scale(.88)
+  transform: scale(.88);
 }
 
-/* ===== FILE PREVIEW - bounce only ===== */
+/* ============================================================
+    8. FILE PREVIEW - Bounce only
+============================================================ */
 .image-preview-overlay.show {
-  animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
+  animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .preview-close:active {
-  transform: scale(.88)
+  transform: scale(.88);
 }
 
 #previewImage,
@@ -481,22 +488,22 @@
   max-width: 90%;
   max-height: 60vh;
   border-radius: 16px;
-  object-fit: contain
+  object-fit: contain;
 }
 
 .preview-send-btn:active {
   transform: scale(.88);
-  animation: wiggleAddExtra .35s ease
+  animation: wiggleAddExtra .35s ease;
 }
 
 .video-full-overlay.show {
-  animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
+  animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 #videoFullPlayer {
   max-width: 90%;
   max-height: 70vh;
-  border-radius: 16px
+  border-radius: 16px;
 }
 
 .video-full-overlay .preview-header {
@@ -506,69 +513,73 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 5
+  z-index: 5;
 }
 
 .video-full-overlay .preview-close {
   background: rgba(0, 0, 0, .55);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, .15)
+  border: 1px solid rgba(255, 255, 255, .15);
 }
 
-/* ===== SEND FILE vs CREATE STICKER - Different backgrounds ONLY ===== */
+/* ============================================================
+    9. SEND FILE vs CREATE STICKER - Different backgrounds ONLY
+============================================================ */
 .send-file-bg {
   background: #0E0E0E !important;
-  border-top: 1px solid rgba(255, 255, 255, .08) !important
+  border-top: 1px solid rgba(255, 255, 255, .08) !important;
 }
 
 .send-file-bg .contact-info-top,
 .send-file-bg .send-file-center {
-  background: #0E0E0E !important
+  background: #0E0E0E !important;
 }
 
 .chat-background.send-file-open .chat-messages,
 .chat-background.send-file-open .chat-input-bar {
-  display: none !important
+  display: none !important;
 }
 
 .create-sticker-page {
   background: linear-gradient(180deg, #141414 0%, #101A26 55%, #0A0F16 100%) !important;
-  border-top: 1px solid rgba(10, 132, 255, .25) !important
+  border-top: 1px solid rgba(10, 132, 255, .25) !important;
 }
 
 .create-sticker-page .create-sticker-header {
   background: #141414 !important;
-  border-bottom: 1px solid rgba(255, 255, 255, .08) !important
+  border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
 }
 
 .create-sticker-page .create-sticker-body {
-  background: transparent !important
+  background: transparent !important;
 }
 
 .create-sticker-page .create-canvas {
   background: #000 !important;
-  border: 1px solid rgba(255, 255, 255, .10) !important
+  border: 1px solid rgba(255, 255, 255, .10) !important;
 }
 
 .chat-background.create-sticker-open .chat-messages,
 .chat-background.create-sticker-open .chat-input-bar {
-  display: none !important
+  display: none !important;
 }
 
-/* ===== CREATE STICKER - Tall canvas, 6s NOT 3s - FIXED ===== */
+/* ============================================================
+    10. CREATE STICKER - Slide + Image fit only, size in Main
+  FIX: Tall canvas, 6s NOT 3s.
+  JS must use 6s: trim max 6, label "0.0s - 6.0s (max 6s)", cutting "Cutting video to 6s..."
+============================================================ */
 .create-sticker-page {
   transform: translateY(100%);
-  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1)
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .create-sticker-page.show {
-  transform: translateY(0)
+  transform: translateY(0);
 }
 
 .create-canvas {
   aspect-ratio: 9/14;
-  height: 420px;
-  max-height: 56vh
 }
 
 #createStickerImage,
@@ -581,41 +592,43 @@
   margin: auto;
   will-change: transform;
   transform-origin: center center;
-  transition: transform .05s linear
+  transition: transform .05s linear;
 }
 
 .create-toolbar button:active {
-  transform: scale(.92)
+  transform: scale(.92);
 }
 
 .create-add-btn:active {
   transform: scale(.97);
-  animation: wiggleAddExtra .35s ease
+  animation: wiggleAddExtra .35s ease;
 }
 
 .video-trim-bar {
   padding: 8px 10px;
   background: #1a1a1a;
-  border-radius: 12px
+  border-radius: 12px;
 }
 
 #trimLabel {
   color: #fff;
   font-size: 12px;
-  font-weight: 600
+  font-weight: 600;
 }
 
-/* JS must use 6s: trim max 6, label "0.0s - 6.0s (max 6s)", cutting "Cutting video to 6s..." */
-
-/* ===== VOICE - active only ===== */
+/* ============================================================
+    11. VOICE - Active only
+============================================================ */
 .voice-cancel:active,
 .voice-stop:active,
 .voice-send:active,
 .voice-play-btn:active {
-  transform: scale(.88)
+  transform: scale(.88);
 }
 
-/* ===== HOLD PILL - Focus mode blur, base in Main ===== */
+/* ============================================================
+    12. HOLD PILL - Focus mode blur, base in Main
+============================================================ */
 .chat-background.focus-mode .profile-headerchatBackground,
 .chat-background.focus-mode .chat-messages,
 .chat-background.focus-mode .chat-input-bar,
@@ -625,7 +638,7 @@
   filter: blur(14px) brightness(.65) !important;
   pointer-events: none !important;
   user-select: none !important;
-  transition: filter .25s ease
+  transition: filter .25s ease;
 }
 
 .chat-background.select-mode .profile-headerchatBackground,
@@ -635,7 +648,7 @@
 .chat-background.select-mode .chat-input-bar,
 .chat-background.select-mode-active .chat-input-bar {
   filter: none !important;
-  pointer-events: auto !important
+  pointer-events: auto !important;
 }
 
 .message-focus-overlay.active {
@@ -644,7 +657,7 @@
   background: rgba(0, 0, 0, .52);
   backdrop-filter: blur(4px);
   z-index: 58;
-  display: block
+  display: block;
 }
 
 .popped-message-container.always-middle {
@@ -655,27 +668,27 @@
   z-index: 60;
   gap: 14px;
   max-width: 88%;
-  transition: all .35s cubic-bezier(.34, 1.56, .64, 1)
+  transition: all .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .popped-message-container.always-middle.active {
-  animation: poppedBounceExtra .45s cubic-bezier(.34, 1.56, .64, 1)
+  animation: poppedBounceExtra .45s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .popped-clone {
   max-height: 45vh;
-  overflow-y: auto
+  overflow-y: auto;
 }
 
 .popped-clone .bubble {
   max-width: 300px !important;
-  border-radius: 18px !important
+  border-radius: 18px !important;
 }
 
 .popped-clone .img-wrap,
 .popped-clone .video-wrap {
   border-radius: 18px !important;
-  overflow: hidden !important
+  overflow: hidden !important;
 }
 
 .popped-clone img,
@@ -683,57 +696,62 @@
   border-radius: 18px !important;
   display: block !important;
   max-width: 300px !important;
-  object-fit: contain
+  object-fit: contain;
 }
 
 .popped-clone .sticker-bubble {
   background: transparent !important;
-  border: none !important
+  border: none !important;
 }
 
 .emoji-react-bar.show {
-  animation: emojiBarBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1)
+  animation: emojiBarBounceExtra .4s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .toast.show {
-  animation: pillBouncePlus .4s cubic-bezier(.34, 1.56, .64, 1)
+  animation: pillBouncePlus .4s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .popped-message-container.active {
-  display: flex !important
+  display: flex !important;
 }
 
-/* ===== EMOJI / REACTION - animation only ===== */
+/* ============================================================
+    13. EMOJI / REACTION - Animation only
+============================================================ */
 .emoji-picker-panel.show {
-  animation: stickerSelectBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
+  animation: stickerSelectBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .emoji-picker-grid button:active {
-  transform: scale(.88)
+  transform: scale(.88);
 }
 
 .reaction-action-popup.show {
-  animation: pillBouncePlus .3s cubic-bezier(.34, 1.56, .64, 1)
+  animation: pillBouncePlus .3s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .msg-reaction-badge:active {
-  transform: scale(.9)
+  transform: scale(.9);
 }
 
-/* ===== GROUP MEMBER - V2 kept, only extra bits ===== */
+/* ============================================================
+    14. GROUP MEMBER - V2 kept, only extra bits
+  Main owns base rows. Extra owns avatar polish + badge.
+============================================================ */
 .group-member-row,
 .add-group-row {
-  border-top: 1px solid rgba(255, 255, 255, .06)
+  border-top: 1px solid rgba(255, 255, 255, .06);
 }
 
 .group-member-row:first-child,
 .add-group-row:first-child {
-  border-top: none
+  border-top: none;
 }
 
 .group-member-row:active,
 .add-group-row:active {
-  transform: scale(.98)
+  transform: scale(.98);
 }
 
 .group-member-avatar,
@@ -749,7 +767,7 @@
   font-weight: 700;
   font-size: 16px;
   overflow: hidden;
-  position: relative
+  position: relative;
 }
 
 .group-member-avatar img,
@@ -759,28 +777,28 @@
   object-fit: cover;
   position: absolute;
   inset: 0;
-  z-index: 2
+  z-index: 2;
 }
 
 .group-member-avatar .avatar-initials,
 .add-group-avatar .avatar-initials {
   position: relative;
-  z-index: 1
+  z-index: 1;
 }
 
 .group-member-avatar.has-image .avatar-initials,
 .add-group-avatar.has-image .avatar-initials {
-  display: none
+  display: none;
 }
 
 .group-member-avatar:not(.has-image) img,
 .add-group-avatar:not(.has-image) img {
-  display: none
+  display: none;
 }
 
 .group-member-avatar.group,
 .add-group-avatar.group {
-  border-radius: 14px
+  border-radius: 14px;
 }
 
 .group-member-info,
@@ -790,7 +808,7 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  overflow: hidden
+  overflow: hidden;
 }
 
 .group-member-sub,
@@ -799,7 +817,7 @@
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis
+  text-overflow: ellipsis;
 }
 
 .group-member-badge {
@@ -809,7 +827,7 @@
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 50px;
-  flex-shrink: 0
+  flex-shrink: 0;
 }
 
 .add-group-add-btn {
@@ -821,147 +839,159 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  flex-shrink: 0
+  flex-shrink: 0;
 }
 
 .add-group-add-btn:active {
   transform: scale(.92);
-  animation: wiggleAddExtra .35s ease
+  animation: wiggleAddExtra .35s ease;
 }
 
 .add-group-add-btn.grey {
   background: rgba(255, 255, 255, .12);
   color: #888;
-  cursor: not-allowed
+  cursor: not-allowed;
 }
 
-/* ===== FFMPEG / CUTTING - animation only ===== */
+/* ============================================================
+    15. FFMPEG / CUTTING - Animation only
+============================================================ */
 #ffmpegLoader.show {
-  animation: pillBouncePlus .35s cubic-bezier(.34, 1.56, .64, 1)
+  animation: pillBouncePlus .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .cut-box {
-  animation: pillBouncePlus .4s cubic-bezier(.34, 1.56, .64, 1)
+  animation: pillBouncePlus .4s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .cut-progress {
-  transition: width .2s linear
+  transition: width .2s linear;
 }
 
-/* ===== CONTACT / GROUP - small overrides only ===== */
+/* ============================================================
+    16. CONTACT / GROUP - Small overrides only
+============================================================ */
 .share-thought-border,
 #shareThoughtBox {
-  display: none !important
+  display: none !important;
 }
 
 .contact-mood-pill-fixed {
-  display: none !important
+  display: none !important;
 }
 
 .preview-action-dark i,
 .preview-action-dark svg {
   stroke-width: 2.8 !important;
-  color: #fff !important
+  color: #fff !important;
 }
 
 #groupAboutText {
   word-break: break-word;
   overflow-wrap: break-word;
-  white-space: pre-wrap
+  white-space: pre-wrap;
 }
 
 .group-tab-mini[data-admin-only="true"].hide-for-non-admin {
-  display: none !important
+  display: none !important;
 }
 
 #qrCopiedHint {
   color: #0a84ff !important;
-  font-weight: 700
+  font-weight: 700;
 }
 
 .nk-blocked-tag {
   border: 1px solid rgba(255, 255, 255, .2);
   background: rgba(255, 255, 255, .08);
-  color: #aaa
+  color: #aaa;
 }
 
-/* ===== INPUT + TAKEOVERS - state only, base in Main ===== */
+/* ============================================================
+    17. INPUT + TAKEOVERS - State only, base in Main
+============================================================ */
 .chat-background.is-blocked .chat-input-bar {
-  display: none !important
+  display: none !important;
 }
 
 .chat-background.is-blocked .blocked-takeover {
-  display: flex !important
+  display: flex !important;
 }
 
 .chat-background.is-admin-only .chat-input-bar {
-  display: none !important
+  display: none !important;
 }
 
 .chat-background.is-admin-only .admin-takeover {
-  display: flex !important
+  display: flex !important;
 }
 
 .chat-background.is-group-gone .chat-input-bar {
-  display: none !important
+  display: none !important;
 }
 
 .chat-background.is-group-gone .group-gone-takeover {
-  display: flex !important
+  display: flex !important;
 }
 
-/* ===== ONE STICKY DATE ONLY ===== */
+/* ============================================================
+    18. ONE STICKY DATE ONLY
+============================================================ */
 .sticky-date-divider {
-  display: none !important
+  display: none !important;
 }
 
 .floating-date.show {
-  opacity: 1
+  opacity: 1;
 }
 
-/* ===== INCOMING / NOTIFY / CALL / WAITLIST - animation only ===== */
+/* ============================================================
+    19. INCOMING / NOTIFY / CALL / WAITLIST - Animation only
+============================================================ */
 .konnekt-incoming-tile.show {
-  animation: drawBounce .35s cubic-bezier(.16, 1, .3, 1)
+  animation: drawBounce .35s cubic-bezier(.16, 1, .3, 1);
 }
 
 .ios-notify:active {
-  transform: translateX(-50%) scale(.97)
+  transform: translateX(-50%) scale(.97);
 }
 
 .konnekt-call-overlay.show {
-  animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1)
+  animation: previewBounceExtra .35s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 .konnekt-waitlist-sheet {
-  animation: sheetUp .32s cubic-bezier(.16, 1, .3, 1)
+  animation: sheetUp .32s cubic-bezier(.16, 1, .3, 1);
 }
 
 .konnekt-leaf-circle {
-  animation: spin 1.2s linear infinite
+  animation: spin 1.2s linear infinite;
 }
 
-/* ===== MOBILE - Extra only, Main owns layout ===== */
-@media (max-width:768px) {
+/* ============================================================
+    20. MOBILE - Extra only, Main owns layout
+============================================================ */
+@media (max-width: 768px) {
   .chat-input-bar {
-    z-index: 80 !important
+    z-index: 80 !important;
   }
 
   .voice-recording-overlay {
-    z-index: 95 !important
+    z-index: 95 !important;
   }
 
   .create-canvas {
     height: 380px;
     max-height: 52vh;
-    max-width: 280px
+    max-width: 280px;
   }
 
   .emoji-picker-panel {
-    border-radius: 20px 20px 0 0
+    border-radius: 20px 20px 0 0;
   }
 
   .popped-message-container.always-middle {
-    max-width: 92%
+    max-width: 92%;
   }
 
   .contact-info-bg,
@@ -972,17 +1002,17 @@
   .group-edit-bg {
     position: fixed;
     inset: 0;
-    z-index: 200
+    z-index: 200;
   }
 
   body.call-active .chat-load-list,
   body.call-active .chat-right-wrap {
-    display: none !important
+    display: none !important;
   }
 }
 
-@media (min-width:769px) {
+@media (min-width: 769px) {
   .app-chats-mid {
-    display: none !important
+    display: none !important;
   }
 }

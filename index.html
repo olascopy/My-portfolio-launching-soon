@@ -179,46 +179,70 @@
 
     <!-- ========== PAGE: CHATS - Main wrapper ========== -->
     <!-- ========== PAGE: CHATS - Main wrapper ========== -->
+    <!-- ============================================================
+  KONNEKT - CHATS PAGE - HTML ONLY
+  RULES:
+    - This file = STRUCTURE ONLY. No JS logic here.
+    - IDs must NOT change - Main JS / New Chat JS / Reaction JS use them.
+    - Mobile CSS lives in mobile.css only. Desktop CSS lives in main.css.
+============================================================ -->
     <div id="pageChats">
 
       <!-- ========== LEFT: CHAT LIST ========== -->
+      <!-- FIX A: On mobile, only this top part is fixed.
+       .chat-load-list-top = fixed (KONNEKT + Chats + Plus)
+       .chat-items-list = only part that scrolls -->
       <div class="chat-load-list" id="chatLoadList">
-        <div class="start-up" id="mobileTopBar">
-          <p class="app-name">KONNEKT</p>
-          <p class="app-chats-mid" id="midChatsText">Chats</p>
-          <button class="start-chat-btn" id="openNewChatBtn" data-open-new-chat>
-            <i data-lucide="plus" class="start-chat-icon"></i>
-            <div class="new-chat-text">
-              <p>New Chat</p>
+
+        <!-- ===== FIXED TOP - MOBILE ===== -->
+        <div class="chat-load-list-top" id="chatLoadListTop">
+          <div class="start-up" id="mobileTopBar">
+            <!-- Left: App name -->
+            <p class="app-name">KONNEKT</p>
+            <!-- Center: Chats - must stay in middle of KONNEKT and Plus -->
+            <p class="app-chats-mid" id="midChatsText">Chats</p>
+            <!-- Right: New Chat Plus - always fixed -->
+            <button class="start-chat-btn" id="openNewChatBtn" data-open-new-chat aria-label="New Chat">
+              <i data-lucide="plus" class="start-chat-icon"></i>
+              <span class="new-chat-text"><span>New Chat</span></span>
+            </button>
+          </div>
+
+          <!-- Search - stays under fixed header on mobile -->
+          <div class="search-wrap" id="chatListSearchWrap">
+            <input type="text" placeholder=" search @username or start new chat" class="search-chat"
+              id="searchChatInput" autocomplete="off">
+            <i data-lucide="search" class="search-chat-icon"></i>
+          </div>
+
+          <!-- Incoming call tile - List version -->
+          <div class="konnekt-incoming-tile" id="incomingTileList" hidden>
+            <img class="konnekt-incoming-ava" id="incomingAvaList" src="konnekt-10-img.png" alt="">
+            <div class="konnekt-incoming-info">
+              <p class="konnekt-incoming-name" id="incomingNameList">Joshua dayo</p>
+              <p class="konnekt-incoming-sub">Incoming voice call...</p>
             </div>
-          </button>
-        </div>
-
-        <div class="search-wrap" id="chatListSearchWrap">
-          <input type="text" placeholder=" search @username or start new chat" class="search-chat" id="searchChatInput">
-          <i data-lucide="search" class="search-chat-icon"></i>
-        </div>
-
-        <div class="konnekt-incoming-tile" id="incomingTileList" hidden>
-          <img class="konnekt-incoming-ava" id="incomingAvaList" src="konnekt-10-img.png" alt="">
-          <div class="konnekt-incoming-info">
-            <p class="konnekt-incoming-name" id="incomingNameList">Joshua dayo</p>
-            <p class="konnekt-incoming-sub">Incoming voice call...</p>
+            <div class="konnekt-incoming-actions">
+              <button class="konnekt-call-mini accept" id="acceptCallList" aria-label="Accept call"><i
+                  data-lucide="phone"></i></button>
+              <button class="konnekt-call-mini decline" id="declineCallList" aria-label="Decline call"><i
+                  data-lucide="phone"></i></button>
+            </div>
           </div>
-          <div class="konnekt-incoming-actions">
-            <button class="konnekt-call-mini accept" id="acceptCallList"><i data-lucide="phone"></i></button>
-            <button class="konnekt-call-mini decline" id="declineCallList"><i data-lucide="phone"></i></button>
+
+          <!-- FIX C: 3-state pill - All / Chats / Groups -->
+          <!-- Must sit UNDER profile top in Chat Background, not overlap -->
+          <div class="chat-tabs" id="chatTabs">
+            <button class="tab-btn active" data-tab="all">All</button>
+            <button class="tab-btn" data-tab="chats">Chats</button>
+            <button class="tab-btn hide-group" data-tab="groups">Groups</button>
           </div>
+
+          <p class="chat-list" id="chatListTitle">All Chats</p>
         </div>
+        <!-- ===== END FIXED TOP ===== -->
 
-        <div class="chat-tabs" id="chatTabs">
-          <button class="tab-btn active" data-tab="all">All</button>
-          <button class="tab-btn" data-tab="chats">Chats</button>
-          <button class="tab-btn hide-group" data-tab="groups">Groups</button>
-        </div>
-
-        <p class="chat-list" id="chatListTitle">All Chats</p>
-
+        <!-- Empty state - Mobile -->
         <div class="chat-empty-state-mobile" id="chatEmptyStateMobile" hidden>
           <div class="chat-empty-card">
             <div class="chat-empty-icon">
@@ -242,8 +266,9 @@
           </div>
         </div>
 
-        <!-- Chat list: only this scrolls -->
+        <!-- Chat list: ONLY this scrolls on mobile -->
         <div class="chat-items-list" id="chatContainer">
+          <!-- Chat item - Joshua -->
           <div class="chat-item active" data-type="chat" data-user-id="1" data-username="johndoe" data-chat="joshua"
             data-has-image="true">
             <div class="chat-avatar has-image" data-name="Joshua dayo"><img src="konnekt-10-img.png" alt=""><span
@@ -258,6 +283,7 @@
             </div>
           </div>
 
+          <!-- Chat item - Alex -->
           <div class="chat-item unread" data-type="chat" data-user-id="3" data-username="alex" data-chat="alex"
             data-has-image="false">
             <div class="chat-avatar" data-name="Alex"><span class="avatar-initials">AL</span></div>
@@ -266,11 +292,12 @@
                 <p class="chat-name">Alex</p><span class="chat-date">Mon</span>
               </div>
               <div class="chat-bottom-row">
-                <p class="chat-last-message">Hdhdhdhdjjdjdjdjdjdjdjdjdjdjdjdjdjd</p><span class="chat-unread">3</span>
+                <p class="chat-last-message">Hdhdhdhdjjdjdjdjdjdjdjdjdjdjdjdjdjdjd</p><span class="chat-unread">3</span>
               </div>
             </div>
           </div>
 
+          <!-- Chat item - Faith - Deleted preview -->
           <div class="chat-item" data-type="chat" data-user-id="4" data-username="faith_mike" data-chat="faith"
             data-has-image="false">
             <div class="chat-avatar" data-name="Faith Mike"><span class="avatar-initials">FM</span></div>
@@ -299,6 +326,7 @@
             </div>
           </div>
 
+          <!-- Group - Hidden by .hide-group -->
           <div class="chat-item group unread hide-group" data-type="group" data-group-id="g1" data-chat="design"
             data-has-image="true">
             <div class="chat-avatar group-avatar has-image" data-name="Design Team"><img src="konnekt-10-img.png"
@@ -312,6 +340,7 @@
               </div>
             </div>
           </div>
+
           <div class="chat-item group hide-group" data-type="group" data-group-id="g2" data-chat="dev"
             data-has-image="false">
             <div class="chat-avatar group-avatar" data-name="Dev Squad"><span class="avatar-initials">DS</span></div>
@@ -329,6 +358,8 @@
 
       <!-- ========== RIGHT WRAP ========== -->
       <div class="chat-right-wrap" id="chatRightWrap">
+
+        <!-- Empty state - Desktop -->
         <div class="chat-empty-state" id="chatEmptyState">
           <div class="chat-empty-card">
             <div class="chat-empty-icon">
@@ -353,6 +384,8 @@
 
         <!-- ========== CHAT BACKGROUND ========== -->
         <div class="chat-background" id="chatBackground" hidden>
+
+          <!-- Chat Header - Profile + Calls -->
           <div class="profile-headerchatBackground" id="chatHeader">
             <div class="profile-extraBorder">
               <button class="arrow-icon" id="closeChatBtn" data-close-chat><i data-lucide="chevron-left"
@@ -361,6 +394,7 @@
                 <button class="profile-open-btn" id="openProfilePreviewBtn"><span class="profile-border has-image"><img
                       src="konnekt-10-img.png" alt="" id="chatHeaderAvatarImg"><span class="profile-text"
                       id="chatHeaderInitials">JD</span></span></button>
+                <!-- Mood float -->
                 <span class="mood-float" id="moodFloat">
                   <span class="mood-pill-wrapper" id="moodPillWrapper">
                     <span class="mood-pill-mini active" data-state="playing" data-has-card="true"><span>Playing
@@ -383,16 +417,18 @@
                   id="chatHeaderStatus">Online</span><span class="chat-header-typing" id="chatHeaderTyping"
                   hidden>typing...</span></button>
             </div>
+            <!-- FIX D: Calling icons - JS must bind these, not waitlist only -->
             <div class="calls" id="callsIcons">
-              <button class="chat-header-action-btn phone-call-btn" id="startOutgoingCallBtn" data-action="call"><i
-                  data-lucide="phone" class="phone-call"></i></button>
+              <button class="chat-header-action-btn phone-call-btn" id="startOutgoingCallBtn" data-action="call"
+                aria-label="Voice call"><i data-lucide="phone" class="phone-call"></i></button>
               <button class="chat-header-action-btn chat-video-btn" id="yourVideoBtn" data-action="video-call"
-                data-waitlist-video><i data-lucide="video" class="video-call"></i></button>
+                data-waitlist-video aria-label="Video call"><i data-lucide="video" class="video-call"></i></button>
               <div class="selected-pill" id="selectedPill"><button class="header-cancel-btn" id="headerCancelBtn"><i
                     data-lucide="x"></i></button><span class="selected-count" id="selectedCount">0</span></div>
             </div>
           </div>
 
+          <!-- Incoming call - Inside chat -->
           <div class="konnekt-incoming-tile inside-chat" id="incomingTileChat" hidden>
             <img class="konnekt-incoming-ava" id="incomingAvaChat" src="konnekt-10-img.png" alt="">
             <div class="konnekt-incoming-info">
@@ -404,6 +440,7 @@
                   data-lucide="phone"></i></button></div>
           </div>
 
+          <!-- iOS notify preview -->
           <div class="ios-notify" id="iosNotifyPreview" data-notify-user="alex" hidden>
             <div class="ios-notify-avatar">JD</div>
             <div class="ios-notify-content"><span class="ios-notify-name">Joshua dayo</span><span
@@ -413,6 +450,7 @@
 
           <div id="floatingDate" class="floating-date">Today</div>
 
+          <!-- ===== MESSAGES ===== -->
           <div class="chat-messages" id="chatMessages">
             <div class="encryption-notice" id="encryptionNotice"><i data-lucide="lock" class="enc-lock"></i>
               <p>Messages and calls are end-to-end encrypted. No one outside of this chat, not even Konnekt, can read or
@@ -422,26 +460,30 @@
             <div class="system-msg" data-system="joined"><span>Joshua dayo joined Konnekt</span></div>
             <div class="unread-sep"><span>3 unread messages</span></div>
 
+            <!-- Text - Receiver -->
             <div class="msg-row receiver" data-message-id="msg1" data-msg-type="text" data-owner="receiver">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
               <div class="bubble receiver-bubble">
-                <p class="msg-text">Bro how far, you don see my code?</p><span class="msg-meta right-meta"><span
-                    class="msg-time">9:41 AM</span></span><span class="msg-reaction-badge"
-                  data-reaction-for="msg1"></span>
+                <p class="msg-text">Bro how far, you don see my code?</p>
+                <span class="msg-meta right-meta"><span class="msg-time">9:41 AM</span></span>
+                <span class="msg-reaction-badge" data-reaction-for="msg1"></span>
               </div>
             </div>
 
+            <!-- Text - Sender - Sending -->
             <div class="msg-row sender" data-message-id="msg2" data-msg-type="text" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
               <div class="bubble sender-bubble sending">
-                <p class="msg-text">Yes I don see am</p><span class="msg-meta right-meta"><span class="msg-time">9:42
-                    AM</span><i data-lucide="clock-3" class="tick-icon clock"></i></span><span
-                  class="msg-reaction-badge" data-reaction-for="msg2"></span>
+                <p class="msg-text">Yes I don see am</p>
+                <span class="msg-meta right-meta"><span class="msg-time">9:42 AM</span><i data-lucide="clock-3"
+                    class="tick-icon clock"></i></span>
+                <span class="msg-reaction-badge" data-reaction-for="msg2"></span>
               </div>
             </div>
 
+            <!-- Call rows -->
             <div class="msg-row no-actions call-row" data-message-id="call1">
               <div class="bubble call-bubble missed"><i data-lucide="phone-missed" class="call-icon missed"></i>
                 <div class="call-info"><span>Missed voice call</span><span class="call-time">Tap to call back</span>
@@ -460,28 +502,32 @@
               </div>
             </div>
 
+            <!-- Text - Sender -->
             <div class="msg-row sender" data-message-id="msg4" data-msg-type="text" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
               <div class="bubble sender-bubble">
-                <p class="msg-text">Check your chat now</p><span class="msg-meta right-meta"><span class="msg-time">9:43
-                    AM</span><i data-lucide="check" class="tick-icon single"></i></span><span class="msg-reaction-badge"
-                  data-reaction-for="msg4"></span>
+                <p class="msg-text">Check your chat now</p>
+                <span class="msg-meta right-meta"><span class="msg-time">9:43 AM</span><i data-lucide="check"
+                    class="tick-icon single"></i></span>
+                <span class="msg-reaction-badge" data-reaction-for="msg4"></span>
               </div>
             </div>
 
+            <!-- Quoted / Reply -->
             <div class="msg-row receiver" data-message-id="msgQuoted" data-msg-type="text" data-owner="receiver">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
               <div class="bubble receiver-bubble">
                 <div class="quoted-msg"><span class="quoted-name">You</span><span class="quoted-text">Check your chat
                     now</span></div>
-                <p class="msg-text">I don see am, nice one</p><span class="msg-meta right-meta"><span
-                    class="msg-time">9:44 AM</span></span><span class="msg-reaction-badge"
-                  data-reaction-for="msgQuoted"></span>
+                <p class="msg-text">I don see am, nice one</p>
+                <span class="msg-meta right-meta"><span class="msg-time">9:44 AM</span></span>
+                <span class="msg-reaction-badge" data-reaction-for="msgQuoted"></span>
               </div>
             </div>
 
+            <!-- Group message - Hidden -->
             <div class="msg-row receiver group-msg hide-group" data-message-id="msgGroup1" data-msg-type="text"
               data-owner="receiver">
               <div class="group-msg-avatar"><img src="konnekt-10-img.png" alt=""><span>AL</span></div>
@@ -494,7 +540,7 @@
               </div>
             </div>
 
-            <!-- FIX: Image + caption INSIDE same bubble. Caption is under image, not separate message. -->
+            <!-- FIX K+L: Image + caption INSIDE same bubble. Caption under image, not separate. Loading like sticker/voice. -->
             <div class="msg-row sender" data-message-id="msg6" data-msg-type="image" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -518,6 +564,7 @@
               </div>
             </div>
 
+            <!-- FIX: Video - Same loading + caption under video -->
             <div class="msg-row sender" data-message-id="msg6-video" data-msg-type="video" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -543,7 +590,7 @@
               </div>
             </div>
 
-            <!-- FIX: Voice has centered loading overlay, same as image/sticker -->
+            <!-- FIX: Voice - Centered loading overlay, same as image/sticker -->
             <div class="msg-row sender" data-message-id="msgVoice1" data-msg-type="voice" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -569,7 +616,7 @@
               </div>
             </div>
 
-            <!-- FIX: Sticker has centered loading overlay -->
+            <!-- FIX: Sticker - Centered loading overlay -->
             <div class="msg-row sender" data-message-id="msg7" data-msg-type="sticker" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -590,6 +637,7 @@
               </div>
             </div>
 
+            <!-- Long text - Read More -->
             <div class="msg-row sender" data-message-id="msg-long" data-msg-type="text" data-owner="sender">
               <div class="select-circle"><i data-lucide="check"></i></div>
               <div class="swipe-reply-icon"><i data-lucide="reply"></i></div>
@@ -600,11 +648,12 @@
                   labore et dolore magna aliqua.</p>
                 <button class="read-more-btn show" data-target="longTextMsg">Read More</button>
                 <span class="msg-meta right-meta"><span class="msg-time">9:47 AM</span><i data-lucide="check-check"
-                    class="tick-icon blue"></i></span><span class="msg-reaction-badge"
-                  data-reaction-for="msg-long"></span>
+                    class="tick-icon blue"></i></span>
+                <span class="msg-reaction-badge" data-reaction-for="msg-long"></span>
               </div>
             </div>
 
+            <!-- Deleted messages -->
             <div class="msg-row sender deleted-row" data-message-id="msgDeleted1" data-owner="sender">
               <div class="bubble deleted-bubble"><i data-lucide="trash-2"></i>
                 <p>This message was deleted</p>
@@ -615,8 +664,17 @@
                 <p>This message was deleted</p>
               </div>
             </div>
+            <!-- Delete For Me only - This one only YOU see: "You deleted this message" - JS swaps text -->
+            <div class="msg-row sender deleted-row deleted-for-me" data-message-id="msgDeletedMe" data-owner="sender"
+              hidden>
+              <div class="bubble deleted-bubble"><i data-lucide="trash-2"></i>
+                <p>You deleted this message</p>
+              </div>
+            </div>
+
             <div class="system-msg" data-system="encrypted"><span>Messages are end-to-end encrypted</span></div>
 
+            <!-- Typing indicator -->
             <div class="msg-row receiver typing-row no-actions show always-show" id="typingIndicator">
               <div class="bubble typing-bubble">
                 <div class="typing-dots"><span></span><span></span><span></span></div>
@@ -626,12 +684,16 @@
 
           <div class="message-focus-overlay" id="messageFocusOverlay"></div>
 
-          <!-- FIX: Hold pill - no native copy. JS will preventDefault + user-select none on .msg-row -->
+          <!-- FIX F+I+J: Hold pill - No native copy. JS preventDefault.
+           Copy = text only. Save = image/video only. Favorite = sticker = Add/Remove Favorites.
+           Delete = opens same selection as Select. -->
           <div class="popped-message-container always-middle" id="poppedMessageContainer">
-            <div class="emoji-react-bar" id="emojiReactBar"><button data-emoji="❤️">❤️</button><button
-                data-emoji="😂">😂</button><button data-emoji="😮">😮</button><button data-emoji="😢">😢</button><button
-                data-emoji="🙏">🙏</button><button class="emoji-plus-btn" id="emojiPlusBtn"><i
-                  data-lucide="plus"></i></button></div>
+            <div class="emoji-react-bar" id="emojiReactBar">
+              <button data-emoji="❤️">❤️</button><button data-emoji="😂">😂</button><button
+                data-emoji="😮">😮</button><button data-emoji="😢">😢</button><button data-emoji="🙏">🙏</button>
+              <!-- FIX I: Plus = same function as emoji picker plus - opens full emoji border -->
+              <button class="emoji-plus-btn" id="emojiPlusBtn"><i data-lucide="plus"></i></button>
+            </div>
             <div class="popped-clone" id="poppedClone"></div>
             <div class="message-action-pill" id="messageActionPill">
               <button data-action="copy"><i data-lucide="copy"></i><span>Copy</span></button>
@@ -639,17 +701,20 @@
               <button data-action="reply"><i data-lucide="reply"></i><span>Reply</span></button>
               <button data-action="react"><i data-lucide="smile-plus"></i><span>React</span></button>
               <button data-action="select"><i data-lucide="check-square"></i><span>Select messages</span></button>
+              <!-- For sticker: text becomes Add to favorites / Remove from favorites -->
               <button data-action="favorite" id="favActionBtn"><i data-lucide="star" id="favIcon"></i><span
                   id="favText">Add to favorites</span></button>
               <button data-action="delete"><i data-lucide="trash-2"></i><span>Delete</span></button>
             </div>
           </div>
 
+          <!-- Emoji picker - Full border -->
           <div class="emoji-picker-panel" id="emojiPickerPanel">
             <div class="emoji-picker-header"><span>Emoji</span><button id="emojiPickerClose"><i
                   data-lucide="x"></i></button></div>
             <div class="emoji-picker-grid" id="emojiPickerGrid"></div>
           </div>
+
           <div class="reaction-action-popup" id="reactionActionPopup">
             <p>Remove reaction?</p><button data-reaction-action="remove">Remove</button><button
               data-reaction-action="add">Add</button>
@@ -658,6 +723,7 @@
           <button class="scroll-down-btn" id="scrollDownBtn" hidden><i data-lucide="chevron-down"></i><span
               class="scroll-new-count" id="scrollNewCount">0</span></button>
 
+          <!-- Reply preview -->
           <div class="reply-preview" id="replyPreview">
             <div class="reply-preview-line"></div><img id="replyPreviewThumb" class="reply-thumb" style="display:none"
               alt="">
@@ -666,6 +732,7 @@
               id="replyPreviewClose"><i data-lucide="x"></i></button>
           </div>
 
+          <!-- Plus pill - Create File / Sticker / Camera -->
           <div class="plus-pill-menu" id="plusPillMenu">
             <button class="pill-btn" data-action="send-file"><i data-lucide="file-image"></i><span>Send
                 file</span></button>
@@ -674,7 +741,8 @@
             <button class="pill-btn" data-action="camera"><i data-lucide="camera"></i><span>Camera</span></button>
           </div>
 
-          <!-- FIX: Sticker panel - small + scrollable. CSS will center on desktop, bottom on mobile. Opens from #emojiStickerBtn -->
+          <!-- FIX H: Sticker panel - Opens from #emojiStickerBtn.
+           Desktop = center. Mobile = under input. -->
           <div class="sticker-border-panel" id="stickerBorderPanel">
             <div class="sticker-panel-header">
               <div class="panel-drag"></div><span class="sticker-panel-title">Stickers</span><button
@@ -685,6 +753,7 @@
               </button></div>
           </div>
 
+          <!-- Input bar -->
           <div class="chat-input-bar chat-input-instant" id="chatInputBar">
             <button class="input-plus-btn" id="inputPlusBtn"><i data-lucide="plus"></i></button>
             <div class="input-pill" id="inputPill"><button class="emoji-sticker-btn" id="emojiStickerBtn"><i
@@ -695,7 +764,7 @@
                 data-lucide="arrow-up" class="icon-send"></i></button>
           </div>
 
-          <!-- FIX: Block takeover - Your exact flow: You blocked this contact / Delete + Unblock -->
+          <!-- Block takeover -->
           <div class="input-takeover blocked-takeover" id="blockedTakeover" hidden>
             <p class="blocked-takeover-text">You blocked this contact</p>
             <p class="blocked-takeover-sub">You blocked <span id="blockedName">Faith</span></p>
@@ -704,11 +773,15 @@
                 id="unblockBtn">Unblock</button></div>
           </div>
 
-          <div class="delete-action-bar" id="deleteActionBar"><button class="delete-opt" data-delete="me"><i
-                data-lucide="trash"></i><span>Delete for me</span></button><button class="delete-opt"
-              data-delete="everyone" id="deleteForEveryoneBtn"><i data-lucide="trash-2"></i><span>Delete for
-                everyone</span></button></div>
+          <!-- FIX J: Delete bar - Delete For Me / Delete For Everyone -->
+          <!-- JS: If only own msgs selected -> show both. If other person's msg selected -> only Delete For Me. -->
+          <div class="delete-action-bar" id="deleteActionBar">
+            <button class="delete-opt" data-delete="me"><i data-lucide="trash"></i><span>Delete for me</span></button>
+            <button class="delete-opt" data-delete="everyone" id="deleteForEveryoneBtn"><i
+                data-lucide="trash-2"></i><span>Delete for everyone</span></button>
+          </div>
 
+          <!-- FIX G: Sticker Select Mode - Centered, auto-select all not in panel, scrollable -->
           <div class="chat-sticker-select-mode" id="chatStickerSelectMode">
             <div class="sticker-select-header">
               <h4>Select from chat</h4><button id="stickerSelectClose"><i data-lucide="x"></i></button>
@@ -721,6 +794,7 @@
             </div>
           </div>
 
+          <!-- Send File BG -->
           <div class="send-file-bg" id="sendFileBg" hidden>
             <div class="contact-info-top"><button class="contact-back-btn" data-close-send-file><i
                   data-lucide="arrow-left"></i></button>
@@ -733,7 +807,7 @@
             </div>
           </div>
 
-          <!-- FIX: Image preview - click image opens this, caption bar = resend with caption -->
+          <!-- FIX L: Image preview - Full BG, zoom like gallery. Caption bar = send with caption -->
           <div class="image-preview-overlay" id="imagePreviewOverlay">
             <div class="preview-blur-bg"></div>
             <div class="preview-header"><button class="preview-close" id="previewClose"><i
@@ -747,6 +821,7 @@
             </div>
           </div>
 
+          <!-- Video full overlay -->
           <div class="video-full-overlay" id="videoFullOverlay">
             <div class="preview-blur-bg"></div>
             <div class="preview-header"><button class="preview-close" id="videoFullClose"><i
@@ -756,7 +831,7 @@
             </div>
           </div>
 
-          <!-- FIX: Create Sticker - REAL 6s cut, NO #t. Trim 0-6s. Centered + responsive. -->
+          <!-- FIX M: Create Sticker - REAL 6s cut, NO #t. Trim 0-6s. Centered + responsive. -->
           <div class="create-sticker-page" id="createStickerPage">
             <div id="ffmpegLoader">
               <div class="ffmpeg-dot"></div><span>Preparing editor...</span>
@@ -807,6 +882,7 @@
             </div>
           </div>
 
+          <!-- Voice recording -->
           <div class="voice-recording-overlay" id="voiceRecordingOverlay">
             <div class="voice-rec-content"><button class="voice-cancel" id="voiceCancelBtn"><i
                   data-lucide="x"></i></button>
@@ -817,6 +893,7 @@
                     data-lucide="arrow-up"></i></button></div>
             </div>
           </div>
+
           <div class="toast" id="toast"><i data-lucide="star"></i><span>Added to favorites</span></div>
           <input type="file" id="galleryInput" accept="image/*,video/*" hidden><input type="file" id="cameraInput"
             accept="image/*,video/*" capture="environment" hidden>
@@ -832,17 +909,21 @@
           <div class="contact-info-scroll">
             <div class="contact-info-responsive">
               <div class="contact-round-profile">
+                <!-- FIX N: Thought / Gate border on top - Desktop fix in CSS -->
                 <div class="thought" id="contactThought"><span class="mood-share-text" id="contactThoughtText">Share
                     your mood</span></div>
                 <div class="first-circle"></div>
-                <div class="second-circle"></div><img src="konnekt-10-img.png" alt="" id="contactProfileImage"><span
-                  class="contact-round-initials">FM</span><button class="contact-pic-open" id="contactPicOpen"
-                  data-open-full-pic></button>
+                <div class="second-circle"></div>
+                <img src="konnekt-10-img.png" alt="" id="contactProfileImage"><span
+                  class="contact-round-initials">FM</span>
+                <button class="contact-pic-open" id="contactPicOpen" data-open-full-pic
+                  aria-label="Open full picture"></button>
                 <div class="contact-mood-pill-fixed" id="contactMoodPill"><span>Share your mood</span></div>
               </div>
               <p class="preview-username-inside" id="contactUsername">Faith Mike</p>
               <p class="contact-id" id="contactIdText">@Faith_mike • ID 234567</p>
               <p class="contact-status" id="contactStatusText">Online</p>
+              <!-- 3 borders under profile - Call / Video / Chat -->
               <div class="contact-actions contact-actions-dark">
                 <button class="preview-action-dark" id="contactCallBtn" data-contact-action="call"><i
                     data-lucide="phone"></i><span>Call</span></button>
@@ -890,6 +971,7 @@
           </div>
         </div>
 
+        <!-- Edit Contact -->
         <div class="edit-contact-bg" id="editContactBg" hidden>
           <div class="contact-info-top"><button class="contact-back-btn" id="editContactBack" data-close-info><i
                 data-lucide="arrow-left"></i></button>
@@ -920,6 +1002,7 @@
           </div>
         </div>
 
+        <!-- FIX N: Full Pic Preview - Lives in CONTACT INFO BG, not Chat BG. Only if image. Zoom here. -->
         <div class="full-pic-bg popup-overlay" id="fullPicPreview" hidden>
           <div class="contact-info-top"><button class="contact-back-btn" id="fullPicClose" data-close-info><i
                 data-lucide="chevron-left"></i></button>
@@ -949,7 +1032,6 @@
           </div>
         </div>
       </div>
-
       <div id="tooLongPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Message is too long, it will be cut</p>
@@ -958,7 +1040,6 @@
               data-too-long="cancel">Cancel</button><button class="nk-popup-btn" data-too-long="ok">OK</button></div>
         </div>
       </div>
-
       <div id="clearChatsPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to clear chat?</p>
@@ -966,7 +1047,6 @@
               class="nk-popup-btn danger" data-confirm-clear>Yes</button></div>
         </div>
       </div>
-
       <div id="blockUserPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to block this contact?</p>
@@ -974,7 +1054,6 @@
               class="nk-popup-btn danger" data-confirm-block>Yes</button></div>
         </div>
       </div>
-
       <div id="deleteChatPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to delete this chat?</p>
@@ -982,8 +1061,6 @@
               class="nk-popup-btn danger" data-confirm-delete-chat>Yes</button></div>
         </div>
       </div>
-
-      <!-- FIX: Unblock popup - middle, Unblock contact / Yes / No -->
       <div id="unblockPopup" class="nk-popup-overlay hidden">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Unblock contact</p>
@@ -992,7 +1069,6 @@
               class="nk-popup-btn" data-confirm-unblock>Yes</button></div>
         </div>
       </div>
-
       <div id="exitGroupPopup" class="nk-popup-overlay hidden hide-group">
         <div class="nk-popup-box">
           <p class="nk-popup-title">Do you want to exit this group?</p>
@@ -1009,6 +1085,7 @@
       </div>
 
       <!-- ========== NEW CHAT: SINGLE SOURCE - JS must NOT create another one ========== -->
+      <!-- FIX B: New Chat UI = HTML + CSS ONLY. JS = function only. -->
       <div id="nkNewChatOverlay" class="nk-newchat-overlay">
         <div class="nk-newchat-sheet nk-plus-sheet">
           <div class="nk-newchat-header nk-glass-fixed"><button id="nkNewChatBackDesktop"
@@ -1062,7 +1139,7 @@
         </div>
       </div>
 
-      <!-- FIX: New ID overlay - was missing, JS was creating duplicate. Now HTML owns it. -->
+      <!-- FIX: New ID overlay - HTML owns it. JS must NOT create duplicate. -->
       <div id="nkNewIdOverlay" class="nk-newchat-overlay" hidden>
         <div class="nk-newchat-sheet">
           <div class="nk-newchat-header"><button class="nk-back-btn" data-close-new-id><i
@@ -1073,12 +1150,13 @@
           <div class="nk-plus-scroll-area">
             <p class="nk-section-title">Enter 6 digit ID</p>
             <div class="nk-input-line-box"><input id="nkNewIdInput" type="text" inputmode="numeric" maxlength="6"
-                placeholder="123456"></div><button class="nk-next-border" id="nkNewIdConfirmBtn">Continue</button>
+                placeholder="123456"></div>
+            <button class="nk-next-border" id="nkNewIdConfirmBtn">Continue</button>
           </div>
         </div>
       </div>
 
-      <!-- FIX: User profile preview - was missing -->
+      <!-- FIX: User profile preview -->
       <div id="nkUserProfileOverlay" class="nk-newchat-overlay" hidden>
         <div class="nk-newchat-sheet">
           <div class="nk-newchat-header"><button class="nk-back-btn" data-close-user-profile><i
