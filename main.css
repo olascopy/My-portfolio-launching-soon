@@ -1,31 +1,21 @@
 /* ============================================================
-  KONNEKT - MAIN CSS - CLEAN - FULL - NO CUT - NO DUPLICATE
-  Load order: Main -> Extra -> Mobile -> New Chat
-  RULES:
-    - HTML owns UI, CSS owns layout, JS owns logic only.
-    - No duplicate blocks. Mobile-only UI lives in mobile.css.
-    - Message tail RESTORED - receiver left, sender right.
-    - Block tag removed from Chat List. Sticker panel centered desktop.
-    - Hold pill = no iPhone copy. PWA Dynamic Island safe-area.
+ KONNEKT - MAIN CSS - CLEAN - FULL - NO CUT - NO DUPLICATE
+ Load: Main -> Extra -> Mobile -> New Chat
 ============================================================ */
-
 :root {
   --konnekt-blue: #0a84ff;
-  --konnekt-red: #ff3b30;
+  --konnekt-red: #ff3b30
 }
 
 * {
   box-sizing: border-box;
-  text-shadow: none !important;
+  text-shadow: none !important
 }
 
 .hide-group {
-  display: none !important;
+  display: none !important
 }
 
-/* ============================================================
-    1. PWA / iPhone Dynamic Island - Safe Area
-============================================================ */
 #pageChats {
   position: relative;
   width: 100%;
@@ -33,28 +23,25 @@
   overflow: hidden;
   background: var(--bg-app);
   padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom)
 }
 
 .chat-load-list {
-  padding-top: env(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top)
 }
 
 .profile-headerchatBackground {
-  padding-top: env(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top)
 }
 
 .chat-input-bar {
-  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  padding-bottom: calc(14px + env(safe-area-inset-bottom))
 }
 
 .delete-action-bar {
-  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  padding-bottom: calc(22px + env(safe-area-inset-bottom))
 }
 
-/* ============================================================
-    2. HOLD PILL - STOP iPhone default copy / select
-============================================================ */
 .msg-row,
 .msg-row .bubble,
 .msg-row .msg-text,
@@ -62,16 +49,14 @@
   -webkit-touch-callout: none !important;
   -webkit-user-select: none !important;
   user-select: none !important;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent
 }
 
 .msg-row.holding {
-  -webkit-touch-callout: none !important;
+  -webkit-touch-callout: none !important
 }
 
-/* ============================================================
-    3. SCROLLBARS
-============================================================ */
+/* SCROLL + FIX INPUT CUSTOM SCROLL */
 .custom-scroll,
 .chat-items-list,
 .chat-messages,
@@ -87,96 +72,117 @@
 .nk-permission-list {
   scrollbar-width: thin;
   scrollbar-color: #2a2a2e transparent;
-  -webkit-overflow-scrolling: touch;
+  -webkit-overflow-scrolling: touch
 }
 
 .custom-scroll::-webkit-scrollbar,
 .chat-items-list::-webkit-scrollbar,
-.chat-messages::-webkit-scrollbar,
 .contact-info-scroll::-webkit-scrollbar,
 .group-info-scroll::-webkit-scrollbar,
 .emoji-picker-grid::-webkit-scrollbar,
 .sticker-grid::-webkit-scrollbar,
+.sticker-select-grid::-webkit-scrollbar,
 .add-to-groups-list::-webkit-scrollbar,
 .konnekt-waitlist-sheet::-webkit-scrollbar {
   width: 4px;
-  height: 4px;
+  height: 4px
 }
 
 .custom-scroll::-webkit-scrollbar-track,
 .chat-items-list::-webkit-scrollbar-track,
-.chat-messages::-webkit-scrollbar-track,
 .contact-info-scroll::-webkit-scrollbar-track,
 .group-info-scroll::-webkit-scrollbar-track,
 .emoji-picker-grid::-webkit-scrollbar-track,
 .sticker-grid::-webkit-scrollbar-track,
+.sticker-select-grid::-webkit-scrollbar-track,
 .add-to-groups-list::-webkit-scrollbar-track {
-  background: transparent;
+  background: transparent
 }
 
 .custom-scroll::-webkit-scrollbar-thumb,
 .chat-items-list::-webkit-scrollbar-thumb,
-.chat-messages::-webkit-scrollbar-thumb,
 .contact-info-scroll::-webkit-scrollbar-thumb,
 .group-info-scroll::-webkit-scrollbar-thumb,
 .emoji-picker-grid::-webkit-scrollbar-thumb,
 .sticker-grid::-webkit-scrollbar-thumb,
+.sticker-select-grid::-webkit-scrollbar-thumb,
 .add-to-groups-list::-webkit-scrollbar-thumb {
   background: #2a2a2e;
   border-radius: 20px;
-  min-height: 40px;
+  min-height: 40px
 }
 
 .chat-messages::-webkit-scrollbar {
   width: 0;
-  height: 0;
+  height: 0
 }
 
 .chat-messages {
-  scrollbar-width: none;
+  scrollbar-width: none
 }
 
-/* ============================================================
-    4. KEYFRAMES
-============================================================ */
+#msgInput {
+  scrollbar-width: thin !important;
+  scrollbar-color: #3a3a3e transparent !important
+}
+
+#msgInput::-webkit-scrollbar {
+  width: 4px !important;
+  display: block !important
+}
+
+#msgInput::-webkit-scrollbar-track {
+  background: transparent !important
+}
+
+#msgInput::-webkit-scrollbar-thumb {
+  background: #3a3a3e !important;
+  border-radius: 20px !important;
+  min-height: 32px !important
+}
+
+#msgInput::-webkit-scrollbar-button {
+  display: none !important
+}
+
 @keyframes iphoneBounce {
 
   0%,
   100% {
-    transform: scale(1) translateY(0);
+    transform: scale(1) translateY(0)
   }
 
   30% {
-    transform: scale(1.08) translateY(-3px);
+    transform: scale(1.08) translateY(-3px)
   }
 
   55% {
-    transform: scale(.96) translateY(1px);
+    transform: scale(.96) translateY(1px)
   }
 
   75% {
-    transform: scale(1.03) translateY(-1px);
+    transform: scale(1.03) translateY(-1px)
   }
 }
 
 @keyframes drawBounce {
   0% {
     opacity: 0;
-    transform: scale(.7) translateY(8px);
+    transform: scale(.7) translateY(8px)
   }
 
   45% {
     opacity: 1;
-    transform: scale(1.12) translateY(0);
+    transform: scale(1.12)
   }
 
   70% {
-    transform: scale(.96);
+    transform: scale(.96)
   }
 
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1)
   }
 }
 
@@ -184,11 +190,11 @@
 
   0%,
   100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scale(1)
   }
 
   50% {
-    transform: translateY(-3px) scale(1.02);
+    transform: translateY(-3px) scale(1.02)
   }
 }
 
@@ -197,167 +203,154 @@
   0%,
   100% {
     transform: scaleY(.5);
-    opacity: .6;
+    opacity: .6
   }
 
   50% {
     transform: scaleY(1.6);
-    opacity: 1;
+    opacity: 1
   }
 }
 
 @keyframes moodFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(.96);
+    transform: translateY(-4px) scale(.96)
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none
   }
 }
 
 @keyframes moodCardPop {
   from {
     opacity: 0;
-    transform: scale(.9);
+    transform: scale(.9)
   }
 
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1)
   }
 }
 
 @keyframes unreadPop {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(.92);
+    transform: scale(.92)
   }
 
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1)
   }
 }
 
 @keyframes iosNotifyIn {
-  0% {
+  from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-12px) scale(.96);
+    transform: translateX(-50%) translateY(-12px) scale(.96)
   }
 
-  100% {
+  to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
+    transform: translateX(-50%)
   }
 }
 
 @keyframes iosNotifyOut {
-  0% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-
-  100% {
+  to {
     opacity: 0;
-    transform: translateX(-50%) translateY(-10px) scale(.97);
+    transform: translateX(-50%) translateY(-10px) scale(.97)
   }
 }
 
 @keyframes popupContainerBounce {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(.84);
+    transform: translate(-50%, -50%) scale(.84)
   }
 
   42% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.06);
+    transform: translate(-50%, -50%) scale(1.06)
   }
 
   72% {
-    transform: translate(-50%, -50%) scale(.98);
+    transform: translate(-50%, -50%) scale(.98)
   }
 
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1)
   }
 }
 
 @keyframes iphone18MessageBounce {
   0% {
-    transform: scale(.72);
+    transform: scale(.72)
   }
 
   38% {
-    transform: scale(1.12);
+    transform: scale(1.12)
   }
 
   62% {
-    transform: scale(.96);
+    transform: scale(.96)
   }
 
   84% {
-    transform: scale(1.02);
+    transform: scale(1.02)
   }
 
   100% {
-    transform: scale(1);
+    transform: scale(1)
   }
 }
 
 @keyframes emojiBarBounce {
   0% {
     opacity: 0;
-    transform: scale(.82) translateY(8px);
+    transform: scale(.82) translateY(8px)
   }
 
   48% {
     opacity: 1;
-    transform: scale(1.08);
-  }
-
-  78% {
-    transform: scale(.98);
+    transform: scale(1.08)
   }
 
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1)
   }
 }
 
 @keyframes badgePop {
-  0% {
-    transform: scale(.7);
+  from {
+    transform: scale(.7)
   }
 
-  100% {
-    transform: scale(1);
+  to {
+    transform: scale(1)
   }
 }
 
 @keyframes pillBounceHold {
   0% {
     opacity: 0;
-    transform: scale(.86) translateY(10px);
+    transform: scale(.86) translateY(10px)
   }
 
   52% {
     opacity: 1;
-    transform: scale(1.06);
-  }
-
-  78% {
-    transform: scale(.98);
+    transform: scale(1.06)
   }
 
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1)
   }
 }
 
@@ -367,128 +360,108 @@
   80%,
   100% {
     transform: scale(.6);
-    opacity: .5;
+    opacity: .5
   }
 
   40% {
     transform: scale(1);
-    opacity: 1;
+    opacity: 1
   }
 }
 
 @keyframes sheetUp {
   from {
-    transform: translateY(100%);
+    transform: translateY(100%)
   }
 
   to {
-    transform: translateY(0);
+    transform: translateY(0)
   }
 }
 
 @keyframes profileSlideDown {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(.98);
+    transform: translateY(-8px) scale(.98)
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none
   }
 }
 
 @keyframes spin {
   to {
-    transform: rotate(360deg);
+    transform: rotate(360deg)
   }
 }
 
 @keyframes wigglePopup {
-  0% {
-    transform: translate(-50%, -50%) scale(1) rotate(0);
+
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1)
   }
 
   20% {
-    transform: translate(-50%, -50%) scale(1.04) rotate(-1.2deg);
+    transform: translate(-50%, -50%) scale(1.04) rotate(-1.2deg)
   }
 
   40% {
-    transform: translate(-50%, -50%) scale(1.02) rotate(1.2deg);
+    transform: translate(-50%, -50%) scale(1.02) rotate(1.2deg)
   }
 
   60% {
-    transform: translate(-50%, -50%) scale(1.01) rotate(-.6deg);
-  }
-
-  80% {
-    transform: translate(-50%, -50%) scale(1) rotate(.4deg);
-  }
-
-  100% {
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1.01) rotate(-.6deg)
   }
 }
 
 @keyframes wiggleSave {
-  0% {
-    transform: scale(1) rotate(0);
+
+  0%,
+  100% {
+    transform: scale(1)
   }
 
   25% {
-    transform: scale(1.06) rotate(-1.5deg);
+    transform: scale(1.06) rotate(-1.5deg)
   }
 
   50% {
-    transform: scale(1.03) rotate(1.5deg);
-  }
-
-  75% {
-    transform: scale(1.01) rotate(-.7deg);
-  }
-
-  100% {
-    transform: scale(1);
+    transform: scale(1.03) rotate(1.5deg)
   }
 }
 
 @keyframes wiggleAdd {
-  0% {
-    transform: scale(1) rotate(0);
+
+  0%,
+  100% {
+    transform: scale(1)
   }
 
   25% {
-    transform: scale(1.07) rotate(1.5deg);
+    transform: scale(1.07) rotate(1.5deg)
   }
 
   50% {
-    transform: scale(1.04) rotate(-1.5deg);
-  }
-
-  75% {
-    transform: scale(1.01) rotate(.7deg);
-  }
-
-  100% {
-    transform: scale(1);
+    transform: scale(1.04) rotate(-1.5deg)
   }
 }
 
 @keyframes wiggleClick {
-  0% {
-    transform: scale(1) rotate(0);
+
+  0%,
+  100% {
+    transform: scale(1)
   }
 
   30% {
-    transform: scale(.94) rotate(-1deg);
+    transform: scale(.94) rotate(-1deg)
   }
 
   60% {
-    transform: scale(1.04) rotate(1deg);
-  }
-
-  100% {
-    transform: scale(1);
+    transform: scale(1.04) rotate(1deg)
   }
 }
 
@@ -497,14 +470,10 @@
 .nk-popup-btn,
 .konnekt-waitlist-icon-glow {
   box-shadow: none !important;
-  filter: none !important;
+  filter: none !important
 }
 
-/* ============================================================
-    5. LEFT: CHAT LIST
-  FIX: .chat-load-list-top = fixed header on mobile.
-  Only .chat-items-list scrolls.
-============================================================ */
+/* CHAT LIST */
 .chat-load-list {
   position: fixed;
   width: 460px;
@@ -516,16 +485,15 @@
   flex-direction: column;
   overflow: hidden;
   height: 100dvh;
-  z-index: 10;
+  z-index: 10
 }
 
-/* Fixed top wrapper - from regenerated HTML */
 .chat-load-list-top {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   background: var(--bg-header);
-  z-index: 20;
+  z-index: 20
 }
 
 .start-up {
@@ -533,44 +501,43 @@
   justify-content: space-between;
   flex-shrink: 0;
   align-items: center;
+  position: relative
 }
 
 .app-name {
   color: var(--text-main);
   margin: 30px;
-  left: 50px;
   font-size: 25px;
-  font-weight: 700;
+  font-weight: 700
 }
 
-/* FIX: Chats must stay in middle of KONNEKT and Plus */
 .app-chats-mid {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--text-main);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .empty-chat-icon-bounce {
   display: grid;
   place-items: center;
-  animation: emptyIconSoftBounce 2s ease-in-out infinite;
+  animation: emptyIconSoftBounce 2s ease-in-out infinite
 }
 
 .empty-chat-icon-bounce i,
 .empty-chat-icon-bounce svg {
   width: 34px;
   height: 34px;
-  color: var(--text-main);
+  color: var(--text-main)
 }
 
 .start-chat-icon {
   color: var(--bg-app);
   stroke-width: 4;
   width: 30px;
-  height: 25px;
+  height: 25px
 }
 
 .start-chat-btn {
@@ -583,17 +550,17 @@
   margin-right: 18px;
   cursor: pointer;
   position: relative;
-  transition: transform .15s ease;
+  transition: transform .15s
 }
 
 .start-chat-btn:active {
   transform: scale(.88);
-  animation: wiggleClick .3s ease;
+  animation: wiggleClick .3s
 }
 
 .start-chat-btn:hover .new-chat-text {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(0)
 }
 
 .new-chat-text {
@@ -605,23 +572,23 @@
   font-size: 15px;
   z-index: 100000;
   top: 43px;
-  background-color: #1a1a1a;
+  background: #1a1a1a;
   opacity: 0;
   pointer-events: none;
-  transition: all .2s ease;
+  transition: all .2s;
   transform: translateX(-8px);
-  border-radius: 4px;
+  border-radius: 4px
 }
 
 .search-wrap {
   position: relative;
   flex-shrink: 0;
   width: 100%;
-  padding: 0 20px 0 30px;
+  padding: 0 20px 0 30px
 }
 
 .search-chat {
-  background-color: #1a1a1a;
+  background: #1a1a1a;
   width: 100%;
   height: 40px;
   border: none;
@@ -630,17 +597,17 @@
   font-size: 16px !important;
   font-weight: 500;
   padding-left: 16px;
-  padding-right: 45px;
+  padding-right: 45px
 }
 
 .search-chat::placeholder {
   color: var(--text-main);
   font-size: 13px;
-  font-weight: 300;
+  font-weight: 300
 }
 
 .search-chat:hover {
-  border: 1px solid var(--text-main);
+  border: 1px solid var(--text-main)
 }
 
 .search-chat-icon {
@@ -649,21 +616,20 @@
   width: 20px;
   position: absolute;
   right: 35px;
-  top: 10px;
+  top: 10px
 }
 
-/* ===== 3-State Pill - All / Chats / Groups ===== */
 .chat-tabs {
   display: flex;
   gap: 8px;
-  padding: 16px 20px 0 20px;
+  padding: 16px 20px 0;
   flex-shrink: 0;
   overflow-x: auto;
-  scrollbar-width: none;
+  scrollbar-width: none
 }
 
 .chat-tabs::-webkit-scrollbar {
-  display: none;
+  display: none
 }
 
 .tab-btn {
@@ -675,12 +641,12 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: nowrap
 }
 
 .tab-btn:hover {
   border-color: var(--text-main);
-  color: var(--text-main);
+  color: var(--text-main)
 }
 
 .tab-btn.active {
@@ -688,7 +654,7 @@
   color: var(--bg-header);
   border-color: var(--text-main);
   font-weight: 700;
-  animation: drawBounce .4s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .4s
 }
 
 .chat-list {
@@ -697,10 +663,9 @@
   font-weight: 300;
   margin-left: 20px;
   margin-top: 16px;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
-/* ONLY this scrolls in Chat List */
 .chat-items-list {
   margin-top: 15px;
   display: flex;
@@ -709,7 +674,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 20px;
+  padding-bottom: 20px
 }
 
 .chat-item {
@@ -718,39 +683,38 @@
   gap: 12px;
   padding: 12px 20px;
   cursor: pointer;
-  transition: background .2s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
+  transition: background .2s, transform .2s;
   border-bottom: 1px solid rgba(255, 255, 255, .05);
   width: 100%;
   flex-shrink: 0;
-  position: relative;
+  position: relative
 }
 
 .chat-item:hover {
-  background-color: rgba(255, 255, 255, .06);
+  background: rgba(255, 255, 255, .06)
 }
 
 .chat-item:active {
-  transform: scale(.98);
+  transform: scale(.98)
 }
 
 .chat-item.hidden-by-search,
 .chat-item.hidden-by-tab {
-  display: none !important;
+  display: none !important
 }
 
 .chat-item.active {
-  background: rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .08)
 }
 
-/* FIX: Blocked chat in CHAT LIST has NO border / NO Blocked tag */
 .chat-item .chat-blocked-tag,
 .chat-blocked-tag {
-  display: none !important;
+  display: none !important
 }
 
 .chat-item.blocked-item .chat-info {
   filter: none !important;
-  opacity: 1 !important;
+  opacity: 1 !important
 }
 
 .chat-avatar {
@@ -765,9 +729,9 @@
   font-size: 18px;
   color: #fff;
   user-select: none;
-  background-color: #2a2a2a;
+  background: #2a2a2a;
   overflow: hidden;
-  position: relative;
+  position: relative
 }
 
 .chat-avatar img {
@@ -776,7 +740,7 @@
   object-fit: cover;
   border-radius: inherit;
   position: absolute;
-  inset: 0;
+  inset: 0
 }
 
 .chat-avatar .avatar-initials {
@@ -786,19 +750,19 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
+  height: 100%
 }
 
 .chat-avatar.has-image .avatar-initials {
-  display: none;
+  display: none
 }
 
 .chat-avatar:not(.has-image) img {
-  display: none;
+  display: none
 }
 
 .chat-avatar.group-avatar {
-  border-radius: 14px;
+  border-radius: 14px
 }
 
 .chat-info {
@@ -807,14 +771,14 @@
   flex-direction: column;
   gap: 4px;
   overflow: hidden;
-  min-width: 0;
+  min-width: 0
 }
 
 .chat-top-row,
 .chat-bottom-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: center
 }
 
 .chat-name {
@@ -823,14 +787,14 @@
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis
 }
 
 .chat-date {
   color: #888;
   font-size: 12px;
   flex-shrink: 0;
-  margin-left: 10px;
+  margin-left: 10px
 }
 
 .chat-last-message {
@@ -841,23 +805,23 @@
   text-overflow: ellipsis;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 5px
 }
 
 .chat-last-message.deleted-preview {
   color: #777;
-  font-style: italic;
+  font-style: italic
 }
 
 .deleted-preview-icon {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  color: #777;
+  color: #777
 }
 
 .chat-unread {
-  background-color: #0a84ff;
+  background: #0a84ff;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -869,24 +833,21 @@
   justify-content: center;
   padding: 0 6px;
   flex-shrink: 0;
-  animation: iphoneBounce .4s cubic-bezier(.16, 1, .3, 1);
+  animation: iphoneBounce .4s
 }
 
 .chat-item:not(.unread) .chat-unread {
-  display: none;
+  display: none
 }
 
-.chat-last-message.is-draft {
-  color: #9a9a9a !important;
-  font-style: italic;
-}
-
+.chat-last-message.is-draft,
 .chat-item.has-draft .chat-last-message {
   color: #9a9a9a !important;
+  font-style: italic
 }
 
 #msgInput.has-draft {
-  color: #fff;
+  color: #fff
 }
 
 .draft-clear-btn {
@@ -899,11 +860,11 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .draft-clear-btn[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .chat-empty-state-mobile {
@@ -911,34 +872,32 @@
   padding: 16px;
   flex: 1;
   overflow-y: auto;
-  text-align: center;
+  text-align: center
 }
 
 .chat-empty-state-mobile.show {
   display: block;
-  animation: drawBounce .45s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .45s
 }
 
 .chat-empty-state-mobile h3 {
   color: #fff;
   font-size: 20px;
-  margin: 14px 0 6px;
+  margin: 14px 0 6px
 }
 
 .chat-empty-state-mobile p {
   color: #888;
   font-size: 13px;
-  margin: 0 0 16px;
+  margin: 0 0 16px
 }
 
 .chat-load-list.is-empty-mobile .chat-tabs,
 .chat-load-list.is-empty-mobile .chat-list {
-  display: none;
+  display: none
 }
 
-/* ============================================================
-    6. INCOMING CALL TILE
-============================================================ */
+/* INCOMING TILE */
 .konnekt-incoming-tile {
   display: none;
   align-items: center;
@@ -947,11 +906,11 @@
   background: #1a1a1a;
   border: 1px solid rgba(255, 255, 255, .1);
   border-radius: 14px;
-  padding: 10px 12px;
+  padding: 10px 12px
 }
 
 .konnekt-incoming-tile.show {
-  display: flex;
+  display: flex
 }
 
 .konnekt-incoming-tile.inside-chat {
@@ -960,7 +919,7 @@
   left: 12px;
   right: 12px;
   margin: 0;
-  z-index: 85;
+  z-index: 85
 }
 
 .konnekt-incoming-ava {
@@ -968,12 +927,12 @@
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .konnekt-incoming-info {
   flex: 1;
-  min-width: 0;
+  min-width: 0
 }
 
 .konnekt-incoming-name {
@@ -983,18 +942,18 @@
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis
 }
 
 .konnekt-incoming-sub {
   color: #888;
   font-size: 12px;
-  margin: 2px 0 0;
+  margin: 2px 0 0
 }
 
 .konnekt-incoming-actions {
   display: flex;
-  gap: 8px;
+  gap: 8px
 }
 
 .konnekt-call-mini {
@@ -1005,27 +964,25 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: #fff;
+  color: #fff
 }
 
 .konnekt-call-mini.accept {
-  background: #0a84ff;
+  background: #0a84ff
 }
 
 .konnekt-call-mini.decline {
   background: #ff3b30;
-  transform: rotate(135deg);
+  transform: rotate(135deg)
 }
 
 .konnekt-call-mini i,
 .konnekt-call-mini svg {
   width: 18px;
-  height: 18px;
+  height: 18px
 }
 
-/* ============================================================
-    7. RIGHT WRAP + EMPTY STATE
-============================================================ */
+/* RIGHT + EMPTY */
 .chat-right-wrap {
   position: fixed;
   left: 515px;
@@ -1035,26 +992,26 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background-color: var(--bg-app);
-  z-index: 5;
+  background: var(--bg-app);
+  z-index: 5
 }
 
 .chat-right-wrap[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .chat-background {
   position: relative;
   width: 100%;
   flex: 1;
-  background-color: var(--bg-app);
+  background: var(--bg-app);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .chat-background[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .chat-empty-state {
@@ -1063,11 +1020,11 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  overflow-y: auto;
+  overflow-y: auto
 }
 
 .chat-empty-state[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .chat-empty-card {
@@ -1082,7 +1039,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  animation: drawBounce .5s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .5s
 }
 
 .chat-empty-icon {
@@ -1091,21 +1048,21 @@
   border-radius: 50%;
   background: #1a1a1a;
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .chat-empty-icon i,
 .chat-empty-icon svg {
   width: 32px;
   height: 32px;
-  color: #fff;
+  color: #fff
 }
 
 .chat-empty-title {
   color: var(--text-main);
   font-size: 22px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .chat-empty-desc {
@@ -1113,14 +1070,14 @@
   font-size: 14px;
   line-height: 1.4;
   margin: 0;
-  max-width: 380px;
+  max-width: 380px
 }
 
 .chat-empty-three {
   display: flex;
   gap: 10px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 10px
 }
 
 .chat-empty-three-item {
@@ -1134,12 +1091,11 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  color: var(--text-main);
+  color: var(--text-main)
 }
 
 .chat-empty-three-item:active {
-  transform: scale(.95);
-  animation: wiggleClick .3s ease;
+  transform: scale(.95)
 }
 
 .chat-empty-three-icon {
@@ -1148,7 +1104,7 @@
   border-radius: 10px;
   background: #fff;
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .chat-empty-three-icon i,
@@ -1156,22 +1112,22 @@
   width: 22px;
   height: 22px;
   color: #111;
-  stroke-width: 2.5;
+  stroke-width: 2.5
 }
 
 .chat-empty-three-item b {
-  font-size: 13px;
+  font-size: 13px
 }
 
 .chat-empty-three-item small {
   font-size: 11px;
   color: #888;
-  line-height: 1.3;
+  line-height: 1.3
 }
 
 .chat-empty-bottom {
   width: 100%;
-  margin-top: 6px;
+  margin-top: 6px
 }
 
 .chat-empty-start-btn {
@@ -1183,24 +1139,16 @@
   color: #fff;
   font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer
 }
 
-.chat-empty-start-btn:active {
-  transform: scale(.97);
-  animation: wiggleSave .35s ease;
-}
-
-/* ============================================================
-    8. CHAT HEADER
-============================================================ */
+/* HEADER */
 .profile-extraBorder {
   display: flex;
-  flex-direction: row;
   gap: 10px;
   align-items: center;
   margin-left: 50px;
-  overflow: visible;
+  overflow: visible
 }
 
 .arrow-icon {
@@ -1212,14 +1160,14 @@
   cursor: pointer;
   display: none;
   align-items: center;
-  justify-content: center;
+  justify-content: center
 }
 
 .arrow-left-chatBackground {
   color: var(--text-main);
   stroke-width: 2;
   width: 25px;
-  height: 25px;
+  height: 25px
 }
 
 .profile-border {
@@ -1227,13 +1175,13 @@
   height: 50px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .15);
-  background-color: var(--ava-bg, #2a2a2a);
+  background: var(--ava-bg, #2a2a2a);
   flex-shrink: 0;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .profile-border img {
@@ -1242,11 +1190,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
+  z-index: 2
 }
 
 .profile-border:not(.has-image) img {
-  display: none;
+  display: none
 }
 
 .profile-text {
@@ -1254,26 +1202,24 @@
   font-weight: 700;
   color: #fff;
   position: relative;
-  z-index: 1;
+  z-index: 1
 }
 
 .profile-border.has-image .profile-text {
-  display: none;
+  display: none
 }
 
-/* Calls - Phone + Video */
 .calls {
   display: flex;
-  flex-direction: row;
   gap: 16px;
   align-items: center;
-  margin-right: 20px;
+  margin-right: 20px
 }
 
 .chat-background.is-group .calls,
 .chat-background.is-group .phone-call-btn,
 .chat-background.is-group .chat-video-btn {
-  display: none !important;
+  display: none !important
 }
 
 .chat-header-action-btn {
@@ -1286,19 +1232,18 @@
   place-items: center;
   cursor: pointer;
   color: var(--text-main);
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .chat-header-action-btn:active {
-  transform: scale(.88);
-  animation: wiggleClick .3s ease;
+  transform: scale(.88)
 }
 
 .chat-header-action-btn i,
 .chat-header-action-btn svg {
   width: 22px;
   height: 22px;
-  stroke-width: 2.2;
+  stroke-width: 2.2
 }
 
 .phone-call,
@@ -1308,7 +1253,7 @@
   height: 25px;
   width: 25px;
   cursor: pointer;
-  display: block;
+  display: block
 }
 
 .profile-with-mood {
@@ -1316,14 +1261,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  overflow: visible;
+  overflow: visible
 }
 
 .profile-open-btn {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 0
 }
 
 .chat-header-name-wrap {
@@ -1331,48 +1276,47 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  text-align: left;
+  text-align: left
 }
 
 .chat-header-name-wrap .chat-name {
   font-size: 20px;
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.1
 }
 
 .chat-header-status {
   font-size: 12px;
   color: #0a84ff;
-  font-weight: 500;
+  font-weight: 500
 }
 
 .chat-header-status.offline {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .chat-header-status.group-status {
-  color: #888;
+  color: #888
 }
 
 .chat-header-typing {
   font-size: 12px;
   color: #0a84ff;
-  font-weight: 500;
+  font-weight: 500
 }
 
 .chat-header-typing[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .chat-online-dot {
-  display: none !important;
+  display: none !important
 }
 
 .chat-background.is-group .profile-border {
-  border-radius: 14px;
+  border-radius: 14px
 }
 
-/* Mood */
 .mood-float {
   position: absolute;
   top: 58px;
@@ -1382,7 +1326,7 @@
   flex-direction: column;
   align-items: center;
   z-index: 2000;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .mood-pill-wrapper {
@@ -1391,7 +1335,108 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: hidden
+}
+
+.mood-pill-wrapper {
+  overflow: visible !important
+}
+
+.mood-pill-mini {
+  overflow: visible !important;
+  gap: 6px
+}
+
+.mood-pill-mini.active {
+  display: flex !important
+}
+
+.mood-wave {
+  display: flex !important;
+  gap: 2px;
+  height: 12px;
+  min-width: 20px;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+  flex-shrink: 0
+}
+
+.mood-wave span {
+  display: block !important;
+  width: 2.5px !important;
+  min-width: 2.5px;
+  background: #0a84ff !important;
+  border-radius: 10px;
+  transform-origin: center;
+  animation: moodWave .8s ease-in-out infinite !important
+}
+
+.mood-wave span:nth-child(1) {
+  height: 5px !important;
+  animation-delay: 0s !important
+}
+
+.mood-wave span:nth-child(2) {
+  height: 10px !important;
+  animation-delay: .15s !important
+}
+
+.mood-wave span:nth-child(3) {
+  height: 7px !important;
+  animation-delay: .3s !important
+}
+
+.mood-wave span:nth-child(4) {
+  height: 12px !important;
+  animation-delay: .45s !important
+}
+
+.mood-wave.big {
+  height: 18px;
+  gap: 3px;
+  min-width: 26px
+}
+
+.mood-wave.big span {
+  width: 3px !important;
+  min-width: 3px
+}
+
+.mood-wave.big span:nth-child(1) {
+  height: 7px !important
+}
+
+.mood-wave.big span:nth-child(2) {
+  height: 15px !important
+}
+
+.mood-wave.big span:nth-child(3) {
+  height: 9px !important
+}
+
+.mood-wave.big span:nth-child(4) {
+  height: 17px !important
+}
+
+.music-bars {
+  align-items: center
+}
+
+.music-bars span {
+  height: 10px;
+  animation: moodWave .8s infinite;
+  transform-origin: center
+}
+
+.music-bars span:nth-child(2) {
+  height: 15px;
+  animation-delay: .15s
+}
+
+.music-bars span:nth-child(3) {
+  height: 8px;
+  animation-delay: .3s
 }
 
 .mood-pill-mini {
@@ -1404,37 +1449,37 @@
   border: 1px solid rgba(255, 255, 255, .12);
   white-space: nowrap;
   height: 28px;
-  animation: moodFadeIn .28s cubic-bezier(.16, 1, .3, 1);
+  animation: moodFadeIn .28s
 }
 
 .mood-pill-mini.active {
-  display: flex;
+  display: flex
 }
 
 .mood-pill-mini span {
   color: #fff;
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .mood-icon {
   width: 12px;
   height: 12px;
-  color: #fff;
+  color: #fff
 }
 
 .mood-wave {
   display: flex;
   gap: 2px;
   height: 8px;
-  align-items: flex-end;
+  align-items: flex-end
 }
 
 .mood-wave span {
   width: 2px;
   background: #0a84ff;
   border-radius: 10px;
-  animation: moodWave .8s infinite ease-in-out;
+  animation: moodWave .8s infinite
 }
 
 .mood-card {
@@ -1447,74 +1492,42 @@
   min-width: 150px;
   flex-direction: column;
   align-items: center;
-  animation: moodCardPop .28s cubic-bezier(.16, 1, .3, 1);
+  animation: moodCardPop .28s
 }
 
 .mood-float.open .mood-card {
-  display: flex;
+  display: flex
 }
 
 .mood-card-title {
   color: #fff;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .mood-card-artist {
   color: rgba(255, 255, 255, .55);
   font-size: 11px;
-  margin: 2px 0 6px;
+  margin: 2px 0 6px
 }
 
 .mood-card-time {
   color: rgba(255, 255, 255, .4);
   font-size: 10px;
-  margin: 0 0 6px;
+  margin: 0 0 6px
 }
 
 .mood-wave.big {
   height: 14px;
-  gap: 3px;
+  gap: 3px
 }
 
 .mood-wave.big span {
-  width: 3px;
-}
-
-.mood-float .mood-wave span:nth-child(1) {
-  height: 4px !important;
-}
-
-.mood-float .mood-wave span:nth-child(2) {
-  height: 8px !important;
-}
-
-.mood-float .mood-wave span:nth-child(3) {
-  height: 5px !important;
-}
-
-.mood-float .mood-wave span:nth-child(4) {
-  height: 11px !important;
-}
-
-.mood-float .mood-wave.big span:nth-child(1) {
-  height: 6px !important;
-}
-
-.mood-float .mood-wave.big span:nth-child(2) {
-  height: 14px !important;
-}
-
-.mood-float .mood-wave.big span:nth-child(3) {
-  height: 8px !important;
-}
-
-.mood-float .mood-wave.big span:nth-child(4) {
-  height: 16px !important;
+  width: 3px
 }
 
 .chat-background.is-group .mood-float {
-  display: none;
+  display: none
 }
 
 .profile-headerchatBackground {
@@ -1522,12 +1535,12 @@
   flex-shrink: 0;
   width: 100%;
   height: 70px;
-  background-color: var(--bg-header);
+  background: var(--bg-header);
   border-bottom: 2px solid #000;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 80 !important;
+  z-index: 80 !important
 }
 
 .chat-messages {
@@ -1539,7 +1552,7 @@
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  position: relative;
+  position: relative
 }
 
 .chat-input-bar {
@@ -1550,16 +1563,14 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 8px 10px 14px 10px;
+  padding: 8px 10px 14px;
   background: var(--bg-header);
   border-top: 1px solid rgba(255, 255, 255, .08);
   z-index: 80 !important;
-  transition: transform .22s cubic-bezier(.16, 1, .3, 1);
+  transition: transform .22s
 }
 
-/* ============================================================
-    9. MESSAGES
-============================================================ */
+/* MESSAGES + TAIL */
 .msg-row {
   position: relative;
   display: flex;
@@ -1567,31 +1578,30 @@
   overflow: visible;
   touch-action: pan-y;
   align-items: flex-end;
-  gap: 8px;
+  gap: 8px
 }
 
 .msg-row.receiver {
-  justify-content: flex-start;
+  justify-content: flex-start
 }
 
 .msg-row.sender {
-  justify-content: flex-end;
+  justify-content: flex-end
 }
 
 .msg-row .bubble {
   position: relative;
   z-index: 2;
   will-change: transform;
-  transition: transform .22s cubic-bezier(.16, 1, .3, 1);
+  transition: transform .22s;
   max-width: 75%;
   padding: 9px 13px 8px;
   font-size: 15px;
   line-height: 19px;
   word-wrap: break-word;
-  overflow: visible !important;
+  overflow: visible !important
 }
 
-/* Group avatar */
 .group-msg-avatar,
 .group-msg-ava {
   width: 32px;
@@ -1605,7 +1615,7 @@
   font-weight: 700;
   flex-shrink: 0;
   overflow: hidden;
-  position: relative;
+  position: relative
 }
 
 .group-msg-avatar img,
@@ -1615,18 +1625,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
+  z-index: 2
 }
 
 .group-msg-avatar span,
 .group-msg-ava span {
   position: relative;
-  z-index: 1;
+  z-index: 1
 }
 
 .group-msg-avatar.has-image span,
 .group-msg-ava.has-image span {
-  display: none;
+  display: none
 }
 
 .group-msg-name {
@@ -1634,35 +1644,27 @@
   font-weight: 700;
   color: #0a84ff;
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: 2px
 }
 
 .msg-row.sender .group-msg-avatar,
 .msg-row.sender .group-msg-ava,
 .msg-row.sender .group-msg-name {
-  display: none;
+  display: none
 }
 
 .chat-background:not(.is-group) .group-msg-avatar,
 .chat-background:not(.is-group) .group-msg-ava,
 .chat-background:not(.is-group) .group-msg-name {
-  display: none !important;
+  display: none !important
 }
 
-.chat-background.is-group .msg-row.receiver.group-msg .group-msg-avatar,
-.chat-background.is-group .msg-row.receiver.group-msg .group-msg-ava {
-  display: grid;
-}
-
-/* ===== MESSAGE TAIL - RESTORED - DO NOT REMOVE ===== */
 .receiver-bubble {
   background: rgba(42, 42, 46, .96);
   backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
   color: #fff;
   border-radius: 20px 20px 20px 7px;
-  border: .5px solid rgba(255, 255, 255, .14);
-  box-shadow: inset 0 .6px 0 rgba(255, 255, 255, .22);
+  border: .5px solid rgba(255, 255, 255, .14)
 }
 
 .receiver-bubble::before {
@@ -1673,32 +1675,15 @@
   width: 14px;
   height: 16px;
   background: rgba(42, 42, 46, .96);
-  border-radius: 0 10px 0 0;
-  clip-path: path('M 0 16 C 0 2, 4 0, 14 0 L 14 10 C 14 10, 8 10, 4 14 L 0 16 Z');
-}
-
-.receiver-bubble::after {
-  content: '';
-  position: absolute;
-  left: -6.5px;
-  bottom: .5px;
-  width: 13px;
-  height: 15px;
-  background: rgba(42, 42, 46, .96);
-  border-left: .5px solid rgba(255, 255, 255, .12);
-  clip-path: path('M 0 15 C 0 2, 3.5 0, 13 0 L 13 9.5 C 13 9.5, 7 9.5, 3.5 13 L 0 15 Z');
-  pointer-events: none;
+  clip-path: path('M 0 16 C 0 2, 4 0, 14 0 L 14 10 C 14 10, 8 10, 4 14 L 0 16 Z')
 }
 
 .sender-bubble {
-  background: linear-gradient(180deg, rgba(28, 102, 194, .98) 0%, rgba(22, 84, 162, .98) 100%);
+  background: linear-gradient(180deg, rgba(28, 102, 194, .98), rgba(22, 84, 162, .98));
   backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
   color: #fff;
   border-radius: 20px 20px 7px 20px;
-  border: .5px solid rgba(120, 200, 255, .22);
-  border-top: .5px solid rgba(140, 215, 255, .28);
-  box-shadow: inset 0 .6px 0 rgba(180, 235, 255, .24);
+  border: .5px solid rgba(120, 200, 255, .22)
 }
 
 .sender-bubble::before {
@@ -1709,24 +1694,9 @@
   width: 14px;
   height: 16px;
   background: rgba(22, 84, 162, .98);
-  border-radius: 10px 0 0 0;
-  clip-path: path('M 14 16 C 14 2, 10 0, 0 0 L 0 10 C 0 10, 6 10, 10 14 L 14 16 Z');
+  clip-path: path('M 14 16 C 14 2, 10 0, 0 0 L 0 10 C 0 10, 6 10, 10 14 L 14 16 Z')
 }
 
-.sender-bubble::after {
-  content: '';
-  position: absolute;
-  right: -6.5px;
-  bottom: .5px;
-  width: 13px;
-  height: 15px;
-  background: rgba(22, 84, 162, .98);
-  border-right: .5px solid rgba(120, 200, 255, .18);
-  clip-path: path('M 14 15 C 14 2, 10.5 0, 1 0 L 1 9.5 C 1 9.5, 7 9.5, 10.5 13 L 14 15 Z');
-  pointer-events: none;
-}
-
-/* No tail for media / sticker / voice / deleted / typing / call */
 .image-bubble::before,
 .image-bubble::after,
 .video-bubble::before,
@@ -1741,34 +1711,34 @@
 .typing-bubble::after,
 .call-bubble::before,
 .call-bubble::after {
-  display: none !important;
+  display: none !important
 }
 
 .sender-bubble.sending {
-  opacity: .86;
+  opacity: .86
 }
 
 .tick-icon {
   width: 15px;
   height: 15px;
-  stroke-width: 2.5;
+  stroke-width: 2.5
 }
 
 .tick-icon.clock {
   width: 12px;
-  height: 12px;
+  height: 12px
 }
 
 .tick-icon.blue {
-  color: #53bdeb;
+  color: #53bdeb
 }
 
 .tick-icon.grey {
-  color: #9aa0a6;
+  color: #9aa0a6
 }
 
 .tick-icon.single {
-  color: #fff;
+  color: #fff
 }
 
 .msg-meta {
@@ -1777,24 +1747,22 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 500;
-  color: rgba(255, 255, 255, .88);
+  color: rgba(255, 255, 255, .88)
 }
 
 .msg-meta.right-meta {
   justify-content: flex-end;
   margin-left: auto;
-  text-align: right;
   width: 100%;
-  margin-top: 4px;
+  margin-top: 4px
 }
 
 .msg-time {
   font-size: 11px;
   font-weight: 500;
-  color: rgba(255, 255, 255, .88);
+  color: rgba(255, 255, 255, .88)
 }
 
-/* Encryption / Date / System */
 .encryption-notice {
   align-self: center;
   display: flex;
@@ -1805,35 +1773,33 @@
   border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 12px;
   padding: 10px 12px;
-  margin: 8px 0;
+  margin: 8px 0
 }
 
 .encryption-notice p {
   font-size: 11px;
   line-height: 14px;
   color: #9aa0a6;
-  margin: 0;
+  margin: 0
 }
 
 .enc-lock {
   width: 14px;
   height: 14px;
   color: #9aa0a6;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .date-sep {
   display: block;
   height: 1px;
-  margin: 0;
-  padding: 0;
   opacity: 0;
   pointer-events: none;
-  visibility: hidden;
+  visibility: hidden
 }
 
 .date-sep span {
-  display: none;
+  display: none
 }
 
 .floating-date {
@@ -1851,17 +1817,17 @@
   z-index: 40;
   opacity: 0;
   pointer-events: none;
-  transition: all .28s cubic-bezier(.16, 1, .3, 1);
+  transition: all .28s;
   white-space: nowrap;
   min-height: 22px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: center
 }
 
 .floating-date.show {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(-50%)
 }
 
 .system-msg {
@@ -1869,7 +1835,7 @@
   display: flex;
   justify-content: center;
   margin: 6px 0;
-  max-width: 85%;
+  max-width: 85%
 }
 
 .system-msg span {
@@ -1880,12 +1846,11 @@
   padding: 5px 12px;
   border-radius: 100px;
   text-align: center;
-  line-height: 1.3;
+  line-height: 1.3
 }
 
-/* Deleted */
 .deleted-row {
-  pointer-events: none;
+  pointer-events: none
 }
 
 .deleted-bubble {
@@ -1896,29 +1861,28 @@
   display: flex !important;
   align-items: center;
   gap: 8px;
-  border-radius: 16px !important;
+  border-radius: 16px !important
 }
 
 .deleted-bubble i,
 .deleted-bubble svg {
   width: 14px;
   height: 14px;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .deleted-bubble p {
   margin: 0;
-  font-size: 13px;
+  font-size: 13px
 }
 
-/* Unread separator */
 .unread-sep {
   display: flex;
   justify-content: center;
   align-items: center;
   margin: 16px 0;
   position: relative;
-  animation: unreadPop .28s cubic-bezier(.16, 1, .3, 1);
+  animation: unreadPop .28s
 }
 
 .unread-sep::before {
@@ -1928,7 +1892,7 @@
   right: 8%;
   top: 50%;
   height: .5px;
-  background: rgba(255, 255, 255, .10);
+  background: rgba(255, 255, 255, .10)
 }
 
 .unread-sep span {
@@ -1942,10 +1906,9 @@
   padding: 5px 12px;
   border-radius: 100px;
   letter-spacing: .4px;
-  text-transform: uppercase;
+  text-transform: uppercase
 }
 
-/* iOS Notify */
 .ios-notify {
   position: absolute;
   top: 82px;
@@ -1961,12 +1924,12 @@
   align-items: center;
   gap: 11px;
   z-index: 90;
-  animation: iosNotifyIn .34s cubic-bezier(.16, 1, .3, 1);
-  cursor: pointer;
+  animation: iosNotifyIn .34s;
+  cursor: pointer
 }
 
 .ios-notify.hide {
-  animation: iosNotifyOut .22s cubic-bezier(.16, 1, .3, 1) forwards;
+  animation: iosNotifyOut .22s forwards
 }
 
 .ios-notify-avatar {
@@ -1979,7 +1942,7 @@
   color: #fff;
   font-weight: 700;
   font-size: 16px;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .ios-notify-content {
@@ -1988,7 +1951,7 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .ios-notify-name {
@@ -1997,7 +1960,7 @@
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis
 }
 
 .ios-notify-msg {
@@ -2005,20 +1968,19 @@
   font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis
 }
 
 .ios-notify-time {
   color: rgba(255, 255, 255, .48);
   font-size: 11px;
   font-weight: 600;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
-/* Call rows */
 .call-row {
   justify-content: center !important;
-  margin: 8px 0;
+  margin: 8px 0
 }
 
 .call-bubble {
@@ -2029,42 +1991,40 @@
   border: 1px solid rgba(255, 255, 255, .08) !important;
   border-radius: 14px !important;
   padding: 10px 14px !important;
-  max-width: 75% !important;
+  max-width: 75% !important
 }
 
 .call-bubble.missed {
-  border-color: rgba(255, 59, 48, .25) !important;
+  border-color: rgba(255, 59, 48, .25) !important
 }
 
 .call-icon {
   width: 20px;
   height: 20px;
-  color: #0a84ff;
+  color: #0a84ff
 }
 
 .call-icon.missed {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .call-info {
   display: flex;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .call-info span:first-child {
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
+  color: #fff
 }
 
 .call-time {
   font-size: 11px;
-  color: #888;
+  color: #888
 }
 
-/* ============================================================
-    10. IMAGE / VIDEO - Caption INSIDE same bubble
-============================================================ */
+/* IMAGE/VIDEO */
 .image-bubble,
 .video-bubble {
   position: relative;
@@ -2077,6 +2037,7 @@
   width: fit-content !important;
   max-width: 280px !important;
   padding: 0 !important;
+  cursor: pointer
 }
 
 .image-bubble .img-wrap,
@@ -2087,7 +2048,7 @@
   display: block;
   line-height: 0;
   overflow: hidden;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px 16px 0 0
 }
 
 .image-bubble .img-wrap img,
@@ -2098,11 +2059,11 @@
   min-width: 160px;
   height: auto;
   max-height: 320px;
-  object-fit: cover;
+  object-fit: cover
 }
 
 .video-wrap video {
-  background: #000;
+  background: #000
 }
 
 .video-play-center {
@@ -2118,7 +2079,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .video-duration {
@@ -2130,13 +2091,13 @@
   border-radius: 8px;
   font-size: 11px;
   color: #fff;
-  line-height: 1;
+  line-height: 1
 }
 
 .img-caption-wrap {
   width: 100%;
   max-width: 280px;
-  background: #1a5fb4;
+  background: #1a5fb4
 }
 
 .img-caption-text {
@@ -2145,7 +2106,7 @@
   line-height: 18px;
   color: #fff;
   word-wrap: break-word;
-  white-space: pre-wrap;
+  white-space: pre-wrap
 }
 
 .msg-meta.over-image {
@@ -2160,21 +2121,20 @@
   color: #fff !important;
   z-index: 2 !important;
   width: auto !important;
-  margin: 0 !important;
+  margin: 0 !important
 }
 
-/* ===== Loading - CENTERED ===== */
 .media-loading-overlay {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   background: rgba(0, 0, 0, .35);
-  z-index: 3;
+  z-index: 3
 }
 
 .media-loading-overlay[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .media-loading-circle {
@@ -2186,26 +2146,26 @@
   display: grid;
   place-items: center;
   position: relative;
-  color: #fff;
+  color: #fff
 }
 
 .media-loading-circle i,
 .media-loading-circle svg {
   width: 20px;
-  height: 20px;
+  height: 20px
 }
 
 .media-loading-circle .media-retry-icon {
-  display: none;
+  display: none
 }
 
 .media-loading-overlay.is-retry .media-download-icon,
 .media-loading-overlay.is-retry .media-loading-percent {
-  display: none;
+  display: none
 }
 
 .media-loading-overlay.is-retry .media-retry-icon {
-  display: block;
+  display: block
 }
 
 .media-loading-percent {
@@ -2216,7 +2176,7 @@
   font-size: 10px;
   font-weight: 700;
   color: #fff;
-  white-space: nowrap;
+  white-space: nowrap
 }
 
 .media-progress-ring {
@@ -2224,13 +2184,13 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  transform: rotate(-90deg);
+  transform: rotate(-90deg)
 }
 
 .media-progress-bg {
   fill: none;
   stroke: rgba(255, 255, 255, .2);
-  stroke-width: 3;
+  stroke-width: 3
 }
 
 .media-progress-fill {
@@ -2239,18 +2199,16 @@
   stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 126;
-  stroke-dashoffset: 126;
+  stroke-dashoffset: 126
 }
 
-/* ============================================================
-    11. VOICE
-============================================================ */
+/* VOICE + QUOTED */
 .voice-bubble {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
   min-width: 220px !important;
-  max-width: 280px !important;
+  max-width: 280px !important
 }
 
 .voice-play-area,
@@ -2260,7 +2218,7 @@
   height: 36px;
   flex-shrink: 0;
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .voice-play-btn {
@@ -2274,18 +2232,18 @@
   place-items: center;
   cursor: pointer;
   position: relative;
-  z-index: 1;
+  z-index: 1
 }
 
 .voice-play-btn i,
 .voice-play-btn svg {
   width: 18px;
-  height: 18px;
+  height: 18px
 }
 
 .voice-bubble.is-loading .voice-play-btn {
   opacity: 0;
-  pointer-events: none;
+  pointer-events: none
 }
 
 .voice-loading-overlay {
@@ -2293,23 +2251,12 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: transparent;
-  z-index: 2;
+  z-index: 2
 }
 
 .voice-loading-overlay .media-loading-circle {
   width: 36px;
-  height: 36px;
-}
-
-.voice-loading-overlay .media-loading-circle i {
-  width: 16px;
-  height: 16px;
-}
-
-.voice-loading-overlay .media-loading-percent {
-  bottom: -16px;
-  font-size: 9px;
+  height: 36px
 }
 
 .voice-wave {
@@ -2317,32 +2264,31 @@
   gap: 2px;
   height: 18px;
   align-items: center;
-  flex: 1;
+  flex: 1
 }
 
 .voice-wave span {
   width: 3px;
   background: #fff;
   border-radius: 10px;
-  height: 8px;
+  height: 8px
 }
 
 .voice-wave span:nth-child(2),
 .voice-wave span:nth-child(6) {
-  height: 14px;
+  height: 14px
 }
 
 .voice-wave span:nth-child(4) {
-  height: 18px;
+  height: 18px
 }
 
 .voice-duration {
   font-size: 12px;
   color: #fff;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
-/* Quoted */
 .quoted-msg,
 .quoted-reply {
   display: flex;
@@ -2354,7 +2300,7 @@
   margin-bottom: 6px;
   align-items: center;
   overflow: hidden;
-  max-width: 100%;
+  max-width: 100%
 }
 
 .quoted-thumb {
@@ -2362,20 +2308,20 @@
   height: 32px;
   border-radius: 6px;
   object-fit: cover;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .quoted-content {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-width: 0;
+  min-width: 0
 }
 
 .quoted-name {
   font-size: 12px;
   font-weight: 700;
-  color: #0a84ff;
+  color: #0a84ff
 }
 
 .quoted-text {
@@ -2384,12 +2330,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 160px;
+  max-width: 160px
 }
 
-/* ============================================================
-    12. STICKER - SMALL
-============================================================ */
+/* FIX STICKER 128px */
 .sticker-bubble {
   background: transparent !important;
   border: none !important;
@@ -2397,32 +2341,32 @@
   padding: 2px !important;
   position: relative;
   width: fit-content !important;
-  max-width: 120px !important;
-  box-shadow: none !important;
+  max-width: 140px !important;
+  box-shadow: none !important
 }
 
 .sticker-wrap,
 .sticker-media-wrap {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: 128px;
+  height: 128px;
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .sticker-bubble img,
 .sticker-bubble video {
-  width: 96px !important;
-  height: 96px !important;
-  max-width: 96px !important;
-  max-height: 96px !important;
+  width: 128px !important;
+  height: 128px !important;
+  max-width: 128px !important;
+  max-height: 128px !important;
   object-fit: contain !important;
-  display: block;
+  display: block
 }
 
 .sticker-bubble.is-loading img,
 .sticker-bubble.is-loading video {
-  filter: blur(6px) brightness(.6);
+  filter: blur(6px) brightness(.6)
 }
 
 .sticker-loading-overlay {
@@ -2432,7 +2376,7 @@
   place-items: center;
   z-index: 3;
   background: rgba(0, 0, 0, .25);
-  border-radius: 12px;
+  border-radius: 12px
 }
 
 .sticker-meta {
@@ -2444,37 +2388,34 @@
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, .1);
   margin: 0;
-  width: auto !important;
+  width: auto !important
 }
 
 .msg-row.sender .sticker-bubble {
-  margin-left: auto;
+  margin-left: auto
 }
 
 .msg-row.receiver .sticker-bubble {
-  margin-right: auto;
+  margin-right: auto
 }
 
-/* ============================================================
-    13. READ MORE
-============================================================ */
 .msg-text {
   display: block;
   word-break: break-word;
-  white-space: pre-wrap;
+  white-space: pre-wrap
 }
 
 .msg-text.long-text {
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .msg-text.long-text.expanded {
   display: block;
   -webkit-line-clamp: unset;
-  overflow: visible;
+  overflow: visible
 }
 
 .read-more-btn {
@@ -2485,28 +2426,26 @@
   font-weight: 700;
   cursor: pointer;
   padding: 2px 0 0;
-  display: none;
+  display: none
 }
 
 .read-more-btn.show {
-  display: inline-block;
+  display: inline-block
 }
 
 .preview-about-text.long-text {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .preview-about-text.long-text.expanded {
   display: block;
-  -webkit-line-clamp: unset;
+  -webkit-line-clamp: unset
 }
 
-/* ============================================================
-    14. INPUT BAR
-============================================================ */
+/* INPUT */
 .input-plus-btn {
   width: 36px;
   height: 36px;
@@ -2519,18 +2458,17 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  align-self: flex-end;
+  align-self: flex-end
 }
 
 .input-plus-btn:active {
-  transform: scale(.86);
-  animation: wiggleClick .3s ease;
+  transform: scale(.86)
 }
 
 .input-plus-btn i {
   width: 20px;
   height: 20px;
-  stroke-width: 2.6;
+  stroke-width: 2.6
 }
 
 .input-pill {
@@ -2544,7 +2482,7 @@
   border: 1px solid rgba(255, 255, 255, .08);
   min-height: 36px;
   min-width: 0;
-  max-height: 120px;
+  max-height: 120px
 }
 
 .emoji-sticker-btn {
@@ -2555,12 +2493,12 @@
   padding: 2px;
   cursor: pointer;
   align-self: flex-end;
-  margin-bottom: 4px;
+  margin-bottom: 4px
 }
 
 .emoji-sticker-btn i {
   width: 22px;
-  height: 22px;
+  height: 22px
 }
 
 #msgInput {
@@ -2576,6 +2514,8 @@
   padding: 2px 0;
   min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain
 }
 
 .mic-send-btn {
@@ -2590,34 +2530,31 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  align-self: flex-end;
+  align-self: flex-end
 }
 
 .mic-send-btn:active {
-  transform: scale(.86);
-  animation: wiggleClick .3s ease;
+  transform: scale(.86)
 }
 
 .mic-send-btn i {
   width: 20px;
-  height: 20px;
+  height: 20px
 }
 
 .icon-send {
-  display: none;
+  display: none
 }
 
 .mic-send-btn.sending .icon-mic {
-  display: none;
+  display: none
 }
 
 .mic-send-btn.sending .icon-send {
-  display: block;
+  display: block
 }
 
-/* ============================================================
-    15. TAKEOVERS - Blocked
-============================================================ */
+/* TAKEOVER */
 .input-takeover {
   flex-shrink: 0;
   width: 100%;
@@ -2630,11 +2567,11 @@
   background: var(--bg-header);
   border-top: 1px solid rgba(255, 255, 255, .08);
   text-align: center;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .input-takeover[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .input-takeover p {
@@ -2644,13 +2581,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  justify-content: center;
-}
-
-.input-takeover p i,
-.input-takeover p svg {
-  width: 16px;
-  height: 16px;
+  justify-content: center
 }
 
 .input-takeover button {
@@ -2661,15 +2592,14 @@
   border-radius: 50px;
   font-size: 13px;
   font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
+  cursor: pointer
 }
 
 .blocked-takeover-actions {
   display: flex;
   gap: 10px;
   justify-content: center;
-  width: 100%;
+  width: 100%
 }
 
 .blocked-action-btn {
@@ -2677,50 +2607,32 @@
   max-width: 140px;
   height: 38px;
   border-radius: 10px !important;
-  font-size: 13px !important;
+  font-size: 13px !important
 }
 
 .blocked-action-btn.unblock {
   background: var(--text-main) !important;
-  color: var(--bg-header) !important;
+  color: var(--bg-header) !important
 }
 
 .blocked-action-btn.delete {
   background: transparent !important;
   border: 1px solid rgba(255, 59, 48, .5) !important;
-  color: #ff3b30 !important;
-}
-
-.blocked-action-btn:active {
-  animation: wiggleSave .35s ease;
+  color: #ff3b30 !important
 }
 
 .blocked-takeover-text {
   color: #fff !important;
   font-weight: 700;
-  font-size: 14px !important;
+  font-size: 14px !important
 }
 
 .blocked-takeover-sub {
   color: #888 !important;
-  font-size: 12px !important;
+  font-size: 12px !important
 }
 
-.group-gone-takeover .takeover-title,
-.group-no-access-takeover .takeover-title {
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.group-no-access-takeover .takeover-sub {
-  color: #888;
-  font-size: 12px;
-}
-
-/* ============================================================
-    16. SCROLL DOWN / SWIPE / REPLY
-============================================================ */
+/* SCROLL DOWN / SWIPE / REPLY */
 .scroll-down-btn {
   position: absolute;
   bottom: 80px;
@@ -2739,19 +2651,19 @@
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px) scale(.94);
-  transition: bottom .28s cubic-bezier(.16, 1, .3, 1), opacity .22s ease, transform .28s cubic-bezier(.16, 1, .3, 1) !important;
+  transition: all .28s !important
 }
 
 .scroll-down-btn.show {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0) scale(1);
-  animation: iphoneBounce .35s cubic-bezier(.16, 1, .3, 1);
+  transform: none;
+  animation: iphoneBounce .35s
 }
 
 .scroll-down-btn i {
   width: 22px;
-  height: 22px;
+  height: 22px
 }
 
 .scroll-new-count {
@@ -2768,11 +2680,11 @@
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 0 5px;
+  padding: 0 5px
 }
 
 .scroll-new-count.show {
-  display: flex;
+  display: flex
 }
 
 .swipe-reply-icon {
@@ -2787,27 +2699,27 @@
   place-items: center;
   opacity: 0;
   transform: translateY(-50%) scale(.5);
-  transition: opacity .18s ease, transform .28s cubic-bezier(.16, 1, .3, 1);
+  transition: all .28s;
   z-index: 1;
-  pointer-events: none;
+  pointer-events: none
 }
 
 .msg-row.receiver .swipe-reply-icon {
-  left: 8px;
+  left: 8px
 }
 
 .msg-row.sender .swipe-reply-icon {
-  right: 8px;
+  right: 8px
 }
 
 .msg-row.swiping .swipe-reply-icon {
   opacity: 1;
-  transform: translateY(-50%) scale(1);
+  transform: translateY(-50%) scale(1)
 }
 
 .msg-row.releasing .swipe-reply-icon {
   opacity: 0 !important;
-  transform: translateY(-50%) scale(.5) !important;
+  transform: translateY(-50%) scale(.5) !important
 }
 
 .swipe-reply-icon i,
@@ -2815,7 +2727,7 @@
   width: 18px;
   height: 18px;
   color: #fff;
-  stroke-width: 2.2;
+  stroke-width: 2.2
 }
 
 .reply-preview {
@@ -2824,13 +2736,13 @@
   background: #1a1a1a;
   border-left: 4px solid #0a84ff;
   padding: 10px 12px;
-  width: 100%;
+  width: 100%
 }
 
 .reply-preview.show {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 10px
 }
 
 .reply-thumb {
@@ -2838,20 +2750,20 @@
   height: 36px;
   border-radius: 6px;
   object-fit: cover;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .reply-preview-content {
   flex: 1;
   overflow: hidden;
   display: flex;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .reply-preview-name {
   font-size: 12px;
   font-weight: 700;
-  color: #0a84ff;
+  color: #0a84ff
 }
 
 .reply-preview-text {
@@ -2859,7 +2771,7 @@
   color: rgba(255, 255, 255, .7);
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis
 }
 
 .reply-preview-close {
@@ -2867,17 +2779,15 @@
   border: none;
   color: #fff;
   display: flex;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .reply-preview-close i {
   width: 18px;
-  height: 18px;
+  height: 18px
 }
 
-/* ============================================================
-    17. HOLD / POPPED MESSAGE
-============================================================ */
+/* HOLD / POPPED + FIX COPY ONLY TEXT */
 .message-focus-overlay {
   position: absolute;
   top: 70px;
@@ -2889,12 +2799,12 @@
   z-index: 45;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .22s ease;
+  transition: opacity .22s
 }
 
 .message-focus-overlay.active {
   opacity: 1;
-  pointer-events: auto;
+  pointer-events: auto
 }
 
 .popped-message-container {
@@ -2908,10 +2818,10 @@
   align-items: center;
   gap: 12px;
   opacity: 0;
-  transition: opacity .22s ease;
+  transition: opacity .22s;
   width: auto;
   max-width: 90%;
-  pointer-events: none;
+  pointer-events: none
 }
 
 .popped-message-container.active {
@@ -2919,31 +2829,31 @@
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
   pointer-events: auto;
-  animation: popupContainerBounce .46s cubic-bezier(.16, 1, .3, 1);
+  animation: popupContainerBounce .46s
 }
 
 .popped-clone {
   display: flex;
   width: auto;
   max-width: 100%;
-  justify-content: center;
+  justify-content: center
 }
 
 .popped-clone .bubble {
   width: fit-content !important;
   max-width: 280px !important;
-  animation: iphone18MessageBounce .52s cubic-bezier(.16, 1, .3, 1);
-  transform-origin: center center;
+  animation: iphone18MessageBounce .52s;
+  transform-origin: center
 }
 
 .popped-clone .sticker-bubble {
-  max-width: 120px !important;
+  max-width: 140px !important
 }
 
 .popped-clone .sticker-bubble img,
 .popped-clone .sticker-bubble video {
-  width: 96px !important;
-  height: 96px !important;
+  width: 128px !important;
+  height: 128px !important
 }
 
 .emoji-react-bar {
@@ -2956,12 +2866,12 @@
   align-items: center;
   justify-content: center;
   width: auto;
-  align-self: center;
+  align-self: center
 }
 
 .emoji-react-bar.show {
   display: flex;
-  animation: emojiBarBounce .42s cubic-bezier(.16, 1, .3, 1);
+  animation: emojiBarBounce .42s
 }
 
 .emoji-react-bar button {
@@ -2974,31 +2884,28 @@
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform .12s ease;
+  transition: transform .12s
 }
 
 .emoji-react-bar button:active {
-  transform: scale(.86);
+  transform: scale(.86)
 }
 
 .emoji-react-bar button:hover {
   background: rgba(255, 255, 255, .1);
-  transform: scale(1.14);
+  transform: scale(1.14)
 }
 
 .emoji-plus-btn {
-  background: #2a2a2e !important;
-  width: 40px !important;
-  height: 40px !important;
+  background: #2a2a2e !important
 }
 
 .emoji-plus-btn i {
   width: 20px;
   height: 20px;
-  color: #fff;
+  color: #fff
 }
 
-/* Emoji picker - Full border */
 .emoji-picker-panel {
   display: none;
   position: absolute;
@@ -3012,12 +2919,12 @@
   border-radius: 20px;
   z-index: 70;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .emoji-picker-panel.show {
   display: flex;
-  animation: drawBounce .3s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .3s
 }
 
 .emoji-picker-header {
@@ -3027,7 +2934,7 @@
   padding: 12px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, .08);
   color: #fff;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .emoji-picker-header button {
@@ -3039,7 +2946,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .emoji-picker-grid {
@@ -3047,7 +2954,7 @@
   grid-template-columns: repeat(8, 1fr);
   gap: 6px;
   padding: 12px;
-  overflow-y: auto;
+  overflow-y: auto
 }
 
 .emoji-picker-grid button {
@@ -3056,11 +2963,11 @@
   font-size: 24px;
   cursor: pointer;
   padding: 6px;
-  border-radius: 10px;
+  border-radius: 10px
 }
 
 .emoji-picker-grid button:hover {
-  background: rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .1)
 }
 
 .reaction-action-popup {
@@ -3075,19 +2982,19 @@
   z-index: 70;
   flex-direction: column;
   gap: 6px;
-  min-width: 160px;
+  min-width: 160px
 }
 
 .reaction-action-popup.show {
   display: flex;
-  animation: drawBounce .25s ease;
+  animation: drawBounce .25s
 }
 
 .reaction-action-popup p {
   color: #fff;
   font-size: 13px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .reaction-action-popup button {
@@ -3097,10 +3004,9 @@
   padding: 10px;
   border-radius: 10px;
   cursor: pointer;
-  text-align: left;
+  text-align: left
 }
 
-/* Selected pill in header */
 .selected-pill {
   display: none;
   align-items: center;
@@ -3108,12 +3014,12 @@
   background: rgba(255, 255, 255, .12);
   border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 100px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 10px 4px 4px
 }
 
 .selected-pill.show {
   display: flex;
-  animation: drawBounce .3s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .3s
 }
 
 .header-cancel-btn {
@@ -3126,7 +3032,7 @@
   color: #fff;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .selected-count {
@@ -3134,24 +3040,23 @@
   font-size: 13px;
   font-weight: 700;
   min-width: 14px;
-  text-align: center;
+  text-align: center
 }
 
 .header-delete-btn {
-  display: none !important;
+  display: none !important
 }
 
 .header-cancel-btn i {
   width: 18px;
-  height: 18px;
+  height: 18px
 }
 
 .calls.hide-calls .phone-call,
 .calls.hide-calls .video-call {
-  display: none !important;
+  display: none !important
 }
 
-/* Message Action Pill - Hold */
 .message-action-pill {
   display: flex;
   flex-direction: column;
@@ -3159,13 +3064,12 @@
   border: .5px solid rgba(255, 255, 255, .14);
   border-radius: 20px;
   padding: 5px;
-  gap: 0;
   width: auto;
   min-width: 220px;
   max-width: 280px;
   align-self: center;
   overflow: hidden;
-  animation: pillBounceHold .46s cubic-bezier(.16, 1, .3, 1) .06s backwards;
+  animation: pillBounceHold .46s .06s backwards
 }
 
 .message-action-pill button {
@@ -3181,68 +3085,61 @@
   cursor: pointer;
   width: 100%;
   text-align: left;
-  border-radius: 12px;
+  border-radius: 12px
 }
 
 .message-action-pill button:hover {
-  background: rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .08)
 }
 
 .message-action-pill button+button {
   border-top: 1px solid rgba(255, 255, 255, .06);
-  border-radius: 0;
-}
-
-.message-action-pill button:first-child {
-  border-radius: 16px 16px 10px 10px;
-}
-
-.message-action-pill button:last-child {
-  border-radius: 10px 10px 16px 16px;
+  border-radius: 0
 }
 
 .message-action-pill button[data-action="delete"] {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .message-action-pill button[data-action="favorite"] {
-  color: #ffcc00;
+  color: #ffcc00
 }
 
 .message-action-pill button[data-action="save"][hidden] {
-  display: none !important;
+  display: none !important
+}
+
+/* FIX 9: Copy only text */
+.message-action-pill[data-msg-type="image"] [data-action="copy"],
+.message-action-pill[data-msg-type="video"] [data-action="copy"],
+.message-action-pill[data-msg-type="sticker"] [data-action="copy"],
+.message-action-pill[data-msg-type="voice"] [data-action="copy"],
+.message-action-pill[data-msg-type="file"] [data-action="copy"],
+.popped-message-container[data-msg-type="image"] [data-action="copy"],
+.popped-message-container[data-msg-type="video"] [data-action="copy"],
+.popped-message-container[data-msg-type="sticker"] [data-action="copy"],
+.popped-message-container[data-msg-type="voice"] [data-action="copy"] {
+  display: none !important
 }
 
 .popped-message-container.long-msg .emoji-react-bar {
-  order: -1;
-}
-
-.popped-message-container.long-msg .message-action-pill {
-  order: 1;
+  order: -1
 }
 
 .popped-message-container.short-msg {
   justify-content: flex-start;
-  padding-top: 18vh;
+  padding-top: 18vh
 }
 
 .popped-message-container.short-msg .message-action-pill {
-  margin-top: 12px;
+  margin-top: 12px
 }
 
-/* ============================================================
-    18. DELETE BAR - Delete For Me / Delete For Everyone
-  JS sets data-scope on .delete-action-bar:
-  sender-only = show both, receiver-only / mixed / other-only = only Delete For Me
-============================================================ */
+/* DELETE BAR */
 .chat-background.select-mode .chat-input-bar,
-.chat-background.select-mode-active .chat-input-bar {
-  display: none !important;
-}
-
-.chat-background.select-mode .reply-preview,
-.chat-background.select-mode-active .reply-preview {
-  display: none !important;
+.chat-background.select-mode-active .chat-input-bar,
+.chat-background.select-mode .reply-preview {
+  display: none !important
 }
 
 .delete-action-bar {
@@ -3254,12 +3151,12 @@
   flex-direction: column;
   gap: 10px;
   position: relative;
-  z-index: 80 !important;
+  z-index: 80 !important
 }
 
 .delete-action-bar.show {
   display: flex;
-  animation: drawBounce .3s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .3s
 }
 
 .delete-action-bar .delete-bar-title {
@@ -3267,14 +3164,14 @@
   font-size: 13px;
   font-weight: 700;
   text-align: center;
-  margin: 0;
+  margin: 0
 }
 
 .delete-action-bar .delete-bar-count {
   color: #888;
   font-size: 12px;
   text-align: center;
-  margin: 0;
+  margin: 0
 }
 
 .delete-opt {
@@ -3285,48 +3182,31 @@
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, .08);
   background: #1a1a1a;
-  color: #ff3b30;
+  color: #fff;
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   width: 100%;
-  text-align: left;
-}
-
-.delete-opt:last-of-type {
-  color: #fff;
-}
-
-.delete-opt[data-delete="me"] {
-  color: #fff;
+  text-align: left
 }
 
 .delete-opt[data-delete="everyone"] {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .delete-opt[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .delete-opt i {
   width: 20px;
-  height: 20px;
+  height: 20px
 }
 
 .delete-action-bar[data-scope="receiver-only"] .delete-opt[data-delete="everyone"],
 .delete-action-bar[data-scope="mixed"] .delete-opt[data-delete="everyone"],
 .delete-action-bar[data-scope="other-only"] .delete-opt[data-delete="everyone"] {
-  display: none !important;
-}
-
-.delete-action-bar[data-scope="sender-only"] .delete-opt[data-delete="everyone"] {
-  display: flex !important;
-}
-
-.delete-action-bar[data-scope="receiver-only"] .delete-opt[data-delete="me"],
-.delete-action-bar[data-scope="mixed"] .delete-opt[data-delete="me"] {
-  display: flex !important;
+  display: none !important
 }
 
 .msg-reaction-badge {
@@ -3343,26 +3223,17 @@
   z-index: 5;
   min-width: 22px;
   justify-content: center;
-  animation: badgePop .24s cubic-bezier(.16, 1, .3, 1);
-  cursor: pointer;
+  animation: badgePop .24s;
+  cursor: pointer
 }
 
 .msg-row.receiver .msg-reaction-badge {
   right: auto;
-  left: 6px;
+  left: 6px
 }
 
 .msg-reaction-badge.show {
-  display: flex;
-}
-
-.chat-background.select-mode .chat-messages {
-  overflow-y: auto !important;
-  pointer-events: auto !important;
-}
-
-.msg-row.select-mode {
-  pointer-events: auto !important;
+  display: flex
 }
 
 .select-circle {
@@ -3375,70 +3246,52 @@
   place-items: center;
   color: #fff;
   flex-shrink: 0;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .select-circle i,
 .select-circle svg {
   width: 14px;
-  height: 14px;
+  height: 14px
 }
 
 .chat-background.select-mode .select-circle {
-  display: grid;
+  display: grid
 }
 
 .select-circle.selected {
   background: #0a84ff;
-  border-color: #0a84ff;
+  border-color: #0a84ff
 }
 
-/* ============================================================
-    19. TYPING
-============================================================ */
+/* TYPING */
 .typing-row {
   display: flex !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-.typing-row.always-show {
-  display: flex !important;
-  opacity: 1 !important;
+  opacity: 1 !important
 }
 
 #typingIndicator {
-  display: flex !important;
-}
-
-#typingIndicator .group-typing-avatars {
-  display: none !important;
+  display: flex !important
 }
 
 .chat-background.is-group #typingIndicator {
-  display: none !important;
+  display: none !important
 }
 
 #groupTypingIndicator {
-  display: none !important;
+  display: none !important
 }
 
 .chat-background.is-group #groupTypingIndicator {
   display: flex !important;
   align-items: flex-end !important;
-  gap: 8px !important;
-}
-
-.group-typing-row {
-  display: flex !important;
-  align-items: flex-end !important;
-  gap: 8px !important;
+  gap: 8px !important
 }
 
 .group-typing-avatars {
   display: flex !important;
   align-items: center !important;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .gt-avatar {
@@ -3455,11 +3308,11 @@
   border: 2px solid #fff;
   margin-left: -8px;
   overflow: hidden;
-  position: relative;
+  position: relative
 }
 
 .gt-avatar:first-child {
-  margin-left: 0;
+  margin-left: 0
 }
 
 .gt-avatar img {
@@ -3468,16 +3321,16 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
+  z-index: 2
 }
 
 .gt-avatar span {
   position: relative;
-  z-index: 1;
+  z-index: 1
 }
 
 .gt-avatar.has-image span {
-  display: none;
+  display: none
 }
 
 .typing-bubble {
@@ -3490,19 +3343,14 @@
   height: 38px !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: center !important;
-}
-
-.typing-bubble.group {
-  background: #202c33 !important;
-  border-radius: 18px !important;
+  justify-content: center !important
 }
 
 .typing-dots {
   display: flex;
   gap: 4px;
   align-items: center;
-  justify-content: center;
+  justify-content: center
 }
 
 .typing-dots span {
@@ -3511,33 +3359,23 @@
   background: #8696a0;
   border-radius: 50%;
   display: block;
-  animation: typingBounce 1.4s infinite ease-in-out both;
+  animation: typingBounce 1.4s infinite both
 }
 
 .typing-dots span:nth-child(1) {
-  animation-delay: -.32s;
+  animation-delay: -.32s
 }
 
 .typing-dots span:nth-child(2) {
-  animation-delay: -.16s;
+  animation-delay: -.16s
 }
 
-.typing-dots span:nth-child(3) {
-  animation-delay: 0s;
-}
-
-.chat-background:not(.is-group) #groupTypingIndicator {
-  display: none !important;
-}
-
+.chat-background:not(.is-group) #groupTypingIndicator,
 .chat-background:not(.is-group) .group-typing-avatars {
-  display: none !important;
+  display: none !important
 }
 
-/* ============================================================
-    20. PLUS PILL - Create File / Sticker / Camera
-  FIX: Text under image - JS creates .pill-btn with <span> text
-============================================================ */
+/* PLUS PILL */
 .plus-pill-menu {
   display: none;
   position: absolute;
@@ -3550,12 +3388,12 @@
   z-index: 75;
   flex-direction: column;
   gap: 2px;
-  min-width: 180px;
+  min-width: 180px
 }
 
 .plus-pill-menu.show {
   display: flex;
-  animation: drawBounce .3s cubic-bezier(.16, 1, .3, 1);
+  animation: drawBounce .3s
 }
 
 .pill-btn {
@@ -3569,22 +3407,73 @@
   font-size: 14px;
   cursor: pointer;
   text-align: left;
-  border-radius: 10px;
+  border-radius: 10px
 }
 
 .pill-btn:hover {
-  background: rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .08)
 }
 
 .pill-btn i,
 .pill-btn svg {
   width: 20px;
-  height: 20px;
+  height: 20px
 }
 
-/* ============================================================
-    21. STICKER PANEL - Desktop center, Mobile bottom, Small + Scroll
-============================================================ */
+.sticker-border-panel {
+  width: min(360px, 94vw);
+  height: 400px;
+  max-height: 56vh;
+  border-radius: 20px
+}
+
+.sticker-panel-header {
+  padding: 14px 18px 10px
+}
+
+.sticker-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 14px;
+  padding: 18px;
+  justify-items: center;
+  align-content: start;
+  min-height: 0
+}
+
+.sticker-grid img,
+.sticker-grid video {
+  width: 64px;
+  height: 64px;
+  max-width: 64px;
+  max-height: 64px;
+  aspect-ratio: auto;
+  object-fit: contain;
+  display: block;
+  margin: auto
+}
+
+.sticker-item {
+  background: #1a1a1a;
+  border-radius: 16px;
+  width: 72px;
+  height: 72px;
+  aspect-ratio: auto;
+  padding: 6px
+}
+
+.sticker-add-box {
+  width: 72px;
+  height: 72px;
+  max-width: 72px;
+  max-height: 72px;
+  aspect-ratio: auto;
+  border-radius: 16px;
+  gap: 4px;
+  padding: 6px;
+  margin: 0
+}
+
+/* STICKER PANEL */
 .sticker-border-panel {
   display: none;
   position: absolute;
@@ -3600,12 +3489,12 @@
   z-index: 78;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .45)
 }
 
 .sticker-border-panel.show {
   display: flex;
-  animation: sheetUp .3s cubic-bezier(.16, 1, .3, 1);
+  animation: sheetUp .3s
 }
 
 .sticker-panel-header {
@@ -3614,7 +3503,7 @@
   justify-content: space-between;
   padding: 10px 16px;
   position: relative;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .panel-drag {
@@ -3625,13 +3514,13 @@
   position: absolute;
   left: 50%;
   top: 8px;
-  transform: translateX(-50%);
+  transform: translateX(-50%)
 }
 
 .sticker-panel-title {
   color: #fff;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 15px
 }
 
 .sticker-panel-close {
@@ -3643,7 +3532,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .sticker-grid {
@@ -3653,7 +3542,7 @@
   padding: 16px;
   overflow-y: auto;
   flex: 1;
-  align-content: start;
+  align-content: start
 }
 
 .sticker-grid img,
@@ -3665,7 +3554,7 @@
   border-radius: 12px;
   max-width: 56px;
   max-height: 56px;
-  margin: auto;
+  margin: auto
 }
 
 .sticker-item {
@@ -3675,12 +3564,12 @@
   border-radius: 12px;
   aspect-ratio: 1;
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .sticker-item.selected {
   outline: 2px solid #0a84ff;
-  background: rgba(10, 132, 255, .18);
+  background: rgba(10, 132, 255, .18)
 }
 
 .sticker-add-box {
@@ -3699,7 +3588,131 @@
   justify-content: center;
   gap: 2px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 10px
+}
+
+
+.chat-background .chat-sticker-select-mode,
+.chat-sticker-select-mode {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 500 !important;
+  display: none;
+  place-items: center !important;
+  padding: 20px !important;
+  background: rgba(0, 0, 0, .62) !important;
+  backdrop-filter: blur(6px);
+  box-sizing: border-box
+}
+
+.chat-sticker-select-mode.show,
+.chat-sticker-select-mode.active {
+  display: grid !important
+}
+
+.sticker-select-center-wrap {
+  width: min(92%, 440px);
+  max-height: 82%;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: auto;
+  overflow: hidden;
+  box-sizing: border-box
+}
+
+.sticker-select-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  flex-shrink: 0
+}
+
+.sticker-select-header button {
+  background: rgba(255, 255, 255, .12);
+  border: none;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer
+}
+
+.sticker-select-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 14px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 6px 4px 10px;
+  justify-items: center;
+  align-content: start
+}
+
+.sticker-select-grid img,
+.sticker-select-grid video {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  cursor: pointer;
+  border-radius: 12px;
+  display: block
+}
+
+.sticker-select-item {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  padding: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: #1a1a1a
+}
+
+.sticker-select-item.selected {
+  outline: 2px solid #0a84ff;
+  background: rgba(10, 132, 255, .15)
+}
+
+.add-sticker-action-row {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0
+}
+
+.add-sticker-confirm-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 22px;
+  border: none;
+  background: #0a84ff;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.add-sticker-cancel-x {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer
 }
 
 .dashed-plus {
@@ -3708,29 +3721,27 @@
   border-radius: 50%;
   border: 1px dashed rgba(255, 255, 255, .3);
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .dashed-plus i,
 .dashed-plus svg {
   width: 14px;
-  height: 14px;
+  height: 14px
 }
 
-/* ============================================================
-    22. SEND FILE / CONTACT / GROUP
-============================================================ */
+/* SEND FILE / CONTACT / GROUP */
 .send-file-bg {
   position: absolute;
   inset: 0;
   background: var(--bg-app);
   z-index: 140;
   display: none;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .send-file-bg.show {
-  display: flex;
+  display: flex
 }
 
 .send-file-center {
@@ -3741,20 +3752,20 @@
   justify-content: center;
   gap: 12px;
   padding: 20px;
-  text-align: center;
+  text-align: center
 }
 
 .send-file-center i,
 .send-file-center svg {
   width: 48px;
   height: 48px;
-  color: #fff;
+  color: #fff
 }
 
 .send-file-center p {
   color: #fff;
   font-size: 15px;
-  margin: 0;
+  margin: 0
 }
 
 .contact-info-bg,
@@ -3769,7 +3780,7 @@
   z-index: 120;
   display: none;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .contact-info-bg:not([hidden]),
@@ -3778,7 +3789,7 @@
 .group-info-bg:not([hidden]),
 .group-qr-bg:not([hidden]),
 .group-edit-bg:not([hidden]) {
-  display: flex;
+  display: flex
 }
 
 .contact-info-top {
@@ -3789,7 +3800,7 @@
   justify-content: space-between;
   padding: 0 16px;
   background: var(--bg-header);
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  border-bottom: 1px solid rgba(255, 255, 255, .08)
 }
 
 .contact-back-btn {
@@ -3801,18 +3812,18 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .contact-info-title {
   color: #fff;
   font-size: 16px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .contact-info-spacer {
-  width: 36px;
+  width: 36px
 }
 
 .contact-save-top-btn,
@@ -3822,7 +3833,7 @@
   color: #0a84ff;
   font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .contact-info-scroll,
@@ -3832,7 +3843,7 @@
   padding: 12px 16px 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: center
 }
 
 .contact-info-responsive,
@@ -3843,10 +3854,9 @@
   max-width: 520px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: center
 }
 
-/* Contact round profile - Thought on top */
 .contact-round-profile {
   width: 120px;
   height: 120px;
@@ -3856,7 +3866,10 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  margin-top: 30px;
+  margin-top: 36px;
+  overflow: visible;
+  flex-shrink: 0;
+  border: 2px solid #fff
 }
 
 .contact-round-profile img {
@@ -3866,7 +3879,7 @@
   height: 100%;
   object-fit: cover;
   border-radius: 50%;
-  z-index: 2;
+  z-index: 2
 }
 
 .contact-round-initials {
@@ -3874,7 +3887,15 @@
   font-size: 32px;
   font-weight: 700;
   position: relative;
-  z-index: 1;
+  z-index: 1
+}
+
+.contact-round-profile.has-image .contact-round-initials {
+  display: none
+}
+
+.contact-round-profile:not(.has-image) img {
+  display: none
 }
 
 .contact-pic-open {
@@ -3883,26 +3904,69 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  z-index: 3;
+  z-index: 3
 }
 
-/* FIX: Thought / Gate border - on top of profile, not behind */
-.contact-round-profile .thought {
+/* FIX 8 SHARE MOOD COPY */
+.contact-round-profile .thought,
+.share-mood-border {
   position: absolute;
-  top: -28px;
-  left: -16px;
-  width: 160px;
-  height: 35px;
   background: #fff;
-  color: #000;
+  width: auto !important;
+  min-width: 120px !important;
+  max-width: 70vw !important;
+  height: 35px;
+  border-radius: 30px;
+  top: -30px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  overflow: visible;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  color: #000
+}
+
+.contact-round-profile .first-circle,
+.share-mood-border .first-circle {
+  background: #fff;
+  width: 30px;
+  height: 16px;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  z-index: 9
+}
+
+.contact-round-profile .second-circle,
+.share-mood-border .second-circle {
+  width: 10px;
+  height: 10px;
   border-radius: 20px;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 0 10px;
-  white-space: nowrap;
-  z-index: 5;
+  background: #fff;
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  z-index: 9
+}
+
+.contact-round-profile .mood-share-text,
+.share-mood-border .mood-share-text {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: rgba(128, 128, 128, .8) !important;
+  text-align: center;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw !important;
+  margin: 0
 }
 
 .contact-mood-pill-fixed {
@@ -3917,7 +3981,7 @@
   padding: 5px 10px;
   border-radius: 20px;
   white-space: nowrap;
-  z-index: 4;
+  z-index: 4
 }
 
 .preview-username-inside {
@@ -3925,25 +3989,27 @@
   font-size: 20px;
   font-weight: 700;
   margin: 18px 0 0;
-  text-align: center;
+  text-align: center
 }
 
 .contact-id {
   color: #888;
   font-size: 13px;
-  margin: 4px 0 0;
+  margin: 4px 0 0
 }
 
 .contact-status {
   color: #0a84ff;
   font-size: 12px;
-  margin: 2px 0 0;
+  margin: 2px 0 0
 }
 
 .contact-actions {
   display: flex;
   gap: 10px;
   margin-top: 14px;
+  width: 100%;
+  max-width: 420px
 }
 
 .preview-action-dark {
@@ -3959,10 +4025,8 @@
   gap: 4px;
   cursor: pointer;
   font-size: 12px;
-}
-
-.preview-action-dark:active {
-  animation: wiggleClick .3s ease;
+  pointer-events: auto !important;
+  touch-action: manipulation
 }
 
 .preview-about-border {
@@ -3972,13 +4036,13 @@
   border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 14px;
   padding: 14px;
-  margin-top: 14px;
+  margin-top: 14px
 }
 
 .preview-about-label {
   color: #888;
   font-size: 12px;
-  margin: 0 0 6px;
+  margin: 0 0 6px
 }
 
 .preview-about-text {
@@ -3986,7 +4050,7 @@
   font-size: 14px;
   line-height: 1.4;
   margin: 0;
-  word-break: break-word;
+  word-break: break-word
 }
 
 .preview-spotify {
@@ -3999,18 +4063,18 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-top: 12px;
+  margin-top: 12px
 }
 
 .preview-spotify[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .music-bars {
   display: flex;
   gap: 2px;
   height: 16px;
-  align-items: flex-end;
+  align-items: flex-end
 }
 
 .music-bars span {
@@ -4018,31 +4082,31 @@
   background: #0a84ff;
   border-radius: 10px;
   height: 8px;
-  animation: moodWave .8s infinite ease-in-out;
+  animation: moodWave .8s infinite
 }
 
 .music-bars.paused span {
   animation: none;
-  opacity: .4;
+  opacity: .4
 }
 
 .preview-spotify-label {
   color: #888;
   font-size: 11px;
-  margin: 0;
+  margin: 0
 }
 
 .preview-spotify-song {
   color: #fff;
   font-size: 14px;
   font-weight: 600;
-  margin: 2px 0 0;
+  margin: 2px 0 0
 }
 
 .preview-spotify-sub {
   color: #888;
   font-size: 11px;
-  margin: 2px 0 0;
+  margin: 2px 0 0
 }
 
 .contact-section-border {
@@ -4052,26 +4116,26 @@
   border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 14px;
   padding: 6px 14px;
-  margin-top: 12px;
+  margin-top: 12px
 }
 
 .contact-section-title {
   color: #fff;
   font-size: 14px;
   font-weight: 700;
-  margin: 10px 0;
+  margin: 10px 0
 }
 
 .contact-section-title.small {
   font-size: 12px;
   color: #888;
-  margin: 12px 0 6px;
+  margin: 12px 0 6px
 }
 
 .contact-empty-text {
   color: #888;
   font-size: 13px;
-  margin: 0 0 10px;
+  margin: 0 0 10px
 }
 
 .contact-row-btn {
@@ -4086,34 +4150,34 @@
   cursor: pointer;
   font-size: 14px;
   text-align: left;
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  border-bottom: 1px solid rgba(255, 255, 255, .06)
 }
 
 .contact-row-btn:last-child {
-  border-bottom: none;
+  border-bottom: none
 }
 
 .contact-row-btn.danger {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .contact-row-btn i,
 .contact-row-btn svg {
   width: 16px;
   height: 16px;
-  color: #888;
+  color: #888
 }
 
 #contactBlockedActions[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 #contactBlockedActions .contact-row-btn {
-  color: #0a84ff;
+  color: #0a84ff
 }
 
 #contactBlockedActions .contact-row-btn.danger {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .nk-input-line-box {
@@ -4121,7 +4185,7 @@
   background: #2a2a2a;
   border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 10px;
-  padding: 2px 10px;
+  padding: 2px 10px
 }
 
 .nk-input-line-box input,
@@ -4134,7 +4198,7 @@
   padding: 10px 0;
   font-size: 14px;
   resize: none;
-  font-family: inherit;
+  font-family: inherit
 }
 
 .nk-next-border {
@@ -4146,11 +4210,7 @@
   color: #fff;
   font-weight: 700;
   cursor: pointer;
-  margin-top: 6px;
-}
-
-.nk-next-border:active {
-  animation: wiggleSave .35s ease;
+  margin-top: 6px
 }
 
 .edit-contact-heading {
@@ -4159,23 +4219,11 @@
   font-weight: 700;
   padding: 20px 20px 0;
   margin: 0;
-  align-self: flex-start;
+  align-self: flex-start
 }
 
 .edit-contact-bg .contact-section-border {
-  margin: 16px 20px 0;
-}
-
-.edit-contact-responsive {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-
-.edit-bg-responsive {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
+  margin: 16px 20px 0
 }
 
 .edit-input {
@@ -4186,19 +4234,18 @@
   color: #fff;
   padding: 11px 12px;
   outline: none;
-  font-size: 14px;
+  font-size: 14px
 }
 
 .edit-input::placeholder {
-  color: #888;
+  color: #888
 }
 
 .edit-contact-save-wrap {
   padding: 20px;
-  width: 100%;
+  width: 100%
 }
 
-/* Groups - kept hidden for V1 */
 .add-to-groups-list {
   flex: 1;
   overflow-y: auto;
@@ -4206,7 +4253,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 100%;
+  width: 100%
 }
 
 .add-group-row {
@@ -4217,20 +4264,19 @@
   border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 12px;
   background: #1a1a1a;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .add-group-row:has(input:checked) {
   border-color: #0a84ff;
-  background: rgba(10, 132, 255, .12);
-  box-shadow: 0 0 0 2px rgba(10, 132, 255, .25);
+  background: rgba(10, 132, 255, .12)
 }
 
 .add-group-row input {
   width: 18px;
   height: 18px;
   accent-color: #0a84ff;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .add-group-ava {
@@ -4245,7 +4291,7 @@
   font-size: 13px;
   flex-shrink: 0;
   overflow: hidden;
-  position: relative;
+  position: relative
 }
 
 .add-group-ava img {
@@ -4254,25 +4300,25 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
+  z-index: 2
 }
 
 .add-group-name {
   color: #fff;
   font-size: 14px;
   font-weight: 600;
-  flex: 1;
+  flex: 1
 }
 
 .add-group-check {
   width: 18px;
   height: 18px;
   color: #0a84ff;
-  display: none;
+  display: none
 }
 
 .add-group-row:has(input:checked) .add-group-check {
-  display: block;
+  display: block
 }
 
 .add-to-groups-hint {
@@ -4280,7 +4326,7 @@
   font-size: 12px;
   text-align: center;
   padding: 10px 16px 20px;
-  margin: 0;
+  margin: 0
 }
 
 .group-info-top-fixed {
@@ -4294,7 +4340,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, .08);
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 2
 }
 
 .qr-mini-btn {
@@ -4306,20 +4352,14 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
-}
-
-.qr-mini-btn i,
-.qr-mini-btn svg {
-  width: 20px;
-  height: 20px;
+  cursor: pointer
 }
 
 .group-info-pic-btn {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 0
 }
 
 .group-info-avatar {
@@ -4336,7 +4376,7 @@
   position: relative;
   overflow: hidden;
   border: 2px solid #fff !important;
-  margin: 20px 0 0;
+  margin: 20px 0 0
 }
 
 .group-info-avatar img {
@@ -4345,17 +4385,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
-}
-
-.group-desc-border {
-  margin-top: 12px;
+  z-index: 2
 }
 
 .group-info-count {
   color: #888;
   font-size: 13px;
-  margin: 12px 0 0;
+  margin: 12px 0 0
 }
 
 .group-edit-btn {
@@ -4370,11 +4406,7 @@
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
-  margin-top: 12px;
-}
-
-.group-edit-btn:active {
-  animation: wiggleClick .3s ease;
+  margin-top: 12px
 }
 
 .group-edit-pill {
@@ -4384,11 +4416,11 @@
   justify-content: center;
   margin-top: 10px;
   width: 100%;
-  max-width: 420px;
+  max-width: 420px
 }
 
 .group-edit-pill[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .group-edit-pill button {
@@ -4401,7 +4433,7 @@
   padding: 8px 12px;
   border-radius: 20px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 12px
 }
 
 .group-tabs-sticky {
@@ -4414,7 +4446,7 @@
   top: 0;
   background: var(--bg-app);
   padding: 8px 0;
-  z-index: 2;
+  z-index: 2
 }
 
 .group-tab-mini {
@@ -4426,13 +4458,13 @@
   color: #888;
   cursor: pointer;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 13px
 }
 
 .group-tab-mini.active {
   background: #fff;
   color: #000;
-  border-color: #fff;
+  border-color: #fff
 }
 
 .group-section {
@@ -4441,11 +4473,11 @@
   margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 8px
 }
 
 .group-section[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .add-member-btn {
@@ -4456,7 +4488,7 @@
   background: transparent;
   color: #fff;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 600
 }
 
 .group-member-row {
@@ -4470,7 +4502,7 @@
   background: #1a1a1a;
   color: #fff;
   cursor: pointer;
-  text-align: left;
+  text-align: left
 }
 
 .group-member-ava {
@@ -4485,7 +4517,7 @@
   font-size: 13px;
   flex-shrink: 0;
   overflow: hidden;
-  position: relative;
+  position: relative
 }
 
 .group-member-ava img {
@@ -4494,33 +4526,33 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
+  z-index: 2
 }
 
 .group-member-name {
   flex: 1;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 600
 }
 
 .group-member-role {
   font-size: 11px;
   color: #0a84ff;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .group-created-by {
   color: #888;
   font-size: 12px;
   margin: 10px 0 0;
-  text-align: center;
+  text-align: center
 }
 
 .group-created-date {
   color: #666;
   font-size: 11px;
   margin: 2px 0 0;
-  text-align: center;
+  text-align: center
 }
 
 .member-sheet {
@@ -4536,11 +4568,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  animation: sheetUp .3s cubic-bezier(.16, 1, .3, 1);
+  animation: sheetUp .3s
 }
 
 .member-sheet[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .member-sheet-handle {
@@ -4548,7 +4580,7 @@
   height: 4px;
   background: rgba(255, 255, 255, .25);
   border-radius: 10px;
-  align-self: center;
+  align-self: center
 }
 
 .member-sheet-name {
@@ -4556,13 +4588,13 @@
   font-size: 16px;
   font-weight: 700;
   text-align: center;
-  margin: 6px 0;
+  margin: 6px 0
 }
 
 .member-sheet-actions {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 2px
 }
 
 .member-sheet-actions button {
@@ -4576,15 +4608,15 @@
   font-size: 14px;
   cursor: pointer;
   border-radius: 10px;
-  text-align: left;
+  text-align: left
 }
 
 .member-sheet-actions button.danger {
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .member-sheet-actions button[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .member-sheet-cancel {
@@ -4596,7 +4628,7 @@
   color: #fff;
   font-weight: 600;
   cursor: pointer;
-  margin-top: 6px;
+  margin-top: 6px
 }
 
 .qr-center {
@@ -4607,7 +4639,7 @@
   justify-content: center;
   gap: 12px;
   padding: 24px;
-  text-align: center;
+  text-align: center
 }
 
 .qr-box {
@@ -4616,36 +4648,35 @@
   background: #fff;
   border-radius: 16px;
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .qr-big {
   width: 170px;
   height: 170px;
-  color: #000;
+  color: #000
 }
 
 .qr-group-name {
   color: #fff;
   font-size: 18px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .qr-hint {
   color: #888;
   font-size: 13px;
-  margin: 0;
+  margin: 0
 }
 
 #qrCopiedHint {
   color: #0a84ff !important;
-  font-weight: 700;
+  font-weight: 700
 }
 
-/* Full Pic - Lives in Contact Info BG, not Chat BG */
 .full-pic-bg {
-  background: #000 !important;
+  background: #000 !important
 }
 
 .full-pic-content {
@@ -4655,7 +4686,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 20px;
+  padding: 20px
 }
 
 .full-pic-content img {
@@ -4663,7 +4694,7 @@
   max-width: 420px;
   max-height: 70vh;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 12px
 }
 
 .report-group-bg {
@@ -4674,11 +4705,11 @@
   z-index: 130;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: center
 }
 
 .report-group-bg[hidden] {
-  display: none !important;
+  display: none !important
 }
 
 .report-group-card {
@@ -4690,19 +4721,19 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  animation: sheetUp .3s ease;
+  animation: sheetUp .3s
 }
 
 .report-group-card h3 {
   color: #fff;
   margin: 0;
-  font-size: 18px;
+  font-size: 18px
 }
 
 .report-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px
 }
 
 .report-opt {
@@ -4712,18 +4743,16 @@
   background: #2a2a2e;
   color: #fff;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 13px
 }
 
 .report-opt.active {
   background: #fff;
   color: #000;
-  border-color: #fff;
+  border-color: #fff
 }
 
-/* ============================================================
-    23. POPUPS - Block / Clear / Delete / Unblock - ONE source
-============================================================ */
+/* POPUPS */
 .nk-popup-overlay {
   position: fixed;
   inset: 0;
@@ -4732,29 +4761,15 @@
   z-index: 300;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 20px
 }
 
 .nk-popup-overlay.hidden,
 .nk-popup-overlay[hidden] {
-  display: none !important;
+  display: none !important
 }
 
-.nk-popup-box {
-  width: 100%;
-  max-width: 340px;
-  background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 20px;
-  padding: 22px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  animation: popupContainerBounce .4s cubic-bezier(.16, 1, .3, 1);
-}
-
+.nk-popup-box,
 .nk-popup-card {
   width: 100%;
   max-width: 340px;
@@ -4767,6 +4782,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  animation: popupContainerBounce .4s
 }
 
 .nk-popup-icon-wrap {
@@ -4775,72 +4791,37 @@
   border-radius: 50%;
   background: rgba(255, 59, 48, .12);
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .nk-popup-icon {
   width: 26px;
   height: 26px;
-  color: #ff3b30;
+  color: #ff3b30
 }
 
 .nk-popup-title {
   color: #fff;
   font-size: 16px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .nk-popup-desc {
   color: #888;
   font-size: 13px;
   line-height: 1.4;
-  margin: 0;
+  margin: 0
 }
 
 .nk-popup-actions {
   display: flex;
   gap: 10px;
   width: 100%;
-  margin-top: 6px;
+  margin-top: 6px
 }
 
-.nk-popup-btn {
-  flex: 1;
-  height: 44px;
-  border-radius: 22px;
-  border: none;
-  background: #fff;
-  color: #000;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.nk-popup-btn:active {
-  animation: wiggleSave .35s ease;
-}
-
-.nk-popup-btn.secondary {
-  background: #2a2a2e;
-  color: #fff;
-}
-
-.nk-popup-btn.danger {
-  background: #ff3b30;
-  color: #fff;
-}
-
-.nk-popup-cancel {
-  flex: 1;
-  height: 44px;
-  border-radius: 22px;
-  border: none;
-  background: #2a2a2e;
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-
+.nk-popup-btn,
 .nk-popup-yes {
   flex: 1;
   height: 44px;
@@ -4849,7 +4830,24 @@
   background: #fff;
   color: #000;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer
+}
+
+.nk-popup-btn.secondary,
+.nk-popup-cancel {
+  flex: 1;
+  height: 44px;
+  border-radius: 22px;
+  border: none;
+  background: #2a2a2e;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer
+}
+
+.nk-popup-btn.danger {
+  background: #ff3b30;
+  color: #fff
 }
 
 #tooLongPopup {
@@ -4860,14 +4858,13 @@
   place-items: center;
   padding: 20px;
   background: rgba(0, 0, 0, .55);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px)
 }
 
 #tooLongPopup.hidden {
-  display: none !important;
+  display: none !important
 }
 
-/* Toggle */
 .nk-toggle {
   width: 48px;
   height: 28px;
@@ -4877,11 +4874,11 @@
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background .2s ease;
+  transition: background .2s
 }
 
 .nk-toggle[data-on="true"] {
-  background: #0a84ff;
+  background: #0a84ff
 }
 
 .nk-toggle-knob {
@@ -4892,11 +4889,11 @@
   height: 22px;
   border-radius: 50%;
   background: #fff;
-  transition: transform .2s ease;
+  transition: transform .2s
 }
 
 .nk-toggle[data-on="true"] .nk-toggle-knob {
-  transform: translateX(20px);
+  transform: translateX(20px)
 }
 
 .nk-permission-list {
@@ -4905,7 +4902,7 @@
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 10px
 }
 
 .nk-permission-row {
@@ -4914,41 +4911,45 @@
   gap: 12px;
   padding: 14px;
   background: #1a1a1a;
-  border-radius: 14px;
+  border-radius: 14px
 }
 
 .nk-permission-info {
-  flex: 1;
+  flex: 1
 }
 
 .nk-permission-title {
   color: #fff;
   font-size: 14px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .nk-permission-desc {
   color: #888;
   font-size: 12px;
   line-height: 1.4;
-  margin: 4px 0 0;
+  margin: 4px 0 0
 }
 
-/* ============================================================
-    24. CALL UI
-============================================================ */
+/* FIX CALL above contact */
 .konnekt-call-overlay {
   position: fixed;
   inset: 0;
   background: var(--bg-app);
-  z-index: 320;
+  z-index: 999999;
   display: none;
   flex-direction: column;
+  pointer-events: auto
 }
 
-.konnekt-call-overlay.show {
-  display: flex;
+.konnekt-call-overlay.show,
+.konnekt-call-overlay:not([hidden]) {
+  display: flex
+}
+
+.konnekt-call-overlay[hidden] {
+  display: none !important
 }
 
 .konnekt-call-top {
@@ -4956,24 +4957,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 0 16px
 }
 
 .konnekt-call-center {
-  text-align: center;
+  text-align: center
 }
 
 .konnekt-call-name {
   color: #fff;
   font-size: 18px;
   font-weight: 700;
-  margin: 0;
+  margin: 0
 }
 
 .konnekt-call-status {
   color: #0a84ff;
   font-size: 13px;
-  margin: 2px 0 0;
+  margin: 2px 0 0
 }
 
 .konnekt-top-icon {
@@ -4985,7 +4986,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .konnekt-call-middle {
@@ -4994,14 +4995,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 24px
 }
 
 .konnekt-call-big-ava {
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: cover
 }
 
 .konnekt-glass-tile {
@@ -5010,7 +5011,7 @@
   background: rgba(255, 255, 255, .08);
   border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 20px;
-  padding: 14px;
+  padding: 14px
 }
 
 .konnekt-glass-btn {
@@ -5022,17 +5023,13 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
-}
-
-.konnekt-glass-btn:active {
-  animation: wiggleClick .3s ease;
+  cursor: pointer
 }
 
 .konnekt-glass-btn i,
 .konnekt-glass-btn svg {
   width: 24px;
-  height: 24px;
+  height: 24px
 }
 
 .konnekt-call-bottom {
@@ -5040,7 +5037,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 0 0 32px;
+  padding: 0 0 32px
 }
 
 .konnekt-end-btn {
@@ -5053,22 +5050,18 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transform: rotate(135deg);
-}
-
-.konnekt-end-btn:active {
-  animation: wiggleClick .3s ease;
+  transform: rotate(135deg)
 }
 
 .konnekt-end-btn i,
 .konnekt-end-btn svg {
   width: 28px;
-  height: 28px;
+  height: 28px
 }
 
 .konnekt-end-label {
   color: #888;
-  font-size: 12px;
+  font-size: 12px
 }
 
 .konnekt-dynamic-pill {
@@ -5083,37 +5076,37 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  z-index: 330;
-  cursor: pointer;
+  z-index: 1000000;
+  cursor: pointer
 }
 
 .konnekt-dynamic-pill.hidden {
-  display: none !important;
+  display: none !important
 }
 
 .konnekt-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0a84ff;
+  background: #0a84ff
 }
 
 .konnekt-pill-ava {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: cover
 }
 
 .konnekt-pill-name {
   color: #fff;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .konnekt-pill-time {
   color: #888;
-  font-size: 12px;
+  font-size: 12px
 }
 
 .konnekt-expanded-pill {
@@ -5128,41 +5121,41 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  z-index: 330;
+  z-index: 1000000
 }
 
 .konnekt-expanded-pill.hidden {
-  display: none !important;
+  display: none !important
 }
 
 .konnekt-expanded-left {
   display: flex;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .konnekt-expanded-ava {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: cover
 }
 
 .konnekt-expanded-left b {
   color: #fff;
   font-size: 14px;
-  display: block;
+  display: block
 }
 
 .konnekt-expanded-left span {
   color: #888;
-  font-size: 12px;
+  font-size: 12px
 }
 
 .konnekt-expanded-actions {
   display: flex;
-  gap: 8px;
+  gap: 8px
 }
 
 .konnekt-exp-btn {
@@ -5174,24 +5167,15 @@
   place-items: center;
   cursor: pointer;
   color: #fff;
-}
-
-.konnekt-exp-btn.mute {
-  background: rgba(255, 255, 255, .12);
-}
-
-.konnekt-exp-btn.speaker {
-  background: rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .12)
 }
 
 .konnekt-exp-btn.end {
   background: #ff3b30;
-  transform: rotate(135deg);
+  transform: rotate(135deg)
 }
 
-/* ============================================================
-    25. VIDEO WAITLIST
-============================================================ */
+/* WAITLIST */
 .konnekt-waitlist-overlay {
   position: fixed;
   inset: 0;
@@ -5200,11 +5184,11 @@
   z-index: 340;
   display: none;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: center
 }
 
 .konnekt-waitlist-overlay.show {
-  display: flex;
+  display: flex
 }
 
 .konnekt-waitlist-sheet {
@@ -5220,31 +5204,14 @@
   gap: 12px;
   overflow-y: auto;
   position: relative;
-  animation: sheetUp .32s ease;
-}
-
-.konnekt-waitlist-scroll-track {
-  position: absolute;
-  right: 8px;
-  top: 40px;
-  bottom: 40px;
-  width: 4px;
-  background: rgba(255, 255, 255, .08);
-  border-radius: 10px;
-}
-
-.konnekt-waitlist-scroll-thumb {
-  width: 100%;
-  height: 40px;
-  background: rgba(255, 255, 255, .25);
-  border-radius: 10px;
+  animation: sheetUp .32s
 }
 
 .konnekt-waitlist-handle {
   width: 36px;
   height: 4px;
   background: rgba(255, 255, 255, .25);
-  border-radius: 10px;
+  border-radius: 10px
 }
 
 .konnekt-waitlist-close {
@@ -5259,7 +5226,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .konnekt-waitlist-icon-wrap {
@@ -5268,28 +5235,23 @@
   height: 80px;
   display: grid;
   place-items: center;
-  margin-top: 8px;
-}
-
-.konnekt-waitlist-icon-glow {
-  display: none !important;
+  margin-top: 8px
 }
 
 .konnekt-waitlist-icon {
-  position: relative;
   width: 64px;
   height: 64px;
   border-radius: 50%;
   background: #1a1a1a;
   border: 1px solid rgba(255, 255, 255, .14);
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .konnekt-waitlist-video-icon {
   width: 28px;
   height: 28px;
-  color: #fff;
+  color: #fff
 }
 
 .konnekt-waitlist-badge {
@@ -5302,15 +5264,14 @@
   font-size: 11px;
   font-weight: 700;
   padding: 6px 12px;
-  border-radius: 100px;
-  letter-spacing: .5px;
+  border-radius: 100px
 }
 
 .konnekt-waitlist-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #0a84ff;
+  background: #0a84ff
 }
 
 .konnekt-waitlist-title {
@@ -5318,7 +5279,7 @@
   font-size: 22px;
   font-weight: 700;
   margin: 0;
-  text-align: center;
+  text-align: center
 }
 
 .konnekt-waitlist-desc {
@@ -5326,21 +5287,125 @@
   font-size: 14px;
   line-height: 1.5;
   text-align: center;
-  margin: 0;
+  margin: 0
 }
 
 .konnekt-waitlist-input-wrap {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  position: relative;
+  gap: 6px
 }
 
 .konnekt-waitlist-label {
   color: #fff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 600
+}
+
+
+
+/* ============================================================
+ FIX CONTACT INFO IMAGE PREVIEW - inside contact info only
+ Preview HTML must dey INSIDE .contact-info-bg
+ JS: click profile image -> add .show, click X / background -> remove .show
+============================================================ */
+.contact-info-bg .contact-pic-preview,
+.contact-info-bg .full-pic-bg,
+.contact-info-bg .profile-pic-preview {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #000 !important;
+  z-index: 250 !important;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.contact-info-bg .contact-pic-preview.show,
+.contact-info-bg .full-pic-bg.show,
+.contact-info-bg .profile-pic-preview.show,
+.contact-info-bg .contact-pic-preview:not([hidden]),
+.contact-info-bg .full-pic-bg:not([hidden]) {
+  display: flex !important;
+}
+
+.contact-info-bg .contact-pic-preview[hidden],
+.contact-info-bg .full-pic-bg[hidden],
+.contact-info-bg .profile-pic-preview[hidden] {
+  display: none !important;
+}
+
+/* X cancel - top left inside contact info */
+.contact-info-bg .contact-pic-preview-close,
+.contact-info-bg .full-pic-close,
+.contact-info-bg .profile-pic-preview-close {
+  position: absolute !important;
+  top: calc(14px + env(safe-area-inset-top)) !important;
+  left: 14px !important;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .14);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid !important;
+  place-items: center;
+  cursor: pointer;
+  z-index: 5 !important;
+}
+
+.contact-info-bg .contact-pic-preview-close i,
+.contact-info-bg .contact-pic-preview-close svg,
+.contact-info-bg .full-pic-close i,
+.contact-info-bg .full-pic-close svg {
+  width: 20px;
+  height: 20px;
+  color: #fff;
+  stroke-width: 2.4;
+}
+
+.contact-info-bg .contact-pic-preview-close:active,
+.contact-info-bg .full-pic-close:active {
+  transform: scale(.88)
+}
+
+/* Image center */
+.contact-info-bg .contact-pic-preview-content,
+.contact-info-bg .full-pic-content {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 70px 16px 24px;
+  overflow: hidden;
+}
+
+.contact-info-bg .contact-pic-preview-content img,
+.contact-info-bg .full-pic-content img,
+.contact-info-bg .contact-pic-preview img,
+.contact-info-bg .full-pic-bg img {
+  width: 100%;
+  max-width: 440px;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: 14px;
+  display: block;
+}
+
+.contact-info-bg .full-pic-name,
+.contact-info-bg .contact-pic-preview-name {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
 }
 
 .konnekt-waitlist-textarea {
@@ -5352,20 +5417,13 @@
   padding: 12px;
   outline: none;
   font-size: 14px;
-  resize: none;
-  box-sizing: border-box;
+  resize: none
 }
 
 .konnekt-waitlist-count {
   color: #888;
   font-size: 11px;
-  text-align: right;
-}
-
-.konnekt-waitlist-btn {
-  width: 100%;
-  height: 48px;
-  border-radius: 24px;
+  text-align: right
 }
 
 .konnekt-waitlist-btn {
@@ -5380,41 +5438,20 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  cursor: pointer;
-}
-
-.konnekt-waitlist-btn:active {
-  animation: wiggleAdd .35s ease;
+  cursor: pointer
 }
 
 .konnekt-waitlist-loader.hidden,
-.konnekt-waitlist-check.hidden {
-  display: none !important;
+.konnekt-waitlist-check.hidden,
+.konnekt-waitlist-success.hidden {
+  display: none !important
 }
 
 .konnekt-leaf-circle {
   position: relative;
   width: 24px;
   height: 24px;
-  animation: spin 1.2s linear infinite;
-}
-
-.konnekt-leaf-dot {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-}
-
-.konnekt-leaf-icon {
-  width: 10px;
-  height: 10px;
-  color: #0a84ff;
-}
-
-.konnekt-check-icon {
-  width: 18px;
-  height: 18px;
-  color: #0a84ff;
+  animation: spin 1.2s linear infinite
 }
 
 .konnekt-waitlist-success {
@@ -5423,11 +5460,7 @@
   align-items: center;
   gap: 8px;
   text-align: center;
-  padding: 12px 0;
-}
-
-.konnekt-waitlist-success.hidden {
-  display: none !important;
+  padding: 12px 0
 }
 
 .konnekt-waitlist-success-icon {
@@ -5436,72 +5469,79 @@
   border-radius: 50%;
   background: rgba(10, 132, 255, .12);
   display: grid;
-  place-items: center;
+  place-items: center
 }
 
 .konnekt-bell-icon {
   width: 24px;
   height: 24px;
-  color: #0a84ff;
+  color: #0a84ff
 }
 
 .konnekt-waitlist-success h3 {
   color: #fff;
-  margin: 0;
+  margin: 0
 }
 
 .konnekt-waitlist-success p {
   color: #888;
   font-size: 13px;
-  line-height: 1.4;
-  margin: 0;
+  margin: 0
 }
 
 .konnekt-waitlist-footer {
   color: #666;
   font-size: 11px;
-  margin: 0;
+  margin: 0
 }
 
 .wiggle {
-  animation: wiggleSave .4s cubic-bezier(.16, 1, .3, 1) !important;
+  animation: wiggleSave .4s !important
 }
 
 .wiggle-add {
-  animation: wiggleAdd .4s cubic-bezier(.16, 1, .3, 1) !important;
+  animation: wiggleAdd .4s !important
 }
 
 .wiggle-popup {
-  animation: wigglePopup .45s cubic-bezier(.16, 1, .3, 1) !important;
+  animation: wigglePopup .45s !important
 }
 
-/* ============================================================
-    26. ADD STICKER SELECT - Centered, auto-select, scrollable
-  FIX: Center wrap + Add Sticker + Cancel X beside am
-============================================================ */
+/* FIX 7 ADD STICKER CENTER */
 .chat-sticker-select-mode {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(10, 132, 255, .12);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(10, 132, 255, .25);
-  z-index: 82;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
   display: none;
-  flex-direction: column;
-  padding: 12px;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, .6);
+  backdrop-filter: blur(6px)
 }
 
 .chat-sticker-select-mode.show {
+  display: grid
+}
+
+.sticker-select-center-wrap {
+  width: min(92vw, 440px);
+  max-height: 82dvh;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 24px;
+  padding: 16px;
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto;
+  overflow: hidden
 }
 
 .sticker-select-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #fff;
+  color: #fff
 }
 
 .sticker-select-header button {
@@ -5513,36 +5553,45 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  cursor: pointer;
-}
-
-.sticker-select-center-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
+  cursor: pointer
 }
 
 .sticker-select-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
   overflow-y: auto;
-  max-height: 220px;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 4px;
+  justify-items: center;
+  align-content: start
 }
 
 .sticker-select-grid img,
 .sticker-select-grid video {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
-  margin: auto;
   cursor: pointer;
+  border-radius: 12px
+}
+
+.sticker-select-item {
+  border-radius: 14px;
+  padding: 4px;
+  cursor: pointer
+}
+
+.sticker-select-item.selected {
+  outline: 2px solid #0a84ff;
+  background: rgba(10, 132, 255, .15)
 }
 
 .add-sticker-action-row {
   display: flex;
-  gap: 10px;
+  gap: 10px
 }
 
 .add-sticker-confirm-btn {
@@ -5553,7 +5602,7 @@
   background: #0a84ff;
   color: #fff;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .add-sticker-cancel-x {
@@ -5565,24 +5614,21 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
-/* ============================================================
-    27. CREATE STICKER - CENTERED + RESPONSIVE
-  FIX: Real 6s cut, NO #t. Trim 0-6s.
-============================================================ */
+/* CREATE STICKER */
 .create-sticker-page {
   position: absolute;
   inset: 0;
   background: var(--bg-app);
   z-index: 150;
   display: none;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .create-sticker-page.show {
-  display: flex;
+  display: flex
 }
 
 .create-sticker-header {
@@ -5591,13 +5637,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  border-bottom: 1px solid rgba(255, 255, 255, .08)
 }
 
 .create-sticker-header h3 {
   color: #fff;
   font-size: 16px;
-  margin: 0;
+  margin: 0
 }
 
 .icon-btn {
@@ -5609,7 +5655,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .create-sticker-body {
@@ -5619,7 +5665,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: center
 }
 
 .create-canvas-wrap {
@@ -5628,7 +5674,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: auto;
+  margin: auto
 }
 
 .create-canvas {
@@ -5640,6 +5686,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  touch-action: none
 }
 
 .create-canvas img,
@@ -5647,6 +5694,10 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: center
 }
 
 .create-placeholder {
@@ -5656,55 +5707,56 @@
   gap: 6px;
   color: #888;
   cursor: pointer;
-  text-align: center;
+  text-align: center
 }
 
 .create-placeholder i,
 .create-placeholder svg {
   width: 32px;
-  height: 32px;
+  height: 32px
 }
 
 .video-trim-bar {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 8px
 }
 
 .trim-track {
   height: 6px;
   background: #2a2a2e;
   border-radius: 10px;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .trim-progress {
   height: 100%;
   background: #0a84ff;
-  width: 30%;
+  width: 30%
 }
 
 .trim-inputs {
   display: flex;
-  gap: 10px;
+  gap: 10px
 }
 
 .trim-inputs input {
   flex: 1;
-  accent-color: #0a84ff;
+  accent-color: #0a84ff
 }
 
 #trimLabel {
   color: #888;
   font-size: 12px;
-  text-align: center;
+  text-align: center
 }
 
 .create-toolbar {
   display: flex;
   gap: 8px;
   justify-content: center;
+  flex-wrap: wrap
 }
 
 .create-toolbar button {
@@ -5717,12 +5769,12 @@
   padding: 8px 12px;
   border-radius: 20px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 12px
 }
 
 .create-actions {
   display: flex;
-  gap: 10px;
+  gap: 10px
 }
 
 .create-add-btn {
@@ -5735,17 +5787,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 6px
 }
 
 .create-add-btn.primary {
   background: #fff;
-  color: #000;
+  color: #000
 }
 
 .create-add-btn.secondary {
   background: #2a2a2e;
-  color: #fff;
+  color: #fff
 }
 
 .text-overlay-wrapper {
@@ -5753,6 +5805,7 @@
   inset: 0;
   display: grid;
   place-items: center;
+  pointer-events: none
 }
 
 .text-overlay {
@@ -5765,6 +5818,10 @@
   border-radius: 8px;
   outline: none;
   text-align: center;
+  pointer-events: auto;
+  touch-action: none;
+  transform-origin: center;
+  cursor: move
 }
 
 #ffmpegLoader,
@@ -5774,12 +5831,12 @@
   background: rgba(0, 0, 0, .6);
   display: none;
   place-items: center;
-  z-index: 5;
+  z-index: 5
 }
 
 #ffmpegLoader.show,
 #cuttingLoader.show {
-  display: grid;
+  display: grid
 }
 
 .cut-box {
@@ -5790,7 +5847,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  min-width: 220px;
+  min-width: 220px
 }
 
 .cut-spinner {
@@ -5799,12 +5856,12 @@
   border: 3px solid #2a2a2e;
   border-top-color: #0a84ff;
   border-radius: 50%;
-  animation: spin .8s linear infinite;
+  animation: spin .8s linear infinite
 }
 
 .cut-text {
   color: #fff;
-  font-size: 13px;
+  font-size: 13px
 }
 
 .cut-bar {
@@ -5812,38 +5869,36 @@
   height: 6px;
   background: #2a2a2e;
   border-radius: 10px;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .cut-progress {
   height: 100%;
   background: #0a84ff;
-  width: 40%;
+  width: 40%
 }
 
-/* ============================================================
-    28. PREVIEW / VOICE / TOAST
-============================================================ */
+/* FIX 4 PREVIEW */
 .image-preview-overlay,
 .video-full-overlay {
   position: absolute;
   inset: 0;
   background: #000;
-  z-index: 145;
+  z-index: 600;
   display: none;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .image-preview-overlay.show,
 .video-full-overlay.show {
-  display: flex;
+  display: flex
 }
 
 .preview-blur-bg {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, .6);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px)
 }
 
 .preview-header {
@@ -5853,7 +5908,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 12px;
-  z-index: 2;
+  z-index: 2
 }
 
 .preview-close {
@@ -5865,12 +5920,12 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .preview-title {
   color: #fff;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .preview-content {
@@ -5882,26 +5937,31 @@
   justify-content: center;
   gap: 12px;
   padding: 12px;
-  z-index: 2;
+  z-index: 2
 }
 
 .preview-content img,
 .preview-content video {
   max-width: 100%;
-  max-height: 60vh;
+  max-height: 70vh;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 12px
 }
 
 .preview-caption-bar {
-  display: flex;
+  display: none;
   gap: 8px;
   width: 100%;
   max-width: 420px;
   background: #1a1a1a;
   border-radius: 20px;
   padding: 6px 6px 6px 12px;
-  align-items: center;
+  align-items: center
+}
+
+.image-preview-overlay.sending .preview-caption-bar,
+.video-full-overlay.sending .preview-caption-bar {
+  display: flex
 }
 
 .preview-caption-bar input {
@@ -5910,7 +5970,7 @@
   border: none;
   outline: none;
   color: #fff;
-  font-size: 14px;
+  font-size: 14px
 }
 
 .preview-cancel-beside-input,
@@ -5922,23 +5982,23 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .preview-cancel-beside-input {
   background: rgba(255, 255, 255, .12);
-  color: #fff;
+  color: #fff
 }
 
 .preview-send-btn {
   background: #0a84ff;
-  color: #fff;
+  color: #fff
 }
 
 .video-full-caption {
   color: #fff;
   font-size: 14px;
-  text-align: center;
+  text-align: center
 }
 
 .voice-recording-overlay {
@@ -5948,11 +6008,11 @@
   backdrop-filter: blur(8px);
   z-index: 150;
   display: none;
-  place-items: center;
+  place-items: center
 }
 
 .voice-recording-overlay.show {
-  display: grid;
+  display: grid
 }
 
 .voice-rec-content {
@@ -5964,7 +6024,7 @@
   align-items: center;
   gap: 12px;
   min-width: 240px;
-  position: relative;
+  position: relative
 }
 
 .voice-cancel {
@@ -5979,14 +6039,14 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .voice-wave-big {
   display: flex;
   gap: 4px;
   height: 28px;
-  align-items: flex-end;
+  align-items: flex-end
 }
 
 .voice-wave-big span {
@@ -5994,18 +6054,18 @@
   background: #0a84ff;
   border-radius: 10px;
   height: 12px;
-  animation: moodWave .8s infinite ease-in-out;
+  animation: moodWave .8s infinite
 }
 
 .voice-timer {
   color: #fff;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 700
 }
 
 .voice-controls {
   display: flex;
-  gap: 16px;
+  gap: 16px
 }
 
 .voice-stop {
@@ -6017,7 +6077,7 @@
   color: #ff3b30;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .voice-send {
@@ -6029,7 +6089,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: pointer
 }
 
 .toast {
@@ -6046,45 +6106,24 @@
   align-items: center;
   gap: 8px;
   z-index: 160;
-  font-size: 13px;
+  font-size: 13px
 }
 
 .toast.show {
   display: flex;
-  animation: drawBounce .3s ease;
+  animation: drawBounce .3s
 }
 
 .toast i,
 .toast svg {
   width: 16px;
   height: 16px;
-  color: #ffcc00;
+  color: #ffcc00
 }
 
-/* ============================================================
-    29. DESKTOP
-============================================================ */
-@media (min-width: 769px) {
+@media (min-width:769px) {
   .app-chats-mid {
-    display: none !important;
-  }
-
-  .chat-load-list {
-    left: 55px;
-  }
-
-  .contact-info-bg,
-  .edit-contact-bg,
-  .add-to-groups-bg,
-  .group-info-bg,
-  .group-qr-bg,
-  .group-edit-bg {
-    left: 0;
-    right: 0;
-  }
-
-  .emoji-picker-panel {
-    width: min(360px, 90%);
+    display: none !important
   }
 
   .sticker-border-panel {
@@ -6092,57 +6131,47 @@
     transform: translateX(-50%);
     bottom: 80px;
     width: 320px;
-    height: 380px;
-    border-radius: 16px;
-  }
-
-  .chat-sticker-select-mode {
-    left: 0;
-    right: 0;
+    height: 380px
   }
 }
 
-/* ============================================================
-    30. MOBILE - Base only here
-  All other mobile UI lives in mobile.css - ONE place.
-============================================================ */
-@media (max-width: 768px) {
+@media (max-width:768px) {
   .chat-load-list {
     position: fixed;
     left: 0;
     right: 0;
     width: 100%;
     height: 100dvh;
-    z-index: 10;
+    z-index: 10
   }
 
   .chat-load-list.mobile-hide {
-    display: none !important;
+    display: none !important
   }
 
   .app-chats-mid {
-    display: flex !important;
+    display: flex !important
   }
 
   .start-up {
-    padding: 0 6px;
+    padding: 0 6px
   }
 
   .app-name {
     margin: 20px 12px;
-    font-size: 22px;
+    font-size: 22px
   }
 
   .search-wrap {
-    padding: 0 12px;
+    padding: 0 12px
   }
 
   .chat-tabs {
-    padding: 12px 12px 0 12px;
+    padding: 12px 12px 0
   }
 
   .chat-item {
-    padding: 12px 12px;
+    padding: 12px
   }
 
   .chat-right-wrap {
@@ -6152,59 +6181,55 @@
     width: 100%;
     height: 100dvh;
     z-index: 20;
-    display: none;
+    display: none
   }
 
   .chat-right-wrap.open {
-    display: flex;
-  }
-
-  .chat-right-wrap:not(.open) .chat-background {
-    display: none;
+    display: flex
   }
 
   .chat-background {
-    width: 100%;
+    width: 100%
   }
 
   .profile-extraBorder {
-    margin-left: 8px;
+    margin-left: 8px
   }
 
   .arrow-icon {
-    display: flex;
+    display: flex
   }
 
   .calls {
     margin-right: 10px;
-    gap: 8px;
+    gap: 8px
   }
 
   .msg-row .bubble {
-    max-width: 85%;
+    max-width: 85%
   }
 
   .image-bubble,
   .video-bubble {
-    max-width: 260px !important;
+    max-width: 260px !important
   }
 
   .sticker-bubble {
-    max-width: 110px !important;
+    max-width: 140px !important
   }
 
   .sticker-bubble img,
   .sticker-bubble video {
-    width: 88px !important;
-    height: 88px !important;
-    max-width: 88px !important;
-    max-height: 88px !important;
+    width: 128px !important;
+    height: 128px !important;
+    max-width: 128px !important;
+    max-height: 128px !important
   }
 
   .sticker-wrap,
   .sticker-media-wrap {
-    width: 88px;
-    height: 88px;
+    width: 128px;
+    height: 128px
   }
 
   .contact-info-bg,
@@ -6215,79 +6240,32 @@
   .group-edit-bg {
     position: fixed;
     inset: 0;
-    z-index: 200;
-  }
-
-  .contact-info-scroll,
-  .group-info-scroll {
-    padding: 12px 14px 24px;
-  }
-
-  .emoji-picker-panel {
-    max-height: 420px;
+    z-index: 200
   }
 
   .emoji-picker-grid {
-    grid-template-columns: repeat(7, 1fr);
-  }
-
-  .sticker-border-panel {
-    left: 50% !important;
-    transform: translateX(-50%);
-    right: auto;
-    bottom: 78px;
-    width: min(320px, 92vw);
-    height: 380px;
-    max-height: 52vh;
-    border-radius: 16px;
-  }
-
-  .sticker-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .sticker-grid img,
-  .sticker-grid video {
-    max-width: 52px;
-    max-height: 52px;
-  }
-
-  .create-canvas.tall-crop {
-    height: 380px;
-    max-height: 52vh;
-  }
-
-  .create-sticker-body {
-    justify-content: center;
-    padding: 12px;
+    grid-template-columns: repeat(7, 1fr)
   }
 
   .create-canvas {
     height: 380px;
-    max-height: 52vh;
+    max-height: 52vh
   }
 
   .popped-message-container {
-    max-width: 92%;
+    max-width: 92%
   }
 
   .chat-empty-state {
-    display: none !important;
+    display: none !important
   }
 
   .contact-round-profile {
     width: 110px !important;
-    height: 110px !important;
-  }
-
-  .contact-round-profile .thought {
-    width: 150px;
-    height: 32px;
-    top: -28px;
-    left: -16px;
+    height: 110px !important
   }
 
   .delete-action-bar {
-    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+    padding-bottom: calc(22px + env(safe-area-inset-bottom))
   }
 }

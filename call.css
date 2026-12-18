@@ -1,109 +1,4 @@
-/* ===== KONNEKT - CALL CSS - CLEAN - NO DUPLICATE - 3 STAGES ===== */
-/* Load AFTER main.css + extra.css + newchat.css */
-/* ONLY Call. Main owns overlay/top/middle/bottom/pill base */
-/* FLOW: Dynamic Pill -> Expand Pill -> Full Background */
-/* Video Call -> Waitlist first, not direct call */
-
-/* ===== Call overlay - ONLY background + safe-area, base in Main ===== */
-.konnekt-call-overlay {
-  min-height: 100vh;
-  min-height: 100dvh;
-  min-height: 100svh;
-  min-height: -webkit-fill-available;
-  background-color: #000;
-  background-image: radial-gradient(120% 120% at 50% 10%, #1a1a1a 0%, #0e0e0e 55%, #000 100%);
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
-  padding-top: calc(28px + env(safe-area-inset-top, 0px));
-  padding-left: calc(18px + env(safe-area-inset-left, 0px));
-  padding-right: calc(18px + env(safe-area-inset-right, 0px));
-  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  will-change: transform;
-}
-
-.konnekt-call-overlay::before {
-  content: '';
-  position: absolute;
-  top: -20%;
-  left: -20%;
-  right: -20%;
-  bottom: -20%;
-  background: radial-gradient(120% 120% at 50% 10%, #1a1a1a 0%, #0e0e0e 55%, #000 100%);
-  z-index: -1;
-  pointer-events: none;
-}
-
-.konnekt-call-overlay.minimized {
-  display: none !important
-}
-
-.konnekt-call-bottom {
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important
-}
-
-/* ===== Glass buttons - active states ONLY ===== */
-.konnekt-glass-btn {
-  transition: all .25s ease
-}
-
-.konnekt-glass-btn.mute-active {
-  background: #fff !important;
-  color: #ff3b30 !important;
-  border-color: #fff !important
-}
-
-.konnekt-glass-btn.active {
-  background: #fff !important;
-  color: #000 !important
-}
-
-.konnekt-glass-btn.wiggle {
-  animation: konnekt-wiggle .5s ease
-}
-
-.konnekt-end-btn:hover {
-  transform: rotate(135deg) scale(1.05)
-}
-
-.konnekt-end-btn svg {
-  transform: rotate(-135deg)
-}
-
-/* ===== Incoming - shake ONLY ===== */
-.konnekt-incoming-tile {
-  background: rgba(255, 255, 255, .20);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, .38);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .45);
-  animation: konnekt-straight-shake 1.2s ease-in-out infinite;
-}
-
-.konnekt-incoming-name {
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .3)
-}
-
-.konnekt-call-mini {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
-  animation: konnekt-icon-shake-straight .7s ease-in-out infinite
-}
-
-.konnekt-call-mini.accept {
-  background: #1ec95b !important;
-  color: #fff
-}
-
-.konnekt-call-mini.decline {
-  animation: konnekt-icon-shake-decline .7s ease-in-out infinite
-}
-
-.konnekt-call-mini.decline svg {
-  transform: rotate(-135deg)
-}
-
+/* KONNEKT CALL CSS - CLEAN FULL NO CUT - .sidebar-section hide + mobile pill space */
 @keyframes konnekt-straight-shake {
 
   0%,
@@ -165,7 +60,9 @@
 }
 
 @keyframes konnekt-wiggle {
-  0% {
+
+  0%,
+  100% {
     transform: scale(1)
   }
 
@@ -176,86 +73,432 @@
   50% {
     transform: scale(1.12)
   }
+}
 
-  100% {
-    transform: scale(1)
+@keyframes callFadeIn {
+  from {
+    opacity: 0
+  }
+
+  to {
+    opacity: 1
   }
 }
 
-@media (min-width:769px) {
-  #chatLoadList .konnekt-incoming-tile {
-    margin-top: 14px
-  }
-
-  .konnekt-incoming-tile.inside-chat {
-    display: none !important
-  }
+/* FIX SIDEBAR-SECTION SHOW */
+body:has(.konnekt-call-overlay.show) .sidebar-section,
+body.call-active .sidebar-section,
+body.konnekt-in-call .sidebar-section,
+body:has(.konnekt-call-overlay.show) .sidebar,
+body:has(.konnekt-call-overlay.show) #sidebar,
+body:has(.konnekt-call-overlay.show) .app-sidebar,
+body:has(.konnekt-call-overlay.show) .left-sidebar,
+body:has(.konnekt-call-overlay.show) .side-bar,
+body:has(.konnekt-call-overlay.show) .nav-sidebar,
+body:has(.konnekt-call-overlay.show) .chat-load-list,
+body:has(.konnekt-call-overlay.show) .chat-right-wrap,
+body:has(.konnekt-call-overlay.show) #bottomNav,
+body:has(.konnekt-call-overlay.show) .bottom-nav,
+body:has(.konnekt-call-overlay.show) .mobile-bottom-nav,
+body.call-active .sidebar,
+body.call-active #sidebar,
+body.call-active .app-sidebar,
+body.call-active .left-sidebar,
+body.call-active .side-bar,
+body.call-active .nav-sidebar,
+body.call-active .chat-load-list,
+body.call-active .chat-right-wrap,
+body.konnekt-in-call .sidebar,
+body.konnekt-in-call #sidebar,
+body.konnekt-in-call .app-sidebar,
+body.konnekt-in-call .left-sidebar,
+body.konnekt-in-call .side-bar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important
 }
 
-@media (max-width:768px) {
-  #chatLoadList .konnekt-incoming-tile {
-    margin-top: 18px;
-    z-index: 999
-  }
-
-  .konnekt-incoming-tile.inside-chat {
-    margin-top: 14px;
-    z-index: 50
-  }
+body:has(.konnekt-call-overlay.show) .konnekt-dynamic-pill,
+body:has(.konnekt-call-overlay.show) .konnekt-expanded-pill,
+body.call-active .konnekt-dynamic-pill,
+body.call-active .konnekt-expanded-pill {
+  display: none !important
 }
 
-/* ===== STAGE 1: DYNAMIC PILL - small ===== */
-/* Desktop: BETWEEN chat list and chat background. 55 sidebar + 460 list = 515 line */
-/* Mobile: fixed top center, so e show for BOTH chat list AND chat background */
+/* FULL BACKGROUND */
+.konnekt-call-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh;
+  z-index: 999999 !important;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: #000;
+  background-image: radial-gradient(120% 120% at 50% 10%, #1a1a1a 0%, #0e0e0e 55%, #000 100%);
+  padding-top: calc(28px + env(safe-area-inset-top, 0px));
+  padding-left: calc(18px + env(safe-area-inset-left, 0px));
+  padding-right: calc(18px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  pointer-events: auto !important;
+  margin: 0 !important
+}
+
+.konnekt-call-overlay.show,
+.konnekt-call-overlay.active,
+body.call-active .konnekt-call-overlay,
+body.konnekt-in-call .konnekt-call-overlay {
+  display: flex !important;
+  animation: callFadeIn .3s ease
+}
+
+.konnekt-call-overlay[hidden],
+.konnekt-call-overlay.minimized {
+  display: none !important
+}
+
+.konnekt-call-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 120% at 50% 10%, #1a1a1a 0%, #0e0e0e 55%, #000 100%);
+  z-index: 0;
+  pointer-events: none
+}
+
+.konnekt-call-top,
+.konnekt-call-middle,
+.konnekt-call-bottom {
+  position: relative;
+  z-index: 2
+}
+
+.konnekt-call-top {
+  height: 70px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px
+}
+
+.konnekt-call-center {
+  text-align: center;
+  flex: 1;
+  min-width: 0
+}
+
+.konnekt-call-name {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.konnekt-call-status {
+  color: #0a84ff;
+  font-size: 13px;
+  margin: 2px 0 0
+}
+
+.konnekt-top-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0
+}
+
+.konnekt-call-middle {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px
+}
+
+.konnekt-call-big-ava {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2a2a2a
+}
+
+.konnekt-glass-tile {
+  display: flex;
+  gap: 16px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 20px;
+  padding: 14px 16px
+}
+
+.konnekt-glass-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all .25s;
+  flex-shrink: 0
+}
+
+.konnekt-glass-btn.mute-active,
+body.call-muted .konnekt-glass-btn[data-call="mute"],
+body.call-muted .konnekt-exp-btn[data-call="mute"] {
+  background: #fff !important;
+  color: #ff3b30 !important;
+  border-color: #fff !important
+}
+
+.konnekt-glass-btn.active,
+body.call-speaker .konnekt-glass-btn[data-call="speaker"],
+body.call-speaker .konnekt-exp-btn[data-call="speaker"] {
+  background: #fff !important;
+  color: #000 !important
+}
+
+body.call-video-off .konnekt-glass-btn[data-call="video"],
+body.call-video-off .konnekt-exp-btn[data-call="video"] {
+  background: #fff !important;
+  color: #ff3b30 !important
+}
+
+.konnekt-glass-btn.wiggle,
+.konnekt-exp-btn.wiggle {
+  animation: konnekt-wiggle .5s
+}
+
+.konnekt-call-bottom {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important
+}
+
+.konnekt-end-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: none;
+  background: #ff3b30;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transform: rotate(135deg)
+}
+
+.konnekt-end-btn:hover {
+  transform: rotate(135deg) scale(1.05)
+}
+
+.konnekt-end-btn svg {
+  transform: rotate(-135deg)
+}
+
+.konnekt-end-label {
+  color: #888;
+  font-size: 12px
+}
+
+/* INCOMING */
+.konnekt-incoming-tile {
+  background: rgba(255, 255, 255, .20);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .38);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .45);
+  animation: konnekt-straight-shake 1.2s ease-in-out infinite;
+  z-index: 9999
+}
+
+.konnekt-incoming-tile.show {
+  display: flex !important
+}
+
+.konnekt-incoming-name {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .3)
+}
+
+.konnekt-call-mini {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+  animation: konnekt-icon-shake-straight .7s ease-in-out infinite;
+  pointer-events: auto !important;
+  cursor: pointer
+}
+
+.konnekt-call-mini.accept {
+  background: #1ec95b !important;
+  color: #fff
+}
+
+.konnekt-call-mini.decline {
+  background: #ff3b30 !important;
+  color: #fff;
+  animation: konnekt-icon-shake-decline .7s ease-in-out infinite
+}
+
+.konnekt-call-mini.decline svg {
+  transform: rotate(-135deg)
+}
+
+/* DYNAMIC PILL */
 .konnekt-dynamic-pill {
   position: fixed !important;
   top: calc(12px + env(safe-area-inset-top, 0px));
-  left: 515px !important;
+  left: 515px;
   transform: translateX(-50%) !important;
-  z-index: 10000;
+  z-index: 1000000 !important;
   max-width: 90vw;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 100px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   pointer-events: auto !important;
   cursor: pointer;
+  box-sizing: border-box
 }
 
-.konnekt-dynamic-pill.hidden {
+.konnekt-dynamic-pill.hidden,
+.konnekt-dynamic-pill[hidden] {
   display: none !important
 }
 
 .konnekt-dot {
-  background: #1ec95b !important
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1ec95b !important;
+  flex-shrink: 0
 }
 
-@media (max-width:768px) {
-
-
-  /* Mobile: when you dey chat list OR chat background, pill still dey top, no hide */
-  .chat-load-list.mobile-hide~.konnekt-dynamic-pill,
-  .chat-right-wrap.open~.konnekt-dynamic-pill {
-    display: flex !important
-  }
+.konnekt-pill-ava {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0
 }
 
-/* ===== STAGE 2: EXPANDED PILL - first expansion ===== */
-/* Tap Dynamic Pill -> this open. Still show chat list + background for back */
-/* Same left as Dynamic Pill: desktop 515 line, mobile center */
+.konnekt-pill-name {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap
+}
+
+.konnekt-pill-time {
+  color: #888;
+  font-size: 12px;
+  white-space: nowrap
+}
+
+/* EXPANDED PILL */
 .konnekt-expanded-pill {
   position: fixed !important;
   top: calc(12px + env(safe-area-inset-top, 0px));
-  left: 515px !important;
+  left: 515px;
   transform: translateX(-50%) !important;
-  z-index: 10001;
+  z-index: 1000001 !important;
+  width: auto;
+  max-width: 94vw;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
   pointer-events: auto !important;
   cursor: pointer;
+  box-sizing: border-box
 }
 
-.konnekt-expanded-pill.hidden {
+.konnekt-expanded-pill.hidden,
+.konnekt-expanded-pill[hidden] {
   display: none !important
 }
 
+.konnekt-expanded-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  min-width: 0;
+  flex: 1
+}
+
+.konnekt-expanded-ava {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0
+}
+
+.konnekt-expanded-left b {
+  color: #fff;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px
+}
+
+.konnekt-expanded-left span {
+  color: #888;
+  font-size: 12px;
+  white-space: nowrap
+}
+
+.konnekt-expanded-actions {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: auto
+}
+
 .konnekt-exp-btn {
-  transition: all .25s ease;
-  pointer-events: auto !important
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  transition: all .25s;
+  pointer-events: auto !important;
+  flex-shrink: 0
 }
 
 .konnekt-exp-btn.mute-active {
@@ -268,103 +511,108 @@
   color: #000 !important
 }
 
+.konnekt-exp-btn.end {
+  background: #ff3b30 !important;
+  transform: rotate(135deg)
+}
+
 .konnekt-exp-btn.end svg {
   transform: rotate(-135deg)
 }
 
-.konnekt-exp-btn.wiggle {
-  animation: konnekt-wiggle .5s ease
-}
-
-@media (max-width:768px) {
-  .konnekt-expanded-pill {
-    left: 50% !important;
-    top: calc(12px + env(safe-area-inset-top, 0px)) !important
-  }
-}
-
-/* ===== STAGE 3: FULL BACKGROUND - second tap ===== */
-/* Tap Expand Pill left side -> Full Background open. Now hide chat list + background */
-body.call-active .chat-load-list,
-body.call-active .chat-right-wrap {
-  display: none !important
-}
-
-body.call-active .konnekt-dynamic-pill,
-body.call-active .konnekt-expanded-pill {
-  display: none !important
-}
-
-body.call-active .konnekt-call-overlay.show {
-  display: flex !important
-}
-
-body.konnekt-in-call #bottomNav,
-body.konnekt-in-call.bottom-nav,
-body.konnekt-in-call.mobile-bottom-nav,
-body.konnekt-in-call nav {
-  display: none !important;
-  visibility: hidden !important
-}
-
-/* ===== SYNC: Full Background controls = Expand Pill controls ===== */
-/* JS must toggle SAME body class for both, CSS go show same state for both */
-/* Mute */
-body.call-muted .konnekt-glass-btn[data-call="mute"],
-body.call-muted .konnekt-exp-btn[data-call="mute"] {
-  background: #fff !important;
-  color: #ff3b30 !important;
-  border-color: #fff !important
-}
-
-/* Speaker / Loud */
-body.call-speaker .konnekt-glass-btn[data-call="speaker"],
-body.call-speaker .konnekt-exp-btn[data-call="speaker"] {
-  background: #fff !important;
-  color: #000 !important
-}
-
-/* Video on/off */
-body.call-video-off .konnekt-glass-btn[data-call="video"],
-body.call-video-off .konnekt-exp-btn[data-call="video"] {
-  background: #fff !important;
-  color: #ff3b30 !important
-}
-
-/* ===== VIDEO CALL -> WAITLIST FIRST ===== */
-/* Click Video button -> show Waitlist overlay, NOT direct call */
-/* Waitlist inside Call must be on top of Full Background */
+/* WAITLIST */
+.konnekt-waitlist-overlay.call-video-waitlist,
 .konnekt-call-overlay .konnekt-waitlist-overlay {
-  z-index: 340 !important
-}
-
-.konnekt-waitlist-overlay.call-video-waitlist {
   position: fixed;
   inset: 0;
-  z-index: 340;
+  z-index: 1000002 !important;
   display: none;
   align-items: flex-end;
-  justify-content: center
+  justify-content: center;
+  background: rgba(0, 0, 0, .6)
 }
 
-.konnekt-waitlist-overlay.call-video-waitlist.show {
-  display: flex
+.konnekt-waitlist-overlay.call-video-waitlist.show,
+.konnekt-call-overlay .konnekt-waitlist-overlay.show {
+  display: flex !important
 }
 
 .konnekt-waitlist-overlay.call-video-waitlist .konnekt-waitlist-sheet {
   max-height: 92dvh
 }
 
-/* ===== iPhone safe-area - no cut ===== */
-@supports (padding-top:env(safe-area-inset-top)) {
-  .konnekt-call-overlay {
-    min-height: -webkit-fill-available;
-    min-height: 100dvh
+@media(min-width:769px) {
+  #chatLoadList .konnekt-incoming-tile {
+    margin-top: 14px
+  }
+
+  .konnekt-incoming-tile.inside-chat.show {
+    display: flex !important
   }
 }
 
-@supports (height:100dvh) {
+@media(max-width:768px) {
+  .konnekt-dynamic-pill {
+    left: 50% !important;
+    top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    gap: 10px;
+    padding: 9px 18px;
+    max-width: calc(100vw - 32px)
+  }
+
+  .konnekt-expanded-pill {
+    left: 50% !important;
+    top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 14px 16px !important;
+    gap: 16px !important;
+    justify-content: space-between !important
+  }
+
+  .konnekt-expanded-left {
+    gap: 12px;
+    flex: 1;
+    min-width: 0
+  }
+
+  .konnekt-expanded-actions {
+    gap: 12px !important;
+    margin-left: auto
+  }
+
+  .konnekt-exp-btn {
+    width: 46px;
+    height: 46px
+  }
+
+  #chatLoadList .konnekt-incoming-tile {
+    margin-top: 18px;
+    z-index: 9999
+  }
+
+  .konnekt-incoming-tile.inside-chat {
+    margin-top: 14px;
+    z-index: 9999
+  }
+
+  .konnekt-call-big-ava {
+    width: 120px;
+    height: 120px
+  }
+
+  .konnekt-glass-tile {
+    gap: 18px;
+    padding: 14px 18px
+  }
+
+  body:has(.konnekt-call-overlay.show) .sidebar-section {
+    display: none !important
+  }
+}
+
+@supports(height:100dvh) {
   .konnekt-call-overlay {
-    height: 100dvh
+    height: 100dvh !important
   }
 }
