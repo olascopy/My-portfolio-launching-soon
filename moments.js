@@ -6,10 +6,6 @@
   const mom$ = id => document.getElementById(id);
   const mom$$ = (s, p = momRoot) => [...p.querySelectorAll(s)];
 
-  const momIsMobile =
-    /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ||
-    window.innerWidth <= 768;
-
   const MOM_MAX_SECONDS = 60;
   const MOM_MAX_MOMENTS = 10;
   const MOM_BACKEND_ENABLED = false;
@@ -111,7 +107,6 @@
   const momPreviewPage = mom$('momPreviewPage');
   const momMyRow = mom$('momMyRow');
   const momMyProfilePop = mom$('momMyProfilePop');
-  const momMyGalleryUnder = mom$('momMyGalleryUnder');
   const momViewerImage = mom$('momViewerImage');
   const momViewerVideo = mom$('momViewerVideo');
   const momViewerText = mom$('momViewerText');
@@ -230,7 +225,6 @@
     momClosePops();
     momCloseSheets();
     momMyProfilePop?.classList.remove('show');
-    momMyGalleryUnder?.classList.remove('show');
     if (!open) {
       momMorePop?.classList.add('show');
       momMoreBtn.classList.add('active');
@@ -243,7 +237,6 @@
     momClosePops();
     momCloseSheets();
     momMyProfilePop?.classList.remove('show');
-    momMyGalleryUnder?.classList.remove('show');
     if (!open) {
       momPlusPop?.classList.add('show');
       momPlusBtn.classList.add('active');
@@ -300,41 +293,16 @@
 
       if (!open) {
         momMyProfilePop?.classList.add('show');
-        if (momIsMobile) momRenderGalleryUnder();
       } else {
         momMyProfilePop?.classList.remove('show');
-        momMyGalleryUnder?.classList.remove('show');
       }
     } else {
       momClosePops();
       momCloseSheets();
       momMyProfilePop?.classList.remove('show');
-      momMyGalleryUnder?.classList.remove('show');
       momOpenHub();
     }
   });
-
-  function momRenderGalleryUnder() {
-    if (!momMyGalleryUnder) return;
-
-    const src =
-      momRoot.querySelector('#momMyAvatarBorder img')?.src ||
-      'konnect2.jfif';
-
-    momMyGalleryUnder.innerHTML = '';
-    momMyGalleryUnder.classList.add('show');
-
-    for (let i = 0; i < 6; i++) {
-      const wrap = document.createElement('div');
-      wrap.className = 'mom-gallery-thumb';
-      wrap.innerHTML = `<img src="${src}">`;
-      wrap.onclick = ev => {
-        ev.stopPropagation();
-        momOpenGallery();
-      };
-      momMyGalleryUnder.appendChild(wrap);
-    }
-  }
 
   mom$('momMyProfilePhoto')?.addEventListener('click', e => {
     e.stopPropagation();
@@ -347,7 +315,6 @@
     e.stopPropagation();
     momClosePops();
     momMyProfilePop?.classList.remove('show');
-    momMyGalleryUnder?.classList.remove('show');
     momOpenTextPage();
   });
 
@@ -1580,11 +1547,9 @@
 
     if (
       !momMyRow?.contains(e.target) &&
-      !momMyProfilePop?.contains(e.target) &&
-      !momMyGalleryUnder?.contains(e.target)
+      !momMyProfilePop?.contains(e.target)
     ) {
       momMyProfilePop?.classList.remove('show');
-      momMyGalleryUnder?.classList.remove('show');
     }
 
     if (

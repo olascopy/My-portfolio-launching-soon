@@ -2,6 +2,7 @@
    KONNEKT MOMENTS - FULL FIXED CSS - CLEAN - 2026
    Includes: Sidebar, Right Placeholder, Viewer, Hub, Preview, Sheets, Toasts
    Fix: All sheets slide from BOTTOM, My moments visible
+   Fix: Viewer image/video/text full, trim left handle visible
 ====================================================== */
 
 /* ========== ROOT & RESET ========== */
@@ -1227,6 +1228,21 @@ body.mom-text-open .mom-left {
   justify-content: center;
   overflow: hidden;
   background: #000;
+  width: 100%;
+  min-height: 0;
+}
+
+/* FIX: post image/video full, no half black */
+#momViewerImage,
+#momViewerVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  background: #000;
 }
 
 #momViewerText {
@@ -1243,6 +1259,7 @@ body.mom-text-open .mom-left {
   padding: 20px;
   color: #fff;
   word-break: break-word;
+  box-sizing: border-box;
 }
 
 .mom-nav-arrow {
@@ -1263,12 +1280,28 @@ body.mom-text-open .mom-left {
   backdrop-filter: blur(8px);
 }
 
+/* FIX: cancel .mom-left sidebar / .mom-right placeholder style */
 .mom-nav-arrow.mom-left {
   left: 12px;
+  right: auto;
+  bottom: auto;
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 0, 0, .45);
+  border-right: 1px solid rgba(255, 255, 255, .14);
+  padding-top: 0;
+  flex-direction: row;
 }
 
 .mom-nav-arrow.mom-right {
   right: 12px;
+  left: auto;
+  bottom: auto;
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 0, 0, .45);
+  padding-top: 0;
+  flex-direction: row;
 }
 
 .mom-video-controls {
@@ -1300,14 +1333,27 @@ body.mom-text-open .mom-left {
   bottom: 0;
   width: 50%;
   z-index: 1;
+  background: transparent;
 }
 
+/* FIX: cancel .mom-left sidebar / .mom-right placeholder style */
 .mom-tap-zone.mom-left {
   left: 0;
+  right: auto;
+  width: 50%;
+  background: transparent;
+  border-right: none;
+  padding-top: 0;
+  flex-direction: row;
 }
 
 .mom-tap-zone.mom-right {
   right: 0;
+  left: auto;
+  width: 50%;
+  background: transparent;
+  padding-top: 0;
+  flex-direction: row;
 }
 
 .mom-viewer-caption-wrap {
@@ -1520,6 +1566,7 @@ body.mom-text-open .mom-left {
   border-top: 1px solid rgba(255, 255, 255, .08);
   z-index: 2;
   position: relative;
+  overflow: visible;
 }
 
 .mom-preview-borders-wrap {
@@ -1688,9 +1735,10 @@ body.mom-text-open .mom-left {
   background: transparent;
   /* no blur */
   border-radius: 0;
-  padding: 0;
+  padding: 0 11px;
   backdrop-filter: none;
   margin-bottom: 12px;
+  box-sizing: border-box;
 }
 
 .mom-trim-header {
@@ -1737,6 +1785,7 @@ body.mom-text-open .mom-left {
   box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.45);
   /* light dim only, no full blur */
   z-index: 2;
+  box-sizing: border-box;
 }
 
 .mom-trim-handle {
@@ -1750,16 +1799,38 @@ body.mom-text-open .mom-left {
   justify-content: center;
   cursor: ew-resize;
   z-index: 10;
+  touch-action: none;
 }
 
+/* FIX: cancel .mom-left sidebar style, left handle must show */
 .mom-trim-handle.mom-left {
   left: -11px;
+  right: auto;
+  top: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: auto;
+  background: #fff;
+  border-right: none;
   border-radius: 10px 3px 3px 10px;
+  padding-top: 0;
+  flex-direction: row;
+  overflow: visible;
 }
 
+/* FIX: cancel .mom-right placeholder style */
 .mom-trim-handle.mom-right {
   right: -11px;
+  left: auto;
+  top: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: auto;
+  background: #fff;
   border-radius: 3px 10px 10px 3px;
+  padding-top: 0;
+  flex-direction: row;
+  overflow: visible;
 }
 
 .mom-trim-handle span {
@@ -1768,6 +1839,8 @@ body.mom-text-open .mom-left {
   background: #000;
   border-radius: 99px;
   opacity: 0.8;
+  display: block;
+  flex-shrink: 0;
 }
 
 .mom-trim-hint {
@@ -2024,6 +2097,28 @@ body.mom-text-open .mom-left {
     padding-top: calc(var(--safe-top) + 4px);
   }
 
+  /* FIX: mobile .mom-left no fit cover viewer/trim */
+  .mom-nav-arrow.mom-left,
+  .mom-tap-zone.mom-left,
+  .mom-trim-handle.mom-left {
+    width: auto;
+    inset: auto;
+  }
+
+  .mom-tap-zone.mom-left {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+  }
+
+  .mom-trim-handle.mom-left {
+    left: -11px;
+    top: -4px;
+    bottom: -4px;
+    width: 22px;
+  }
+
   .mom-title {
     margin-left: 16px;
     font-size: 20px;
@@ -2086,5 +2181,120 @@ body.mom-text-open .mom-left {
       display: flex;
       flex-direction: column;
     }
+  }
+}
+
+/* FIX: trim left handle must show */
+body.mom-preview-open .mom-trim-handle.mom-left,
+body.mom-preview-open #momTrimHandleLeft {
+  display: flex !important;
+  position: absolute !important;
+  left: -11px !important;
+  right: auto !important;
+  top: -4px !important;
+  bottom: -4px !important;
+  width: 22px !important;
+  height: auto !important;
+  background: #fff !important;
+  border-right: none !important;
+  border-radius: 10px 3px 3px 10px !important;
+  padding-top: 0 !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+  z-index: 20 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: none !important;
+}
+
+#momTrimHandleLeft span {
+  display: block !important;
+  width: 2px !important;
+  height: 18px !important;
+  background: #000 !important;
+  border-radius: 99px !important;
+  opacity: 0.8 !important;
+}
+
+#momTrimWrap {
+  padding: 0 11px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+#momTrimFilmstrip,
+#momTrimSelection {
+  overflow: visible !important;
+}
+
+/* FIX: viewer chevron left/right must show */
+body.mom-viewer-open .mom-nav-arrow.mom-left,
+body.mom-viewer-open #momPrevMoment,
+body.mom-viewer-open .mom-nav-arrow.mom-right,
+body.mom-viewer-open #momNextMoment {
+  display: flex !important;
+  position: absolute !important;
+  top: 50% !important;
+  bottom: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  background: rgba(0, 0, 0, .45) !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  border-radius: 50% !important;
+  padding-top: 0 !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 20 !important;
+  transform: translateY(-50%) !important;
+  color: #fff !important;
+}
+
+body.mom-viewer-open #momPrevMoment {
+  left: 12px !important;
+  right: auto !important;
+}
+
+body.mom-viewer-open #momNextMoment {
+  right: 12px !important;
+  left: auto !important;
+}
+
+#momPrevMoment svg,
+#momNextMoment svg,
+#momPrevMoment i,
+#momNextMoment i {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  color: #fff !important;
+  stroke: #fff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+}
+
+/* FIX: remove gallery images under My moments on mobile */
+@media (max-width: 768px) {
+
+  #momMyGalleryUnder,
+  .mom-my-gallery-under,
+  .mom-my-gallery-under.show {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
   }
 }
