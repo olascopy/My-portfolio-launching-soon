@@ -1251,11 +1251,7 @@
         </div>
       </div>
     </div>
-
-
     <div class="pageMoments">
-
-
 
       <div class="moments-page page" id="pageMoments">
         <!-- ======================================================
@@ -1264,130 +1260,135 @@
 ====================================================== -->
 
         <!-- ========== MAIN SIDEBAR ========== -->
-        <div class="moments-page-left">
+        <div class="mom-left">
 
           <!-- ========== FIXED HEADER ========== -->
-          <div class="moments-header-fixed">
-            <h2 class="moments-text">moments</h2>
-            <div class="header-icons-right">
+          <div class="mom-header-fixed">
+            <h2 class="mom-title">moments</h2>
+            <div class="mom-header-icons">
               <!-- Moments menu - privacy only on click -->
-              <div class="icon-btn" id="moreBtn">
+              <div class="mom-icon-btn" id="momMoreBtn">
                 <i data-lucide="more-vertical"></i>
-                <span class="tooltip-text">Moments menu</span>
-                <div class="pop" id="morePop">
-                  <div class="pop-item"><i data-lucide="lock" style="width:16px"></i> Moments privacy</div>
+                <span class="mom-tooltip">Moments menu</span>
+                <div class="mom-pop" id="momMorePop">
+                  <div class="mom-pop-item" id="momPrivacyItem"><i data-lucide="lock" style="width:16px"></i> Moments
+                    privacy</div>
                 </div>
               </div>
               <!-- Add moments - only on click -->
-              <div class="icon-btn" id="plusBtn">
+              <div class="mom-icon-btn" id="momPlusBtn">
                 <i data-lucide="plus"></i>
-                <span class="tooltip-text">Add moments</span>
-                <div class="pop" id="plusPop">
-                  <div class="pop-item" id="plusPhoto"><i data-lucide="image" style="width:16px"></i> Photo and Video
+                <span class="mom-tooltip">Add moments</span>
+                <div class="mom-pop" id="momPlusPop">
+                  <div class="mom-pop-item" id="momPlusPhoto"><i data-lucide="image" style="width:16px"></i> Photo and
+                    Video
                   </div>
-                  <div class="pop-item" id="plusText"><i data-lucide="type" style="width:16px"></i> Text moments</div>
+                  <div class="mom-pop-item" id="momPlusText"><i data-lucide="type" style="width:16px"></i> Text moments
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- ========== SCROLL AREA ========== -->
-          <div class="moments-scroll">
+          <div class="mom-scroll">
             <!-- My moments row -->
-            <div class="post-mymoments" id="myMomentsRow">
-              <div class="post-moments" id="myAvatarBorder">
-                <div class="click-to-post"><i data-lucide="plus" class="plus-click"></i></div>
+            <div class="mom-my-row" id="momMyRow">
+              <div class="mom-my-avatar" id="momMyAvatarBorder">
+                <div class="mom-click-post"><i data-lucide="plus" class="mom-plus-click"></i></div>
               </div>
-              <div class="moments-post-text">
-                <p class="post-text-1">My moments</p>
-                <p class="post-text-2">Tap To Add a moment</p>
+              <div class="mom-my-text">
+                <p class="mom-my-text-1">My moments</p>
+                <p class="mom-my-text-2">Tap To Add a moment</p>
               </div>
             </div>
 
             <!-- No post pop - pills side by side on mobile -->
-            <div id="myProfilePop" class="my-profile-pop">
-              <div class="my-profile-pop-inner">
-                <div class="pop-item" id="myProfilePhoto"><i data-lucide="image" style="width:16px"></i> Photo and
+            <div id="momMyProfilePop" class="mom-my-profile-pop">
+              <div class="mom-my-profile-pop-inner">
+                <div class="mom-pop-item" id="momMyProfilePhoto"><i data-lucide="image" style="width:16px"></i> Photo
+                  and
                   Video
                 </div>
-                <div class="pop-item" id="myProfileText"><i data-lucide="type" style="width:16px"></i> Text moments
+                <div class="mom-pop-item" id="momMyProfileText"><i data-lucide="type" style="width:16px"></i> Text
+                  moments
                 </div>
               </div>
-              <div id="myGalleryUnder" class="my-gallery-under"></div>
+              <div id="momMyGalleryUnder" class="mom-my-gallery-under"></div>
             </div>
 
             <!-- Boost -->
-            <div class="boost-first-border" id="boostFirstBorder">
-              <div class="boost-first-icon"><i data-lucide="rocket" style="width:16px"></i></div>
-              <div class="boost-first-text">
-                <p class="boost-first-title">Boost moments</p>
-                <p class="boost-first-sub">Get more views</p>
+            <div class="mom-boost-first-border" id="momBoostFirstBorder">
+              <div class="mom-boost-first-icon"><i data-lucide="rocket" style="width:16px"></i></div>
+              <div class="mom-boost-first-text">
+                <p class="mom-boost-first-title">Boost moments</p>
+                <p class="mom-boost-first-sub">Get more views</p>
               </div>
-              <div class="boost-first-arrow"><i data-lucide="chevron-right" style="width:16px"></i></div>
+              <div class="mom-boost-first-arrow"><i data-lucide="chevron-right" style="width:16px"></i></div>
             </div>
 
             <!-- Recents -->
-            <div class="section">Recents</div>
-            <div class="row" data-name="blessing adeyemi">
-              <div class="avatar"><img src="konnect4.jfif" alt="blessing">
-                <div class="blue-ring"></div>
+            <div class="mom-section">Recents</div>
+            <div class="mom-row" data-name="blessing adeyemi">
+              <div class="mom-avatar"><img src="konnect4.jfif" alt="blessing">
+                <div class="mom-ring"></div>
               </div>
-              <div class="info">
-                <div class="name">blessing adeyemi</div>
-                <div class="time">5m ago</div>
-              </div>
-            </div>
-            <div class="row" data-name="joshua yemi">
-              <div class="avatar"><img src="konneck4.jfif" alt="joshua">
-                <div class="blue-ring"></div>
-              </div>
-              <div class="info">
-                <div class="name">joshua yemi</div>
-                <div class="time">now</div>
+              <div class="mom-info">
+                <div class="mom-name">blessing adeyemi</div>
+                <div class="mom-time">5m ago</div>
               </div>
             </div>
-            <div class="row" data-name="saheed adisa">
-              <div class="avatar"><img src="konnect2.jfif" alt="saheed">
-                <div class="blue-ring"></div>
+            <div class="mom-row" data-name="joshua yemi">
+              <div class="mom-avatar"><img src="konneck4.jfif" alt="joshua">
+                <div class="mom-ring"></div>
               </div>
-              <div class="info">
-                <div class="name">saheed adisa</div>
-                <div class="time">Yesterday 2:45pm</div>
+              <div class="mom-info">
+                <div class="mom-name">joshua yemi</div>
+                <div class="mom-time">now</div>
+              </div>
+            </div>
+            <div class="mom-row" data-name="saheed adisa">
+              <div class="mom-avatar"><img src="konnect2.jfif" alt="saheed">
+                <div class="mom-ring"></div>
+              </div>
+              <div class="mom-info">
+                <div class="mom-name">saheed adisa</div>
+                <div class="mom-time">Yesterday 2:45pm</div>
               </div>
             </div>
 
-            <div class="section">Just viewed</div>
-            <div class="row" style="opacity:0.6;" data-name="sarah">
-              <div class="avatar"><img src="konnect2.jfif" alt="sarah">
-                <div class="blue-ring" style="border-color:#3A3A3C"></div>
+            <div class="mom-section">Just viewed</div>
+            <div class="mom-row" style="opacity:0.6;" data-name="sarah">
+              <div class="mom-avatar"><img src="konnect2.jfif" alt="sarah">
+                <div class="mom-ring" style="border-color:#3A3A3C"></div>
               </div>
-              <div class="info">
-                <div class="name">sarah</div>
-                <div class="time">now</div>
+              <div class="mom-info">
+                <div class="mom-name">sarah</div>
+                <div class="mom-time">now</div>
               </div>
             </div>
           </div>
 
           <!-- ========== PRIVACY PAGE ========== -->
-          <div class="privacy-page" id="privacyPage">
-            <div class="privacy-header">
-              <button class="back-btn" id="backPrivacy">
-                <i data-lucide="chevron-left" class="ios-arrow"></i>
-                <i data-lucide="arrow-left" class="android-arrow"></i>
+          <div class="mom-privacy-page" id="momPrivacyPage">
+            <div class="mom-privacy-header">
+              <button class="mom-back-btn" id="momBackPrivacy">
+                <i data-lucide="chevron-left" class="mom-ios-arrow"></i>
+                <i data-lucide="arrow-left" class="mom-android-arrow"></i>
               </button>
-              <h3 class="privacy-title">moments</h3>
+              <h3 class="mom-privacy-title">moments</h3>
               <div style="width:32px;"></div>
             </div>
-            <div class="privacy-body">
-              <p class="privacy-question">Who can see my moments in konneckt</p>
-              <div class="privacy-option" data-value="contacts">
-                <div class="circle-check">
-                  <div class="inner-dot"></div>
+            <div class="mom-privacy-body">
+              <p class="mom-privacy-question">Who can see my moments in konneckt</p>
+              <div class="mom-privacy-option" data-value="contacts">
+                <div class="mom-circle-check">
+                  <div class="mom-inner-dot"></div>
                 </div><span>My contacts</span>
               </div>
-              <div class="privacy-option" data-value="everyone">
-                <div class="circle-check">
-                  <div class="inner-dot"></div>
+              <div class="mom-privacy-option" data-value="everyone">
+                <div class="mom-circle-check">
+                  <div class="mom-inner-dot"></div>
                 </div><span>Everyone</span>
               </div>
             </div>
@@ -1395,385 +1396,384 @@
         </div>
 
         <!-- ========== HIDDEN FILE INPUT ========== -->
-        <input type="file" id="galleryInput" accept="image/*,video/*" multiple hidden>
+        <input type="file" id="momGalleryInput" accept="image/*,video/*" multiple hidden>
 
         <!-- ========== TEXT PAGE ========== -->
-        <div id="textPage">
-          <div class="top">
-            <button id="closeText"><i data-lucide="x"></i></button>
-            <div class="top-right">
-              <button id="aaBtn">Aa</button>
-              <button id="palBtn"><i data-lucide="palette"></i></button>
+        <div class="mom-text-page" id="momTextPage">
+          <div class="mom-text-top">
+            <button id="momCloseText"><i data-lucide="x"></i></button>
+            <div class="mom-text-top-right">
+              <button id="momAaBtn">Aa</button>
+              <button id="momPalBtn"><i data-lucide="palette"></i></button>
             </div>
           </div>
-          <div class="center" id="centerBox">
-            <div id="placeholder">Type a moment</div>
-            <div class="type-row">
-              <div id="input" contenteditable="true" spellcheck="false"></div>
-              <div id="cursor"></div>
+          <div class="mom-text-center" id="momCenterBox">
+            <div id="momPlaceholder">Type a moment</div>
+            <div class="mom-type-row">
+              <div id="momTextInput" contenteditable="true" spellcheck="false"></div>
+              <div id="momCursor"></div>
             </div>
           </div>
-          <div class="bottom">
-            <div id="pill"><i data-lucide="users" style="width:14px"></i><span id="pillText">Moments -
+          <div class="mom-text-bottom">
+            <div id="momTextPill"><i data-lucide="users" style="width:14px"></i><span id="momTextPillText">Moments -
                 Everyone</span><i data-lucide="chevron-down" style="width:14px"></i></div>
-            <button id="sendBtn"><i data-lucide="send"></i></button>
+            <button id="momSendTextBtn"><i data-lucide="send"></i></button>
           </div>
-          <div id="miniPop">
-            <div class="mini-item active" data-v="Everyone"><span>Everyone</span><i data-lucide="check"
-                class="check"></i></div>
-            <div class="mini-item" data-v="My contacts"><span>My contacts</span><i data-lucide="check" class="check"
-                style="opacity:0"></i></div>
+          <div id="momMiniPop">
+            <div class="mom-mini-item active" data-v="Everyone"><span>Everyone</span><i data-lucide="check"
+                class="mom-check"></i></div>
+            <div class="mom-mini-item" data-v="My contacts"><span>My contacts</span><i data-lucide="check"
+                class="mom-check" style="opacity:0"></i></div>
           </div>
-          <div id="palWrap" class="pop pal-ca"></div>
+          <div id="momPalWrap" class="mom-pop mom-pal-wrap"></div>
         </div>
 
         <!-- ========== MY HUB PAGE ========== -->
-        <div id="myHubPage">
-          <div class="hub-header">
-            <button id="closeHub"><i data-lucide="x"></i></button>
+        <div class="mom-hub-page" id="momHubPage">
+          <div class="mom-hub-header">
+            <button id="momCloseHub"><i data-lucide="x"></i></button>
             <h3>My moments</h3>
             <div style="width:42px"></div>
           </div>
-          <div class="hub-fixed-top">
-            <div class="hub-round-small" id="hubBigCircle"></div>
-            <div class="hub-plus" id="hubPlus"><i data-lucide="plus"></i></div>
-            <p class="hub-add-text">Tap to add</p>
+          <div class="mom-hub-fixed-top">
+            <div class="mom-hub-round-small" id="momHubBigCircle"></div>
+            <div class="mom-hub-plus" id="momHubPlus"><i data-lucide="plus"></i></div>
+            <p class="mom-hub-add-text">Tap to add</p>
           </div>
-          <div class="hub-list" id="hubList"></div>
+          <div class="mom-hub-list" id="momHubList"></div>
         </div>
 
         <!-- ========== VIEWER PAGE ========== -->
-        <div id="viewerPage">
-          <div class="viewer-lines" id="viewerLines"></div>
-          <div class="viewer-top">
-            <div class="viewer-top-left">
-              <button id="closeViewer"><i data-lucide="x"></i></button>
-              <img id="viewerAvatar" src="konnect2.jfif" alt="avatar">
+        <div class="mom-viewer-page" id="momViewerPage">
+          <div class="mom-viewer-lines" id="momViewerLines"></div>
+          <div class="mom-viewer-top">
+            <div class="mom-viewer-top-left">
+              <button id="momCloseViewer"><i data-lucide="x"></i></button>
+              <img id="momViewerAvatar" src="konnect2.jfif" alt="avatar">
               <div>
-                <div id="viewerName">My moments</div>
-                <div id="viewerTime">Today</div>
+                <div id="momViewerName">My moments</div>
+                <div id="momViewerTime">Today</div>
               </div>
             </div>
-            <div class="viewer-top-right">
-              <button id="viewerMoreBtn"><i data-lucide="more-vertical"></i></button>
-              <div class="pop" id="viewerMorePopMe">
-                <div class="pop-item" id="viewerDeleteBtn" style="color:#FF3B30"><i data-lucide="trash-2"
+            <div class="mom-viewer-top-right">
+              <button id="momViewerMoreBtn"><i data-lucide="more-vertical"></i></button>
+              <div class="mom-pop" id="momViewerMorePopMe">
+                <div class="mom-pop-item" id="momViewerDeleteBtn" style="color:#FF3B30"><i data-lucide="trash-2"
                     style="width:16px"></i> Delete</div>
               </div>
-              <div class="pop" id="viewerMorePopOther">
-                <div class="pop-item" id="viewerReportBtn" style="color:#FF3B30"><i data-lucide="flag"
+              <div class="mom-pop" id="momViewerMorePopOther">
+                <div class="mom-pop-item" id="momViewerReportBtn" style="color:#FF3B30"><i data-lucide="flag"
                     style="width:16px"></i> Report</div>
-                <div class="pop-item" id="viewerBlockBtn" style="color:#FF3B30"><i data-lucide="ban"
+                <div class="mom-pop-item" id="momViewerBlockBtn" style="color:#FF3B30"><i data-lucide="ban"
                     style="width:16px"></i> Block</div>
               </div>
             </div>
           </div>
-          <div class="viewer-center" id="viewerCenter">
-            <button class="nav-arrow left " id="prevMoment"><i data-lucide="chevron-left"></i></button>
-            <button class="nav-arrow right" id="nextMoment"><i data-lucide="chevron-right"></i></button>
-            <img id="viewerImage" style="display:none" alt="viewer">
-            <video id="viewerVideo" style="display:none" playsinline preload="metadata"></video>
-            <div id="viewerText" style="display:none"></div>
-            <div class="loading-circle" id="viewerLoading" style="display:none">
-              <div class="spinner"></div>
+          <div class="mom-viewer-center" id="momViewerCenter">
+            <button class="mom-nav-arrow mom-left" id="momPrevMoment"><i data-lucide="chevron-left"></i></button>
+            <button class="mom-nav-arrow mom-right" id="momNextMoment"><i data-lucide="chevron-right"></i></button>
+            <img id="momViewerImage" style="display:none" alt="viewer">
+            <video id="momViewerVideo" style="display:none" playsinline preload="metadata"></video>
+            <div id="momViewerText" style="display:none"></div>
+            <div class="mom-loading-circle" id="momViewerLoading" style="display:none">
+              <div class="mom-spinner"></div>
             </div>
-            <div class="video-controls">
-              <button id="playPauseBtn" style="display:none">
-                <i data-lucide="pause" id="pauseIcon"></i>
-                <i data-lucide="play" id="playIcon" style="display:none"></i>
+            <div class="mom-video-controls">
+              <button id="momPlayPauseBtn" style="display:none">
+                <i data-lucide="pause" id="momPauseIcon"></i>
+                <i data-lucide="play" id="momPlayIcon" style="display:none"></i>
               </button>
-              <button id="muteBtn" style="display:none"><i data-lucide="volume-2"></i></button>
+              <button id="momMuteBtn" style="display:none"><i data-lucide="volume-2"></i></button>
             </div>
-            <div class="tap-zone left" id="tapLeft"></div>
-            <div class="tap-zone right" id="tapRight"></div>
+            <div class="mom-tap-zone mom-left" id="momTapLeft"></div>
+            <div class="mom-tap-zone mom-right" id="momTapRight"></div>
           </div>
-          <div class="viewer-caption-wrap">
-            <p id="viewerCaption" style="display:none"></p>
+          <div class="mom-viewer-caption-wrap">
+            <p id="momViewerCaption" style="display:none"></p>
           </div>
-          <div class="viewer-views owner-only" id="viewerViews">
+          <div class="mom-viewer-views mom-owner-only" id="momViewerViews">
             <i data-lucide="eye" style="width:18px"></i>
-            <span id="viewerViewsCount">0</span>
+            <span id="momViewerViewsCount">0</span>
           </div>
-          <div class="viewers-pop" id="viewersPop">
-            <div class="viewers-pop-header">
+          <div class="mom-viewers-pop" id="momViewersPop">
+            <div class="mom-viewers-pop-header">
               <span>Viewed by</span>
-              <button id="closeViewersPop"><i data-lucide="x" style="width:16px"></i></button>
+              <button id="momCloseViewersPop"><i data-lucide="x" style="width:16px"></i></button>
             </div>
-            <div id="viewersList"></div>
+            <div id="momViewersList"></div>
           </div>
         </div>
 
-
         <!-- ========== PREVIEW PAGE - WHATSAPP TRIM ========== -->
-        <div id="previewPage">
-          <div class="preview-header">
-            <button id="closePreview"><i data-lucide="x"></i></button>
+        <div class="mom-preview-page" id="momPreviewPage">
+          <div class="mom-preview-header">
+            <button id="momClosePreview"><i data-lucide="x"></i></button>
             <div style="display:flex;gap:8px;align-items:center;">
-              <span id="previewCounter" style="color:#fff;font-size:12px;">0/10</span>
-              <button id="previewAddMore" class="preview-next-btn"><i data-lucide="plus"></i></button>
-              <button id="previewNext" class="preview-next-btn"><i data-lucide="chevron-right"></i> Next</button>
+              <span id="momPreviewCounter" style="color:#fff;font-size:12px;">0/10</span>
+              <button id="momPreviewAddMore" class="mom-preview-next-btn"><i data-lucide="plus"></i></button>
+              <button id="momPreviewNext" class="mom-preview-next-btn"><i data-lucide="chevron-right"></i> Next</button>
             </div>
           </div>
 
-          <div id="previewBg" class="preview-bg"></div>
+          <div id="momPreviewBg" class="mom-preview-bg"></div>
 
-          <div class="preview-center">
-            <div id="previewCenterCaption" class="preview-center-caption"></div>
+          <div class="mom-preview-center">
+            <div id="momPreviewCenterCaption" class="mom-preview-center-caption"></div>
           </div>
 
           <!-- WHATSAPP REAL TRIM UI -->
           <!-- REAL WHATSAPP TRIM HANDLER -->
           <!-- WHATSAPP TRIM - HTML -->
 
-          <div class="preview-bottom">
-            <div id="whatsappTrimWrap">
-              <div class="trim-header">
-                <span id="trimStartLabel">0s</span>
-                <span id="trimDurLabel">60s</span>
-                <span id="trimEndLabel">60s</span>
+          <div class="mom-preview-bottom">
+            <div id="momTrimWrap">
+              <div class="mom-trim-header">
+                <span id="momTrimStartLabel">0s</span>
+                <span id="momTrimDurLabel">60s</span>
+                <span id="momTrimEndLabel">60s</span>
               </div>
 
-              <div id="trimFilmstrip">
-                <div class="trim-thumbs-bg"></div>
-                <div id="trimSelection">
-                  <div id="trimHandleLeft" class="trim-handle left">
+              <div id="momTrimFilmstrip">
+                <div class="mom-trim-thumbs-bg"></div>
+                <div id="momTrimSelection">
+                  <div id="momTrimHandleLeft" class="mom-trim-handle mom-left">
                     <span></span>
                   </div>
-                  <div id="trimHandleRight" class="trim-handle right">
+                  <div id="momTrimHandleRight" class="mom-trim-handle mom-right">
                     <span></span>
                   </div>
                 </div>
               </div>
 
-              <div class="trim-hint">Drag white handles to choose start & end</div>
+              <div class="mom-trim-hint">Drag white handles to choose start & end</div>
             </div>
 
-            <div class="preview-borders-wrap">
-              <div id="previewBorders" class="preview-borders"></div>
-              <div class="preview-plus" id="previewPlusBtn"><i data-lucide="plus"></i></div>
+            <div class="mom-preview-borders-wrap">
+              <div id="momPreviewBorders" class="mom-preview-borders"></div>
+              <div class="mom-preview-plus" id="momPreviewPlusBtn"><i data-lucide="plus"></i></div>
             </div>
-            <div class="preview-input-row">
-              <input id="captionInput" placeholder="Write caption..." />
-              <button id="previewSend"><i data-lucide="send"></i></button>
+            <div class="mom-preview-input-row">
+              <input id="momCaptionInput" placeholder="Write caption..." />
+              <button id="momPreviewSend"><i data-lucide="send"></i></button>
             </div>
-            <div class="preview-bottom-row">
-              <div id="previewPill" class="pill">
+            <div class="mom-preview-bottom-row">
+              <div id="momPreviewPill" class="mom-pill">
                 <i data-lucide="globe"></i>
-                <span id="previewPillText">Moments - My contacts</span>
+                <span id="momPreviewPillText">Moments - My contacts</span>
                 <i data-lucide="chevron-down"></i>
               </div>
             </div>
-            <div id="previewMiniPop">
-              <div class="pop-item" data-v="Everyone">Everyone</div>
-              <div class="pop-item active" data-v="My contacts">My contacts</div>
+            <div id="momPreviewMiniPop">
+              <div class="mom-pop-item" data-v="Everyone">Everyone</div>
+              <div class="mom-pop-item active" data-v="My contacts">My contacts</div>
             </div>
           </div>
         </div>
 
-        <input type="file" id="galleryInput" accept="image/*,video/*" multiple style="display:none;" />
-
-
+        <input type="file" id="momGalleryInput2" accept="image/*,video/*" multiple style="display:none;" />
 
         <!-- ========== SHEETS ========== -->
-        <div id="deleteConfirmSheet" class="slide-sheet top-sheet">
-          <div class="slide-sheet-overlay" id="deleteSheetOverlay"></div>
-          <div class="slide-sheet-content top-content">
-            <div class="sheet-header">
-              <div style="display:flex;justify-content:flex-end"><button class="sheet-close" id="closeDeleteSheet"><i
-                    data-lucide="x"></i></button></div>
+        <div id="momDeleteSheet" class="mom-sheet mom-top-sheet">
+          <div class="mom-sheet-overlay" id="momDeleteSheetOverlay"></div>
+          <div class="mom-sheet-content mom-top-content">
+            <div class="mom-sheet-header">
+              <div style="display:flex;justify-content:flex-end"><button class="mom-sheet-close"
+                  id="momCloseDeleteSheet"><i data-lucide="x"></i></button></div>
             </div>
-            <div class="sheet-body">
-              <div class="sheet-icon red"><i data-lucide="trash-2"></i></div>
+            <div class="mom-sheet-body">
+              <div class="mom-sheet-icon mom-red"><i data-lucide="trash-2"></i></div>
               <h3>Delete this moment?</h3>
               <p>This action cannot be undone.</p>
-              <div class="sheet-actions">
-                <button class="sheet-btn secondary" id="cancelDeleteBtn">Cancel</button>
-                <button class="sheet-btn danger" id="confirmDeleteBtn"><i data-lucide="trash-2" style="width:16px"></i>
+              <div class="mom-sheet-actions">
+                <button class="mom-sheet-btn mom-secondary" id="momCancelDeleteBtn">Cancel</button>
+                <button class="mom-sheet-btn mom-danger" id="momConfirmDeleteBtn"><i data-lucide="trash-2"
+                    style="width:16px"></i>
                   Delete</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div id="reportSheet" class="slide-sheet bottom-sheet">
-          <div class="slide-sheet-overlay" id="reportSheetOverlay"></div>
-          <div class="slide-sheet-content bottom-content">
-            <div class="sheet-header">
-              <div class="sheet-handle-bar"></div>
-              <div class="sheet-title-row">
-                <div class="sheet-user-info"><img id="reportUserAvatar" src="konnect2.jfif" alt="user"><span>Report
-                    <strong id="reportUserName">this person</strong></span></div>
-                <button class="sheet-close" id="closeReportSheet"><i data-lucide="x"></i></button>
+        <div id="momReportSheet" class="mom-sheet mom-bottom-sheet">
+          <div class="mom-sheet-overlay" id="momReportSheetOverlay"></div>
+          <div class="mom-sheet-content mom-bottom-content">
+            <div class="mom-sheet-header">
+              <div class="mom-sheet-handle-bar"></div>
+              <div class="mom-sheet-title-row">
+                <div class="mom-sheet-user-info"><img id="momReportUserAvatar" src="konnect2.jfif"
+                    alt="user"><span>Report
+                    <strong id="momReportUserName">this person</strong></span></div>
+                <button class="mom-sheet-close" id="momCloseReportSheet"><i data-lucide="x"></i></button>
               </div>
             </div>
-            <div class="sheet-list" id="reportReasonsList">
-              <div class="sheet-list-item" data-reason="sexual_harassment"><span>Sexual harassment</span><i
+            <div class="mom-sheet-list" id="momReportReasonsList">
+              <div class="mom-sheet-list-item" data-reason="sexual_harassment"><span>Sexual harassment</span><i
                   data-lucide="chevron-right" style="width:16px"></i></div>
-              <div class="sheet-list-item" data-reason="insulting"><span>Insulting words / Hate speech</span><i
+              <div class="mom-sheet-list-item" data-reason="insulting"><span>Insulting words / Hate speech</span><i
                   data-lucide="chevron-right" style="width:16px"></i></div>
-              <div class="sheet-list-item" data-reason="spam"><span>Spam or scam</span><i data-lucide="chevron-right"
-                  style="width:16px"></i></div>
-              <div class="sheet-list-item" data-reason="nudity"><span>Nudity / Sexual content</span><i
+              <div class="mom-sheet-list-item" data-reason="spam"><span>Spam or scam</span><i
                   data-lucide="chevron-right" style="width:16px"></i></div>
-              <div class="sheet-list-item" data-reason="violence"><span>Violence or dangerous behavior</span><i
+              <div class="mom-sheet-list-item" data-reason="nudity"><span>Nudity / Sexual content</span><i
                   data-lucide="chevron-right" style="width:16px"></i></div>
-              <div class="sheet-list-item" data-reason="false_info"><span>False information</span><i
+              <div class="mom-sheet-list-item" data-reason="violence"><span>Violence or dangerous behavior</span><i
                   data-lucide="chevron-right" style="width:16px"></i></div>
-              <div class="sheet-list-item" data-reason="other"><span>Others</span><i data-lucide="chevron-right"
+              <div class="mom-sheet-list-item" data-reason="false_info"><span>False information</span><i
+                  data-lucide="chevron-right" style="width:16px"></i></div>
+              <div class="mom-sheet-list-item" data-reason="other"><span>Others</span><i data-lucide="chevron-right"
                   style="width:16px"></i></div>
             </div>
           </div>
         </div>
 
-        <div id="blockSheet" class="slide-sheet bottom-sheet">
-          <div class="slide-sheet-overlay" id="blockSheetOverlay"></div>
-          <div class="slide-sheet-content bottom-content">
-            <div class="sheet-header">
-              <div class="sheet-handle-bar"></div>
-              <button class="sheet-close" id="closeBlockSheet" style="align-self:flex-end"><i
+        <div id="momBlockSheet" class="mom-sheet mom-bottom-sheet">
+          <div class="mom-sheet-overlay" id="momBlockSheetOverlay"></div>
+          <div class="mom-sheet-content mom-bottom-content">
+            <div class="mom-sheet-header">
+              <div class="mom-sheet-handle-bar"></div>
+              <button class="mom-sheet-close" id="momCloseBlockSheet" style="align-self:flex-end"><i
                   data-lucide="x"></i></button>
             </div>
-            <div class="sheet-body">
-              <div class="sheet-icon red"><i data-lucide="ban"></i></div>
-              <h3>Block <span id="blockUserName">this person</span>?</h3>
+            <div class="mom-sheet-body">
+              <div class="mom-sheet-icon mom-red"><i data-lucide="ban"></i></div>
+              <h3>Block <span id="momBlockUserName">this person</span>?</h3>
               <p>They won't see your moments. You won't see theirs.</p>
-              <div class="sheet-actions">
-                <button class="sheet-btn secondary" id="cancelBlockBtn">Cancel</button>
-                <button class="sheet-btn danger" id="confirmBlockBtn">Block</button>
+              <div class="mom-sheet-actions">
+                <button class="mom-sheet-btn mom-secondary" id="momCancelBlockBtn">Cancel</button>
+                <button class="mom-sheet-btn mom-danger" id="momConfirmBlockBtn">Block</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div id="unblockSheet" class="slide-sheet bottom-sheet">
-          <div class="slide-sheet-overlay" id="unblockSheetOverlay"></div>
-          <div class="slide-sheet-content bottom-content">
-            <div class="sheet-header">
-              <div class="sheet-handle-bar"></div>
-              <button class="sheet-close" id="closeUnblockSheet" style="align-self:flex-end"><i
+        <div id="momUnblockSheet" class="mom-sheet mom-bottom-sheet">
+          <div class="mom-sheet-overlay" id="momUnblockSheetOverlay"></div>
+          <div class="mom-sheet-content mom-bottom-content">
+            <div class="mom-sheet-header">
+              <div class="mom-sheet-handle-bar"></div>
+              <button class="mom-sheet-close" id="momCloseUnblockSheet" style="align-self:flex-end"><i
                   data-lucide="x"></i></button>
             </div>
-            <div class="sheet-body">
-              <div class="sheet-icon"><i data-lucide="user-check"></i></div>
-              <h3>Unblock <span id="unblockUserName">this person</span>?</h3>
+            <div class="mom-sheet-body">
+              <div class="mom-sheet-icon"><i data-lucide="user-check"></i></div>
+              <h3>Unblock <span id="momUnblockUserName">this person</span>?</h3>
               <p>You will see their moments again.</p>
-              <div class="sheet-actions">
-                <button class="sheet-btn secondary" id="cancelUnblockBtn">Cancel</button>
-                <button class="sheet-btn primary" id="confirmUnblockBtn">Unblock</button>
+              <div class="mom-sheet-actions">
+                <button class="mom-sheet-btn mom-secondary" id="momCancelUnblockBtn">Cancel</button>
+                <button class="mom-sheet-btn mom-primary" id="momConfirmUnblockBtn">Unblock</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- ========== TOASTS ========== -->
-        <div id="toastDeleted" class="toast">Deleted</div>
-        <div id="toastBlocked" class="toast">Blocked</div>
-        <div id="toastUnblocked" class="toast">Unblocked</div>
-        <div id="toastReported" class="toast">Reported</div>
+        <div id="momToastDeleted" class="mom-toast">Deleted</div>
+        <div id="momToastBlocked" class="mom-toast">Blocked</div>
+        <div id="momToastUnblocked" class="mom-toast">Unblocked</div>
+        <div id="momToastReported" class="mom-toast">Reported</div>
 
         <!-- ========== BOOST ========== -->
-        <div id="boostSuccess" class="boost-success-popup" style="display:none;">
-          <div class="boost-success-card">
-            <div class="boost-success-icon"><i data-lucide="check-circle"></i></div>
+        <div id="momBoostSuccess" class="mom-boost-success-popup" style="display:none;">
+          <div class="mom-boost-success-card">
+            <div class="mom-boost-success-icon"><i data-lucide="check-circle"></i></div>
             <h3>Boost active!</h3>
-            <p>Boosted to <span id="successAudience">campus</span>. Gold border added.</p>
-            <button id="boostDoneBtn" class="boost-done-btn" type="button">Done</button>
+            <p>Boosted to <span id="momSuccessAudience">campus</span>. Gold border added.</p>
+            <button id="momBoostDoneBtn" class="mom-boost-done-btn" type="button">Done</button>
           </div>
         </div>
 
-        <div id="boostPage" class="boost-page">
-          <div class="boost-page-inner">
-            <div class="boost-header">
-              <div class="boost-handle-bar"></div>
-              <div class="boost-header-top">
-                <h2 class="boost-title">Boost your moment</h2>
-                <button id="closeBoost" class="boost-close-btn" type="button"><i data-lucide="x"></i></button>
+        <div id="momBoostPage" class="mom-boost-page">
+          <div class="mom-boost-page-inner">
+            <div class="mom-boost-header">
+              <div class="mom-boost-handle-bar"></div>
+              <div class="mom-boost-header-top">
+                <h2 class="mom-boost-title">Boost your moment</h2>
+                <button id="momCloseBoost" class="mom-boost-close-btn" type="button"><i data-lucide="x"></i></button>
               </div>
-              <p class="boost-subtitle">Get more views from your campus</p>
+              <p class="mom-boost-subtitle">Get more views from your campus</p>
             </div>
-            <div class="boost-steps-indicator">
-              <div class="boost-step-dot active" data-step="1"><span>1</span></div>
-              <div class="boost-step-line"></div>
-              <div class="boost-step-dot" data-step="2"><span>2</span></div>
-              <div class="boost-step-line"></div>
-              <div class="boost-step-dot" data-step="3"><span>3</span></div>
+            <div class="mom-boost-steps-indicator">
+              <div class="mom-boost-step-dot active" data-step="1"><span>1</span></div>
+              <div class="mom-boost-step-line"></div>
+              <div class="mom-boost-step-dot" data-step="2"><span>2</span></div>
+              <div class="mom-boost-step-line"></div>
+              <div class="mom-boost-step-dot" data-step="3"><span>3</span></div>
             </div>
-            <div id="boostStep1" class="boost-step active">
-              <div id="boostEmpty" class="boost-empty-state" style="display:none;">
+            <div id="momBoostStep1" class="mom-boost-step active">
+              <div id="momBoostEmpty" class="mom-boost-empty-state" style="display:none;">
                 <h4>No moments yet</h4>
                 <p>Post a moment first</p>
               </div>
-              <div id="boostMomentsList" class="boost-moments-list"></div>
-              <div class="boost-slot-info"><i data-lucide="info"></i><span><strong id="boostSlotCount">3</strong>
+              <div id="momBoostMomentsList" class="mom-boost-moments-list"></div>
+              <div class="mom-boost-slot-info"><i data-lucide="info"></i><span><strong id="momBoostSlotCount">3</strong>
                   boosted slots available</span></div>
             </div>
-            <div id="boostStep2" class="boost-step" style="display:none;">
-              <h3 class="boost-section-title">Who should see it?</h3>
-              <div class="boost-audience-list">
-                <div class="boost-audience-card active" data-audience="contacts" data-price="2000"><span>Contacts Only
+            <div id="momBoostStep2" class="mom-boost-step" style="display:none;">
+              <h3 class="mom-boost-section-title">Who should see it?</h3>
+              <div class="mom-boost-audience-list">
+                <div class="mom-boost-audience-card active" data-audience="contacts" data-price="2000"><span>Contacts
+                    Only
                     -
                     ₦2,000</span></div>
-                <div class="boost-audience-card" data-audience="campus" data-price="4000"><span>Campus Wide -
+                <div class="mom-boost-audience-card" data-audience="campus" data-price="4000"><span>Campus Wide -
                     ₦4,000</span></div>
-                <div class="boost-audience-card" data-audience="campus_push" data-price="7000"><span>Campus + Push -
+                <div class="mom-boost-audience-card" data-audience="campus_push" data-price="7000"><span>Campus + Push -
                     ₦7,000</span></div>
               </div>
-              <h3 class="boost-section-title mt">How long?</h3>
-              <div class="boost-duration-list">
-                <div class="boost-duration-item active" data-days="1" data-multi="1"><span>24
+              <h3 class="mom-boost-section-title mom-mt">How long?</h3>
+              <div class="mom-boost-duration-list">
+                <div class="mom-boost-duration-item active" data-days="1" data-multi="1"><span>24
                     hours</span><span>x1</span></div>
-                <div class="boost-duration-item" data-days="3" data-multi="2.2"><span>3 days</span><span>x2.2</span>
+                <div class="mom-boost-duration-item" data-days="3" data-multi="2.2"><span>3 days</span><span>x2.2</span>
                 </div>
-                <div class="boost-duration-item" data-days="7" data-multi="4.5"><span>7 days</span><span>x4.5</span>
+                <div class="mom-boost-duration-item" data-days="7" data-multi="4.5"><span>7 days</span><span>x4.5</span>
                 </div>
               </div>
             </div>
-            <div id="boostStep3" class="boost-step" style="display:none;">
-              <h3 class="boost-section-title">Preview</h3>
-              <div id="boostPreviewInner"></div>
-              <div class="boost-bill">
-                <div class="boost-bill-row"><span>Total</span><strong id="billTotal">₦2,000</strong></div>
+            <div id="momBoostStep3" class="mom-boost-step" style="display:none;">
+              <h3 class="mom-boost-section-title">Preview</h3>
+              <div id="momBoostPreviewInner"></div>
+              <div class="mom-boost-bill">
+                <div class="mom-boost-bill-row"><span>Total</span><strong id="momBillTotal">₦2,000</strong></div>
               </div>
             </div>
-            <div class="boost-footer">
-              <div class="boost-footer-left"><span class="boost-footer-label">Total</span><strong id="boostTotalPrice"
-                  class="boost-footer-price">Select a moment</strong></div>
-              <button id="boostContinueBtn" class="boost-continue-btn" type="button" disabled>Continue</button>
+            <div class="mom-boost-footer">
+              <div class="mom-boost-footer-left"><span class="mom-boost-footer-label">Total</span><strong
+                  id="momBoostTotalPrice" class="mom-boost-footer-price">Select a moment</strong></div>
+              <button id="momBoostContinueBtn" class="mom-boost-continue-btn" type="button" disabled>Continue</button>
             </div>
           </div>
         </div>
 
-        <div id="boostNoMomentsPopup" class="boost-no-moments-popup" style="display:none;"
+        <div id="momBoostNoMomentsPopup" class="mom-boost-no-moments-popup" style="display:none;"
           onclick="if(event.target===this) hideNoMomentsPopup()">
-          <div class="boost-no-moments-card">
+          <div class="mom-boost-no-moments-card">
             <h3>No moments yet</h3>
             <p>Post a moment first to boost it</p>
-            <div class="boost-no-moments-actions">
-              <button type="button" class="boost-no-moments-btn secondary"
+            <div class="mom-boost-no-moments-actions">
+              <button type="button" class="mom-boost-no-moments-btn mom-secondary"
                 onclick="hideNoMomentsPopup()">Cancel</button>
-              <button type="button" class="boost-no-moments-btn primary" onclick="doPostMomentPill()">Post
+              <button type="button" class="mom-boost-no-moments-btn mom-primary" onclick="doPostMomentPill()">Post
                 moment</button>
             </div>
           </div>
         </div>
 
-        <div class="moments-page-right">
-          <div class="moments-page-right-2">
-            <i data-lucide="Aperture" class="moments-icon-right"></i>
-            <p class="moments-right-text">Share moments</p>
-            <p class="moments-right-text-2">Share photos, videos and text that disappear after 24 hours.</p>
+        <div class="mom-right">
+          <div class="mom-right-inner">
+            <i data-lucide="Aperture" class="mom-right-icon"></i>
+            <p class="mom-right-text">Share moments</p>
+            <p class="mom-right-text-2">Share photos, videos and text that disappear after 24 hours.</p>
 
-            <div class="border-text" id="konnektTextBtn">
-              <i data-lucide="pencil" class="text-write"></i>
-
-            </div>
-            <p class="text-moments">Text moments</p>
-            <div class="border-camera" id="konnektMediaBtn">
-              <i data-lucide="camera" class="camera-send"></i>
+            <div class="mom-border-text" id="momTextBtn">
+              <i data-lucide="pencil" class="mom-text-write"></i>
 
             </div>
-            <p class="photo-text">Photos and video</p>
+            <p class="mom-text-label">Text moments</p>
+            <div class="mom-border-camera" id="momMediaBtn">
+              <i data-lucide="camera" class="mom-camera-send"></i>
 
+            </div>
+            <p class="mom-photo-label">Photos and video</p>
 
           </div>
         </div>
