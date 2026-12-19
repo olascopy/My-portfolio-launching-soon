@@ -218,6 +218,17 @@ refreshIcons();applyFilters();
 console.log('KONNEKT MAIN FULL CLEAN');
 
 
+// chat list scroll - konnekt + plus fixed, chats mid show
+function nkChatListScroll(){
+  const top=Math.max(chatLoadList?.scrollTop||0,chatContainer?.scrollTop||0);
+  const scrolled=top>90; /* search + tabs don pass */
+  chatLoadList?.classList.toggle('scrolled',scrolled);
+  document.body.classList.toggle('chat-list-scrolled',scrolled);
+}
+chatLoadList?.addEventListener('scroll',nkChatListScroll,{passive:true});
+chatContainer?.addEventListener('scroll',nkChatListScroll,{passive:true});
+nkChatListScroll();
+
 /* STICKER SELECT REAL HTML + TOO LONG FIX */
 (function(){
   /* too long */
@@ -326,4 +337,71 @@ console.log('KONNEKT MAIN FULL CLEAN');
     showToast(selected.length+' sticker added');
     refreshIcons();
   });
+})();
+
+// mobile chats middle add-on
+(function () {
+
+  // create chats text
+  let chatsMid = document.getElementById('nkChatsMid');
+
+  if (!chatsMid) {
+    chatsMid = document.createElement('div');
+    chatsMid.id = 'nkChatsMid';
+    chatsMid.textContent = 'Chats';
+    document.body.appendChild(chatsMid);
+  }
+
+  // style am middle top
+  Object.assign(chatsMid.style, {
+    position: 'fixed',
+    top: '18px',
+    left: '50%',
+    transform: 'translate(-50%, -10px)',
+    fontSize: '18px',
+    fontWeight: '700',
+    color: 'inherit',
+    opacity: '0',
+    visibility: 'hidden',
+    pointerEvents: 'none',
+    zIndex: '999999',
+    transition: '.25s ease',
+    whiteSpace: 'nowrap'
+  });
+
+  // check scroll
+  function checkChatsMid(scrollTop) {
+
+    const mobile = window.innerWidth <= 768;
+    const chatOpen = document.body.classList.contains('chat-open');
+    const scrolled = scrollTop > 90;
+
+    const show = mobile && scrolled && !chatOpen;
+
+    chatsMid.style.opacity = show ? '1' : '0';
+    chatsMid.style.visibility = show ? 'visible' : 'hidden';
+    chatsMid.style.transform = show
+      ? 'translate(-50%, 0)'
+      : 'translate(-50%, -10px)';
+  }
+
+  // listen any element wey scroll
+  document.addEventListener('scroll', e => {
+
+    const el = e.target;
+
+    const top =
+      el === document
+        ? window.scrollY
+        : el.scrollTop || 0;
+
+    checkChatsMid(top);
+
+  }, true);
+
+  // resize check
+  window.addEventListener('resize', () => {
+    checkChatsMid(window.scrollY || 0);
+  });
+
 })();
