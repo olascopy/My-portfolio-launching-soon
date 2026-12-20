@@ -664,3 +664,105 @@ nkRenderTrim();
 
 console.log('KONNEKT MAIN FIX PATCH LOADED');
 })();
+/* Tick sound: only blue tick */
+(function(){
+  const oldSetTick=window.setTick;
+  if(!oldSetTick||window.nkTickSoundReady)return;
+  window.nkTickSoundReady=true;
+
+  window.setTick=function(row,type){
+    const before=row?.querySelector('.tick-icon')?.className||'';
+    oldSetTick(row,type);
+
+    if(type==='double-blue'&&!before.includes('blue')){
+      /* small soft tick, different from send sound */
+      if(window.nkTone){
+        nkTone(1568,0,.06,'sine',.05);
+      }else if(window.nkPlaySendSound){
+        /* fallback if nkTone no expose */
+        nkPlaySendSound();
+      }
+    }
+  };
+})();
+
+/* IN-APP NOTIFICATION SOUND V2 */
+(function(){
+  const notify=iosNotify||document.querySelector('#iosNotifyPreview');
+  if(!notify)return;
+
+  let ctx=null,master=null,lastPlay=0;
+
+  function unlock(){
+    try{
+      if(!ctx){
+        ctx=new (window.AudioContext||window.webkitAudioContext)();
+        master=ctx.createGain();
+        master.gain.value=1.8;
+        master.connect(ctx.destination);
+      }
+      if(ctx.state==='suspended')ctx.resume();
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown',unlock,{passive:true});
+  document.addEventListener('touchstart',unlock,{passive:true});
+  document.addEventListener('click',unlock,{passive:true});
+
+  function tone(freq,start,dur,vol){
+    unlock();if(!ctx)return;
+    const t=ctx.currentTime+start;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(master);
+    o.start(t);o.stop(t+dur+.03);
+  }
+
+  window.nkPlayInAppNotifySound=function(){
+    if(Date.now()-lastPlay<1000)return;
+    lastPlay=Date.now();
+    tone(1318,0,.18,.28);
+    tone(1760,.14,.22,.26);
+    tone(1318,.36,.18,.22);
+    try{navigator.vibrate?.(80)}catch(e){}
+    console.log('NK INAPP NOTIFY SOUND');
+  };
+
+  let lastClass=notify.className;
+  let lastText=notify.textContent.trim();
+
+  new MutationObserver(()=>{
+    const nowClass=notify.className;
+    const nowText=notify.textContent.trim();
+
+    const classShow=
+      nowClass!==lastClass &&
+      (notify.classList.contains('show')||
+       notify.classList.contains('active')||
+       notify.classList.contains('visible')) &&
+      !notify.hidden;
+
+    const textChanged=
+      nowText!==lastText &&
+      nowText.length>0 &&
+      !notify.hidden &&
+      !notify.classList.contains('hidden');
+
+    if(classShow||textChanged){
+      nkPlayInAppNotifySound();
+    }
+
+    lastClass=nowClass;
+    lastText=nowText;
+  }).observe(notify,{
+    attributes:true,
+    attributeFilter:['class','hidden','style'],
+    childList:true,
+    subtree:true,
+    characterData:true
+  });
+
+  console.log('NK INAPP NOTIFY WATCHING',notify.className,notify.hidden);
+})();

@@ -278,7 +278,7 @@
   }
 
   .chat-items-list .chat-item:last-child {
-    margin-bottom: calc(160px + env(safe-area-inset-bottom)) !important;
+    margin-bottom: calc(60px + env(safe-area-inset-bottom)) !important;
   }
 
   .chat-header-name-wrap .chat-name {
