@@ -687,82 +687,566 @@ console.log('KONNEKT MAIN FIX PATCH LOADED');
 })();
 
 /* IN-APP NOTIFICATION SOUND V2 */
+
+/* KONNEKT LOADING PATCH - add at end only */
 (function(){
-  const notify=iosNotify||document.querySelector('#iosNotifyPreview');
-  if(!notify)return;
+  function fixLoadingIcons(root){
+    (root||document).querySelectorAll('.media-loading-circle').forEach(c=>{
+      const icons=c.querySelectorAll('i,svg');
+      icons.forEach(ic=>{
+        const name=ic.getAttribute('data-lucide')||'';
+        if(name==='download')ic.classList.add('media-download-icon');
+        if(name==='rotate-ccw')ic.classList.add('media-retry-icon');
+      });
+      // lucide replaces <i> with <svg>, first svg is download, second is retry
+      const svgs=c.querySelectorAll(':scope > svg:not(.media-progress-ring)');
+      if(svgs[0])svgs[0].classList.add('media-download-icon');
+      if(svgs[1])svgs[1].classList.add('media-retry-icon');
+    });
+  }
+  fixLoadingIcons(document);
+  new MutationObserver(()=>fixLoadingIcons(document)).observe(document.body,{childList:true,subtree:true});
 
-  let ctx=null,master=null,lastPlay=0;
+  window.setMediaLoading=function(bubble,p,state){
+    const ov=bubble?.querySelector('.media-loading-overlay');
+    if(!ov)return;
+    fixLoadingIcons(bubble);
+    if(state==='retry'){
+      bubble.classList.add('is-loading');
+      ov.hidden=false;
+      ov.classList.add('is-retry');
+      ov.classList.remove('is-progress');
+      return;
+    }
+    ov.classList.remove('is-retry');
+    ov.classList.toggle('is-progress',p>0&&p<100);
+    ov.hidden=p>=100;
+    const t=ov.querySelector('.media-loading-percent');
+    if(t)t.textContent=p+'%';
+    const r=ov.querySelector('.media-progress-fill');
+    if(r)r.style.strokeDashoffset=126-126*p/100;
+    bubble.classList.toggle('is-loading',p<100);
+  };
+/* KONNEKT LOADING - follows internet connection */
+window.simulateMediaLoading=function(bubble,done){
+  if(!bubble)return done&&done();
+  clearInterval(bubble._nkLoadingTimer);
+  let p=bubble._nkLoadingP||0;
 
+  function speed(){
+    const c=navigator.connection;
+    if(!c)return 14;
+    if(c.saveData)return 5;
+    if(c.effectiveType==='slow-2g')return 3;
+    if(c.effectiveType==='2g')return 5;
+    if(c.effectiveType==='3g')return 9;
+    return 16; // 4g / fast
+  }
+
+  function tick(){
+    if(!bubble.isConnected){clearInterval(bubble._nkLoadingTimer);return;}
+
+    if(!navigator.onLine){
+      setMediaLoading(bubble,p,'retry');
+      return; // pause here, do not increase p
+    }
+
+    p+=Math.floor(Math.random()*speed())+4;
+    bubble._nkLoadingP=p;
+
+    if(p>=100){
+      clearInterval(bubble._nkLoadingTimer);
+      bubble._nkLoadingP=0;
+      setMediaLoading(bubble,100);
+      done&&done();
+    }else{
+      setMediaLoading(bubble,p);
+    }
+  }
+
+  if(!navigator.onLine){
+    setMediaLoading(bubble,p,'retry');
+  }else{
+    setMediaLoading(bubble,p);
+  }
+
+  bubble._nkLoadingTimer=setInterval(tick,220);
+
+  if(!bubble._nkOnlineBound){
+    bubble._nkOnlineBound=true;
+    window.addEventListener('online',()=>{
+      if(bubble.classList.contains('is-loading'))tick();
+    });
+    window.addEventListener('offline',()=>{
+      if(bubble.classList.contains('is-loading'))setMediaLoading(bubble,bubble._nkLoadingP||0,'retry');
+    });
+  }
+};
+window.nkRunLoading=window.simulateMediaLoading;
+
+  // Tap retry = restart loading
+  document.addEventListener('click',e=>{
+    const ov=e.target.closest('.media-loading-overlay.is-retry');
+    if(!ov)return;
+    e.preventDefault();e.stopPropagation();
+    const bubble=ov.closest('.bubble');
+    simulateMediaLoading(bubble,()=>{
+      const row=bubble.closest('.msg-row');
+      if(row&&window.setTick)setTick(row,'single');
+    });
+  },true);
+
+  // Sticker send with same loading flow
+  window.nkSendStickerLoading=function(src){
+    const chatMessages=document.querySelector('#chatMessages');
+    if(!chatMessages||!src)return null;
+    const isVid=/\.(mp4|webm|mov)(\?|$)/i.test(src);
+    const row=document.createElement('div');
+    row.className='msg-row sender';
+    row.dataset.messageId='msgSticker'+Date.now();
+    row.dataset.owner='sender';
+    row.dataset.msgType='sticker';
+    row.innerHTML=`<div class="select-circle"><i data-lucide="check"></i></div><div class="swipe-reply-icon"><i data-lucide="reply"></i></div><div class="bubble sticker-bubble is-loading"><div class="sticker-wrap">${isVid?`<video src="${src}" autoplay loop muted playsinline></video>`:`<img src="${src}" alt="sticker">`}<div class="media-loading-overlay sticker-loading-overlay"><div class="media-loading-circle"><i data-lucide="download" class="media-download-icon"></i><i data-lucide="rotate-ccw" class="media-retry-icon"></i><svg class="media-progress-ring" viewBox="0 0 48 48"><circle class="media-progress-bg" cx="24" cy="24" r="20"></circle><circle class="media-progress-fill" cx="24" cy="24" r="20"></circle></svg><span class="media-loading-percent">0%</span></div></div></div><span class="msg-meta sticker-meta right-meta"><span class="msg-time">${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><i data-lucide="clock-3" class="tick-icon clock"></i></span><span class="msg-reaction-badge"></span></div>`;
+    const t=document.querySelector('#typingIndicator');
+    t?chatMessages.insertBefore(row,t):chatMessages.appendChild(row);
+    chatMessages.scrollTop=chatMessages.scrollHeight;
+    if(window.bindRow)bindRow(row);
+    if(window.lucide)lucide.createIcons();
+    simulateMediaLoading(row.querySelector('.bubble'),()=>{
+      if(window.setTick){setTick(row,'single');setTimeout(()=>setTick(row,'double-grey'),900);setTimeout(()=>setTick(row,'double-blue'),2000);}
+    });
+    return row;
+  };
+})();
+/* KONNEKT NOTIFY SURE - add at very end, remove other notify patches */
+(function(){
+  let banner=document.querySelector('#nkSureNotify');
+  if(!banner){
+    banner=document.createElement('div');
+    banner.id='nkSureNotify';
+    banner.innerHTML='<div id="nkSureAva" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0a84ff,#5ac8fa);display:grid;place-items:center;color:#fff;font-weight:700;flex-shrink:0">JD</div><div style="flex:1;min-width:0"><div id="nkSureName" style="color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Konnekt</div><div id="nkSureMsg" style="color:rgba(255,255,255,.82);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">New message</div></div><span style="color:rgba(255,255,255,.48);font-size:11px;font-weight:600">now</span>';
+    banner.style.cssText='position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-16px);width:calc(100% - 20px);max-width:380px;background:rgba(50,50,52,.88);backdrop-filter:blur(18px);border:.5px solid rgba(255,255,255,.16);border-radius:22px;padding:12px 14px;display:none;align-items:center;gap:11px;z-index:2147483647;cursor:pointer;opacity:0;transition:all .3s;font-family:inherit';
+    document.body.appendChild(banner);
+  }
+
+  let ctx=null;
   function unlock(){
     try{
-      if(!ctx){
-        ctx=new (window.AudioContext||window.webkitAudioContext)();
-        master=ctx.createGain();
-        master.gain.value=1.8;
-        master.connect(ctx.destination);
-      }
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
       if(ctx.state==='suspended')ctx.resume();
     }catch(e){}
   }
   document.addEventListener('pointerdown',unlock,{passive:true});
   document.addEventListener('touchstart',unlock,{passive:true});
-  document.addEventListener('click',unlock,{passive:true});
 
-  function tone(freq,start,dur,vol){
+  function playSound(){
     unlock();if(!ctx)return;
-    const t=ctx.currentTime+start;
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.type='sine';o.frequency.setValueAtTime(freq,t);
-    g.gain.setValueAtTime(.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+.012);
-    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g);g.connect(master);
-    o.start(t);o.stop(t+dur+.03);
+    [1318,1760].forEach((f,i)=>{
+      const t=ctx.currentTime+i*.14;
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.25,t+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(t);o.stop(t+.25);
+    });
+    try{navigator.vibrate&&navigator.vibrate(70)}catch(e){}
   }
 
-  window.nkPlayInAppNotifySound=function(){
-    if(Date.now()-lastPlay<1000)return;
-    lastPlay=Date.now();
-    tone(1318,0,.18,.28);
-    tone(1760,.14,.22,.26);
-    tone(1318,.36,.18,.22);
-    try{navigator.vibrate?.(80)}catch(e){}
-    console.log('NK INAPP NOTIFY SOUND');
+  let timer=null,last=0;
+  window.nkShowIosNotify=function(name,msg,user,initials){
+    if(Date.now()-last<500)return;
+    last=Date.now();
+    document.querySelector('#nkSureName').textContent=name||'Konnekt';
+    document.querySelector('#nkSureMsg').textContent=msg||'New message';
+    if(initials)document.querySelector('#nkSureAva').textContent=initials;
+    banner.dataset.notifyUser=user||'alex';
+    banner.style.display='flex';
+    requestAnimationFrame(()=>{
+      banner.style.opacity='1';
+      banner.style.transform='translateX(-50%) translateY(0)';
+    });
+    playSound();
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      banner.style.opacity='0';
+      banner.style.transform='translateX(-50%) translateY(-16px)';
+      setTimeout(()=>banner.style.display='none',300);
+    },4000);
   };
 
-  let lastClass=notify.className;
-  let lastText=notify.textContent.trim();
+  banner.onclick=function(){
+    const item=document.querySelector('.chat-item[data-chat="'+banner.dataset.notifyUser+'"]');
+    banner.style.display='none';
+    if(item&&window.openChat)openChat(item);
+  };
 
-  new MutationObserver(()=>{
-    const nowClass=notify.className;
-    const nowText=notify.textContent.trim();
+  /* Receiver message auto show */
+  const box=document.querySelector('#chatMessages');
+  if(box&&!window.nkSureNotifyBound){
+    window.nkSureNotifyBound=true;
+    new MutationObserver(muts=>{
+      muts.forEach(mu=>mu.addedNodes.forEach(node=>{
+        if(node.nodeType!==1||!node.classList?.contains('msg-row'))return;
+        if(node.dataset.owner!=='receiver'||node.classList.contains('typing-row'))return;
+        const text=node.querySelector('.msg-text')?.textContent||
+          node.querySelector('.img-caption-text')?.textContent||'New message';
+        const name=document.querySelector('#chatHeaderName')?.textContent||'Konnekt';
+        const user=document.querySelector('.chat-item.active')?.dataset.chat||'alex';
+        nkShowIosNotify(name,text,user,'JD');
+      }));
+    }).observe(box,{childList:true});
+  }
 
-    const classShow=
-      nowClass!==lastClass &&
-      (notify.classList.contains('show')||
-       notify.classList.contains('active')||
-       notify.classList.contains('visible')) &&
-      !notify.hidden;
+  console.log('NK SURE NOTIFY READY');
+})();
+/* UI DEMO INCOMING MESSAGE - no backend yet */
+(function(){
+  if(window.nkDemoIncomingBound)return;
+  window.nkDemoIncomingBound=true;
 
-    const textChanged=
-      nowText!==lastText &&
-      nowText.length>0 &&
-      !notify.hidden &&
-      !notify.classList.contains('hidden');
+  const replies=[
+    'Bro how far',
+    'I don see am',
+    'Okay na, we go talk',
+    'Send the picture make I see',
+    'No wahala'
+  ];
+  let idx=0,timer=null;
 
-    if(classShow||textChanged){
-      nkPlayInAppNotifySound();
+  const oldSend=window.sendTextMessage;
+  if(oldSend){
+    window.sendTextMessage=function(text){
+      oldSend(text);
+      clearTimeout(timer);
+
+      timer=setTimeout(()=>{
+        if(window.showTyping)showTyping();
+      },900);
+
+      timer=setTimeout(()=>{
+        if(window.hideTyping)hideTyping();
+        const reply=replies[idx++%replies.length];
+        const row=window.addMessage?addMessage(reply,'receiver'):null;
+        if(row)row.dataset.owner='receiver';
+
+        const name=document.querySelector('#chatHeaderName')?.textContent||'Joshua dayo';
+        const user=document.querySelector('.chat-item.active')?.dataset.chat||'alex';
+        const initials=name.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+        if(window.nkShowIosNotify)nkShowIosNotify(name,reply,user,initials);
+      },2600);
+    };
+  }
+
+  /* Demo incoming when you dey chat list, after 6 seconds */
+  window.nkDemoNotify=function(){
+    nkShowIosNotify('Joshua dayo','Bro you dey online?','alex','JD');
+  };
+
+  console.log('NK DEMO INCOMING READY');
+})();
+
+/* FULL PREVIEW + TRIM DRAG PATCH */
+(function(){
+  const imgOv=document.querySelector('#imagePreviewOverlay');
+  const vidOv=document.querySelector('#videoFullOverlay');
+  if(imgOv)document.body.appendChild(imgOv);
+  if(vidOv)document.body.appendChild(vidOv);
+
+  function closeImg(){
+    if(!imgOv)return;
+    imgOv.hidden=true;imgOv.classList.remove('show','viewing','sending');
+    document.querySelector('#previewVideo')?.pause?.();
+  }
+  function closeVid(){
+    if(!vidOv)return;
+    const v=document.querySelector('#videoFullPlayer');
+    v?.pause?.();
+    vidOv.hidden=true;vidOv.classList.remove('show');
+  }
+  window.nkCloseImageFull=closeImg;
+  window.nkCloseVideoFull=closeVid;
+
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#previewClose,#previewCancelText')){e.preventDefault();closeImg();return;}
+    if(e.target.closest('#videoFullClose')){e.preventDefault();closeVid();return;}
+
+    /* Tap outside media closes */
+    if(imgOv&&!imgOv.hidden&&e.target===imgOv){closeImg();return;}
+    if(vidOv&&!vidOv.hidden&&e.target===vidOv){closeVid();return;}
+
+    const row=e.target.closest('.msg-row');
+    if(!row||row.closest('#poppedMessageContainer'))return;
+    if(document.querySelector('#chatBackground')?.classList.contains('select-mode'))return;
+    if(e.target.closest('.msg-reaction-badge,.select-circle'))return;
+
+    const bubble=row.querySelector('.image-bubble,.video-bubble');
+    if(!bubble||bubble.classList.contains('is-loading'))return;
+
+    const img=bubble.querySelector('img');
+    const vid=bubble.querySelector('video');
+
+    if(vid&&e.target.closest('.video-bubble')){
+      e.preventDefault();e.stopPropagation();
+      const player=document.querySelector('#videoFullPlayer');
+      if(!vidOv||!player)return;
+      vid.pause();
+      player.src=vid.currentSrc||vid.src;
+      player.setAttribute('playsinline','');
+      player.controls=true;
+      const cap=document.querySelector('.video-full-caption');
+      if(cap)cap.textContent=bubble.querySelector('.img-caption-text')?.textContent||'';
+      vidOv.hidden=false;vidOv.classList.add('show');
+      player.play().catch(()=>{});
+      return;
     }
 
-    lastClass=nowClass;
-    lastText=nowText;
-  }).observe(notify,{
-    attributes:true,
-    attributeFilter:['class','hidden','style'],
-    childList:true,
-    subtree:true,
-    characterData:true
+    if(img&&e.target.closest('.image-bubble')){
+      e.preventDefault();e.stopPropagation();
+      const pi=document.querySelector('#previewImage');
+      const pv=document.querySelector('#previewVideo');
+      if(!imgOv||!pi)return;
+      pi.src=img.currentSrc||img.src;
+      pi.style.display='block';
+      if(pv){pv.pause?.();pv.style.display='none';}
+      imgOv.classList.remove('sending');
+      imgOv.classList.add('viewing','show');
+      imgOv.hidden=false;
+    }
+  },true);
+
+  /* Sticker trim drag, max 6s */
+  const film=document.querySelector('#stickerTrimFilmstrip');
+  const sel=document.querySelector('#stickerTrimSelection');
+  const left=document.querySelector('#stickerTrimHandleLeft');
+  const right=document.querySelector('#stickerTrimHandleRight');
+  const video=document.querySelector('#createStickerVideo');
+  if(!film||!sel||!left||!right)return;
+
+  let start=0,end=6,dur=6;
+  window.nkGetStickerTrim=()=>({start,end,duration:+(end-start).toFixed(2)});
+
+  function render(){
+    sel.style.left=(start/dur*100)+'%';
+    sel.style.width=((end-start)/dur*100)+'%';
+    left.style.left='calc('+(start/dur*100)+'% )';
+    right.style.left='calc('+(end/dur*100)+'% - 24px)';
+    const a=document.querySelector('#stickerTrimStartLabel');
+    const b=document.querySelector('#stickerTrimEndLabel');
+    const c=document.querySelector('#stickerTrimDurLabel');
+    if(a)a.textContent=start.toFixed(1)+'s';
+    if(b)b.textContent=end.toFixed(1)+'s';
+    if(c)c.textContent=(end-start).toFixed(1)+'s';
+  }
+  function init(){
+    dur=isFinite(video?.duration)&&video.duration>0?video.duration:6;
+    start=0;end=Math.min(6,dur);
+    const wrap=document.querySelector('#stickerTrimWrap');
+    if(wrap)wrap.hidden=false;
+    render();
+  }
+  video?.addEventListener('loadedmetadata',init);
+  video?.addEventListener('timeupdate',()=>{
+    if(video.currentTime>=end||video.currentTime<start)video.currentTime=start;
   });
 
-  console.log('NK INAPP NOTIFY WATCHING',notify.className,notify.hidden);
+  function drag(handle,side){
+    handle.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();
+      handle.setPointerCapture?.(e.pointerId);
+      const move=ev=>{
+        const r=film.getBoundingClientRect();
+        let t=(ev.clientX-r.left)/r.width*dur;
+        t=Math.max(0,Math.min(dur,t));
+        if(side==='left'){
+          start=Math.min(t,end-.3);
+          if(end-start>6)end=start+6;
+        }else{
+          end=Math.max(t,start+.3);
+          if(end-start>6)start=end-6;
+        }
+        render();
+        if(video)video.currentTime=side==='left'?start:Math.max(start,end-.05);
+      };
+      const up=()=>{
+        removeEventListener('pointermove',move);
+        removeEventListener('pointerup',up);
+        if(video){video.currentTime=start;video.play().catch(()=>{});}
+      };
+      addEventListener('pointermove',move);
+      addEventListener('pointerup',up);
+    });
+  }
+  drag(left,'left');drag(right,'right');render();
+  console.log('NK FULL PREVIEW + TRIM READY');
 })();
+
+
+/* STICKER CUT FIX - capture file + blob video */
+(function(){
+  /* Capture file even if input no dey inside create page */
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('input[type="file"]'))return;
+    const f=e.target.files?.[0];
+    if(!f||!f.type.startsWith('video'))return;
+    const page=document.querySelector('#createStickerPage');
+    const video=document.querySelector('#createStickerVideo');
+    if(page?.classList.contains('show')||video){
+      window.nkCreateStickerFile=f;
+      console.log('NK STICKER FILE CAPTURED',f.name,f.type);
+      if(video&&!video.src){
+        video.src=URL.createObjectURL(f);
+        video.muted=true;video.playsInline=true;
+        video.onloadedmetadata=()=>{
+          window.nkInitStickerTrim&&nkInitStickerTrim(video);
+          video.play().catch(()=>{});
+        };
+      }
+    }
+  },true);
+
+  /* Force blob sticker to render as video */
+  const oldSend=window.nkSendStickerLoading;
+  if(oldSend&&!oldSend._nkBlobFix){
+    const wrapped=function(src){
+      const isBlobVideo=String(src).startsWith('blob:');
+      return oldSend(isBlobVideo?src+'#.mp4':src);
+    };
+    wrapped._nkBlobFix=true;
+    window.nkSendStickerLoading=wrapped;
+  }
+
+  /* If Add button id/class different, catch by text inside create page */
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest('#createStickerPage button');
+    if(!btn)return;
+    console.log('NK CREATE BTN',btn.id,btn.className,btn.textContent.trim());
+  },true);
+
+  console.log('NK STICKER CUT FIX READY');
+})();
+/* VOICE ABOVE TYPING FIX */
+(function(){
+  const box=document.querySelector('#chatMessages');
+  if(!box||window.nkVoiceOrderBound)return;
+  window.nkVoiceOrderBound=true;
+
+  function fixOrder(){
+    const typing=document.querySelector('#typingIndicator');
+    if(!typing||typing.parentElement!==box)return;
+    [...box.querySelectorAll('.msg-row')].forEach(row=>{
+      if(row.compareDocumentPosition(typing)&Node.DOCUMENT_POSITION_PRECEDING){
+        box.insertBefore(row,typing);
+      }
+    });
+    box.scrollTop=box.scrollHeight;
+  }
+
+  new MutationObserver(fixOrder).observe(box,{childList:true});
+  fixOrder();
+  console.log('NK VOICE ORDER READY');
+})();
+
+/* RECEIVER NO TICK + VOICE TICK FLOW */
+(function(){
+  if(window.nkTickFlowBound)return;
+  window.nkTickFlowBound=true;
+
+  function fixRow(row){
+    if(!row)return;
+    const isReceiver=row.dataset.owner==='receiver'||row.classList.contains('receiver');
+    if(isReceiver){
+      row.querySelectorAll('.tick-icon').forEach(t=>t.remove());
+      return;
+    }
+    const bubble=row.querySelector('.voice-bubble');
+    if(!bubble||row._nkVoiceTickDone)return;
+    if(bubble.classList.contains('is-loading'))return;
+    row._nkVoiceTickDone=true;
+    if(window.setTick){
+      setTick(row,'single');
+      setTimeout(()=>setTick(row,'double-grey'),900);
+      setTimeout(()=>setTick(row,'double-blue'),2100);
+    }
+  }
+
+  const box=document.querySelector('#chatMessages');
+  if(box){
+    box.querySelectorAll('.msg-row').forEach(fixRow);
+    new MutationObserver(()=>{
+      box.querySelectorAll('.msg-row').forEach(fixRow);
+    }).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  }
+  console.log('NK TICK FLOW READY');
+})();
+/* STICKER PANEL LOAD FROM INDEXEDDB */
+(function(){
+  if(window.nkStickerPanelDbBound)return;
+  window.nkStickerPanelDbBound=true;
+  const urlCache=new Map();
+
+  function openDb(){
+    return new Promise((res,rej)=>{
+      const req=indexedDB.open('konnekt-stickers',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('stickers',{keyPath:'id'});
+      req.onsuccess=()=>res(req.result);
+      req.onerror=()=>rej(req.error);
+    });
+  }
+
+  async function getDbStickers(){
+    const db=await openDb();
+    return new Promise((res,rej)=>{
+      const req=db.transaction('stickers').objectStore('stickers').getAll();
+      req.onsuccess=()=>res(req.result||[]);
+      req.onerror=()=>rej(req.error);
+    });
+  }
+
+  window.nkRenderDbStickers=async function(){
+    const grid=document.querySelector('#stickerGrid');
+    if(!grid)return;
+    const items=await getDbStickers();
+    console.log('NK DB STICKERS',items.length);
+
+    items.forEach(item=>{
+      if(grid.querySelector('[data-db-sticker="'+item.id+'"]'))return;
+      if(!urlCache.has(item.id))urlCache.set(item.id,URL.createObjectURL(item.file));
+      const url=urlCache.get(item.id);
+      const isVid=(item.type||item.file.type||'').startsWith('video');
+
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='sticker-item';
+      btn.dataset.dbSticker=item.id;
+      btn.innerHTML=isVid
+        ? '<video src="'+url+'" autoplay loop muted playsinline style="width:64px;height:64px;object-fit:contain"></video>'
+        : '<img src="'+url+'" alt="sticker" style="width:64px;height:64px;object-fit:contain">';
+      btn.onclick=()=>{
+        if(window.nkSendStickerLoading)nkSendStickerLoading(isVid?url+'#.mp4':url);
+        else if(window.sendSticker)sendSticker(url);
+      };
+      grid.appendChild(btn);
+    });
+  };
+
+  /* Wrap renderStickers so DB stickers show after normal render */
+  const oldRender=window.renderStickers;
+  window.renderStickers=function(){
+    if(oldRender)oldRender();
+    nkRenderDbStickers();
+  };
+
+  /* Load on start and every time panel open */
+  nkRenderDbStickers();
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#emojiStickerBtn')){
+      setTimeout(nkRenderDbStickers,80);
+    }
+  },true);
+
+  console.log('NK STICKER PANEL DB READY');
+})();
+
+

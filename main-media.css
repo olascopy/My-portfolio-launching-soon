@@ -270,11 +270,11 @@
   /* chat list bottom space for nav */
   .chat-load-list {
     padding-bottom: calc(50px + env(safe-area-inset-bottom)) !important;
-    scroll-padding-bottom: calc(50px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: calc(30px + env(safe-area-inset-bottom)) !important;
   }
 
   .chat-items-list {
-    padding-bottom: calc(50px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(30px + env(safe-area-inset-bottom)) !important;
   }
 
   .chat-items-list .chat-item:last-child {

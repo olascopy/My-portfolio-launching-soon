@@ -6269,3 +6269,160 @@
     padding-bottom: calc(22px + env(safe-area-inset-bottom))
   }
 }
+
+/* KONNEKT LOADING PATCH - add at end only */
+.media-loading-overlay.is-progress .media-download-icon {
+  display: none !important
+}
+
+.media-loading-overlay:not(.is-retry) .media-retry-icon {
+  display: none !important
+}
+
+.media-loading-overlay.is-retry .media-download-icon,
+.media-loading-overlay.is-retry .media-loading-percent,
+.media-loading-overlay.is-retry .media-progress-ring {
+  display: none !important
+}
+
+.media-loading-overlay.is-retry {
+  cursor: pointer
+}
+
+.video-bubble.is-loading .video-play-center {
+  display: none !important
+}
+
+.image-bubble.is-loading .img-wrap img,
+.video-bubble.is-loading .video-wrap video {
+  filter: blur(6px) brightness(.65)
+}
+
+.voice-bubble .media-loading-overlay {
+  background: transparent !important
+}
+
+.voice-bubble .media-loading-circle {
+  width: 36px;
+  height: 36px
+}
+
+.voice-bubble .media-loading-percent {
+  bottom: -16px;
+  font-size: 9px
+}
+
+.sticker-bubble .media-loading-overlay {
+  background: rgba(0, 0, 0, .25) !important;
+  border-radius: 12px
+}
+
+/* IN-APP NOTIFY INSIDE + OUTSIDE CHAT */
+#nkSureNotify {
+  position: fixed !important;
+  top: calc(12px + env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  width: calc(100% - 20px) !important;
+  max-width: 380px !important;
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
+
+#iosNotifyPreview.show {
+  display: flex !important;
+  position: fixed !important;
+  top: calc(12px + env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 20px) !important;
+  max-width: 380px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+}
+
+#iosNotifyPreview[hidden] {
+  display: none !important
+}
+
+/* FULL PREVIEW + STICKER TRIM PATCH */
+#imagePreviewOverlay,
+#videoFullOverlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  background: #000 !important;
+  z-index: 2147483000 !important;
+  display: none;
+  flex-direction: column
+}
+
+#imagePreviewOverlay.show,
+#videoFullOverlay.show {
+  display: flex !important
+}
+
+#imagePreviewOverlay[hidden],
+#videoFullOverlay[hidden] {
+  display: none !important
+}
+
+#imagePreviewOverlay .preview-content,
+#videoFullOverlay .preview-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden
+}
+
+#previewImage,
+#previewVideo,
+#videoFullPlayer {
+  max-width: 100% !important;
+  max-height: 82dvh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 12px;
+  background: #000
+}
+
+#videoFullPlayer {
+  width: 100% !important
+}
+
+.preview-header {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0
+}
+
+.video-full-caption {
+  color: #fff;
+  text-align: center;
+  padding: 10px;
+  margin: 0
+}
+
+#chatMessages>* {
+  order: 1
+}
+
+#chatMessages>#typingIndicator {
+  order: 999 !important
+}
+
+#chatMessages>#groupTypingIndicator {
+  order: 999 !important
+}
+
+.msg-row.receiver .tick-icon {
+  display: none !important
+}
