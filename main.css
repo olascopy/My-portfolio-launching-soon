@@ -6426,3 +6426,15 @@
 .msg-row.receiver .tick-icon {
   display: none !important
 }
+
+#mediaPreviewOverlay {
+  touch-action: none
+}
+
+#mediaPreviewOverlay img,
+#mediaPreviewOverlay video {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform
+}
