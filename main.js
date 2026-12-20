@@ -339,3 +339,328 @@ nkChatListScroll();
   });
 })();
 
+/* ============================================================
+ KONNEKT MAIN JS FIX PATCH - paste for bottom of Main JS
+ Fixes: sound, loading resume, typing no-select, video play,
+ preview tap-outside, sticker trim drag max 6s
+============================================================ */
+(function(){
+"use strict";
+
+/* ---------- 1. GENERATED SOUND, NO MP3 ---------- */
+let nkAudioCtx=null;
+function nkUnlockSound(){
+  try{
+    if(!nkAudioCtx)nkAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(nkAudioCtx.state==='suspended')nkAudioCtx.resume();
+  }catch(e){}
+}
+document.addEventListener('pointerdown',nkUnlockSound,{once:false,passive:true});
+document.addEventListener('touchstart',nkUnlockSound,{once:false,passive:true});
+
+function nkTone(freq,start,dur,type='sine',vol=.12){
+  if(localStorage.getItem('konnekt_sound_off')==='1')return;
+  nkUnlockSound();if(!nkAudioCtx)return;
+  const t=nkAudioCtx.currentTime+start;
+  const o=nkAudioCtx.createOscillator(),g=nkAudioCtx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(nkAudioCtx.destination);
+  o.start(t);o.stop(t+dur+.03);
+}
+/* Send tick: short pop */
+window.nkPlaySendSound=()=>{nkTone(880,0,.07,'sine',.10);nkTone(1320,.045,.06,'sine',.07)};
+/* New message: soft ding */
+window.nkPlayNotifySound=()=>{nkTone(1046,0,.14,'sine',.10);nkTone(1568,.09,.16,'sine',.07)};
+
+/* Send sound on text send */
+document.addEventListener('click',e=>{
+  if(e.target.closest('#micSendBtn')&&msgInput?.value.trim())nkPlaySendSound();
+},true);
+msgInput?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&msgInput.value.trim())nkPlaySendSound();
+},true);
+
+/* Notify sound when receiver message enter */
+if(chatMessages){
+  new MutationObserver(muts=>{
+    muts.forEach(m=>m.addedNodes.forEach(n=>{
+      if(n.nodeType===1&&n.classList?.contains('msg-row')&&n.dataset.owner==='receiver'&&!n.classList.contains('typing-row')){
+        nkPlayNotifySound();
+      }
+    }));
+  }).observe(chatMessages,{childList:true});
+}
+
+/* ---------- 2. TYPING / SYSTEM NO SELECT ---------- */
+const nkNoSelectSel='#typingIndicator,.typing-row,[data-no-select="true"],.date-sep,.system-msg,.unread-sep,.encryption-notice,.call-row,.deleted-row';
+window.nkIsNoSelectRow=row=>!!row?.matches?.(nkNoSelectSel);
+['touchstart','contextmenu','mousedown'].forEach(ev=>{
+  document.addEventListener(ev,e=>{
+    if(e.target.closest(nkNoSelectSel)){
+      if(ev==='contextmenu')e.preventDefault();
+      e.stopPropagation();
+    }
+  },true);
+});
+document.addEventListener('click',e=>{
+  const row=e.target.closest(nkNoSelectSel);
+  if(row&&chatBg?.classList.contains('select-mode')){
+    e.preventDefault();e.stopPropagation();
+    row.classList.remove('selected');
+    row.querySelector('.select-circle')?.classList.remove('selected');
+    if(row.dataset.messageId)selectedIds.delete(row.dataset.messageId);
+  }
+},true);
+
+/* ---------- 3. LOADING FLOW: queued / % / retry / resume ---------- */
+window.nkSetSendState=(row,state)=>{
+  if(!row)return;
+  row.dataset.sendState=state;
+  const bubble=row.querySelector('.bubble');
+  bubble?.classList.toggle('is-loading',state==='queued'||state==='sending');
+  bubble?.classList.toggle('sending',state==='queued'||state==='sending');
+  const ov=bubble?.querySelector('.media-loading-overlay');
+  if(ov){
+    ov.hidden=state==='sent';
+    ov.classList.toggle('is-retry',state==='failed');
+  }
+};
+/* Override old simulate: offline pause, online resume same % */
+window.simulateMediaLoading=function(bubble,done){
+  if(!bubble)return done?.();
+  const row=bubble.closest('.msg-row');
+  let p=Number(bubble.dataset.loadPercent||0);
+  bubble.dataset.loadPercent=p;
+  nkSetSendState(row,navigator.onLine?'sending':'queued');
+  window.setMediaLoading?.(bubble,p);
+
+  clearInterval(bubble._nkLoadTimer);
+  bubble._nkLoadTimer=setInterval(()=>{
+    if(!bubble.isConnected){clearInterval(bubble._nkLoadTimer);return}
+    if(!navigator.onLine){
+      nkSetSendState(row,'queued');
+      window.setMediaLoading?.(bubble,p); /* keep % */
+      return;
+    }
+    nkSetSendState(row,'sending');
+    p+=Math.floor(Math.random()*16)+7;
+    if(p>=100){
+      p=100;clearInterval(bubble._nkLoadTimer);
+      bubble.dataset.loadPercent=100;
+      window.setMediaLoading?.(bubble,100);
+      nkSetSendState(row,'sent');
+      nkPlaySendSound();
+      done?.();
+    }else{
+      bubble.dataset.loadPercent=p;
+      window.setMediaLoading?.(bubble,p);
+    }
+  },200);
+};
+window.nkRunLoading=window.simulateMediaLoading;
+
+/* Retry tap when failed */
+document.addEventListener('click',e=>{
+  const ov=e.target.closest('.media-loading-overlay.is-retry');
+  if(!ov)return;
+  e.preventDefault();e.stopPropagation();
+  const bubble=ov.closest('.bubble');
+  simulateMediaLoading(bubble,()=>{
+    const row=bubble.closest('.msg-row');
+    if(row)setTick(row,'single');
+  });
+},true);
+
+/* Internet return: resume queued */
+addEventListener('online',()=>{
+  $$('.msg-row[data-send-state="queued"] .bubble').forEach(bubble=>{
+    simulateMediaLoading(bubble,()=>{
+      const row=bubble.closest('.msg-row');
+      if(row)setTick(row,'single');
+    });
+  });
+  showToast('Back online');
+});
+addEventListener('offline',()=>showToast('No internet, message queued'));
+
+/* Text tick only when online, else queued */
+const nkOldAddMessage=window.addMessage;
+if(nkOldAddMessage){
+  window.addMessage=function(text,owner,opts){
+    const row=nkOldAddMessage(text,owner,opts);
+    if(row&&owner==='sender'){
+      row.dataset.msgType='text';
+      if(!navigator.onLine){
+        nkSetSendState(row,'queued');
+        const resume=()=>{
+          removeEventListener('online',resume);
+          nkSetSendState(row,'sent');setTick(row,'single');
+        };
+        addEventListener('online',resume);
+      }else nkSetSendState(row,'sent');
+    }
+    return row;
+  };
+}
+
+/* ---------- 4. VIDEO ONE-TAP PLAY INSIDE CHAT ---------- */
+function nkPrepareVideo(video){
+  if(!video||video.dataset.nkReady)return;
+  video.dataset.nkReady='1';
+  video.setAttribute('playsinline','');
+  video.setAttribute('webkit-playsinline','');
+  const bubble=video.closest('.video-bubble');
+  const showPlay=()=>{
+    if(bubble&&!bubble.classList.contains('is-loading'))bubble.classList.remove('is-playing');
+  };
+  video.addEventListener('loadeddata',showPlay);
+  video.addEventListener('canplay',showPlay);
+  video.addEventListener('pause',()=>bubble?.classList.remove('is-playing'));
+  video.addEventListener('play',()=>bubble?.classList.add('is-playing'));
+  video.addEventListener('ended',()=>bubble?.classList.remove('is-playing'));
+}
+$$('.video-bubble video,.video-wrap video').forEach(nkPrepareVideo);
+if(chatMessages)new MutationObserver(()=>$$('.video-bubble video',chatMessages).forEach(nkPrepareVideo))
+  .observe(chatMessages,{childList:true,subtree:true});
+
+document.addEventListener('click',e=>{
+  const playBtn=e.target.closest('.video-play-center');
+  const wrap=e.target.closest('.video-wrap');
+  if(!wrap)return;
+  const bubble=wrap.closest('.video-bubble');
+  if(bubble?.classList.contains('is-loading'))return;
+  const video=wrap.querySelector('video');
+  if(!video)return;
+  /* Tap play icon or video = play/pause. Long-press pill still separate */
+  if(playBtn||e.target===video){
+    e.preventDefault();e.stopPropagation();
+    nkPrepareVideo(video);
+    if(video.paused)video.play().catch(()=>nkOpenMediaPreview?.(wrap.closest('.msg-row')));
+    else video.pause();
+  }
+},true);
+
+/* ---------- 5. VIDEO PREVIEW TAP OUTSIDE CLOSE ---------- */
+window.nkCloseVideoFull=()=>{
+  const o=$('#videoFullOverlay'),v=$('#videoFullPlayer');
+  v?.pause?.();if(v)v.removeAttribute('src'),v.load?.();
+  if(o){o.hidden=true;o.classList.remove('show')}
+};
+document.addEventListener('click',e=>{
+  if(e.target.closest('#videoFullClose')){e.preventDefault();nkCloseVideoFull();return}
+  const ov=$('#videoFullOverlay');
+  if(!ov||ov.hidden)return;
+  if(e.target.closest('#videoFullPlayer'))return; /* tap video no close */
+  if(e.target.closest('[data-close-video-full]')||e.target===ov){
+    e.preventDefault();nkCloseVideoFull();
+  }
+},true);
+/* Open preview: play after open, no autoplay for HTML */
+const nkOldOpenMedia=window.nkOpenMediaPreview;
+if(nkOldOpenMedia){
+  window.nkOpenMediaPreview=function(row){
+    nkOldOpenMedia(row);
+    const ov=$('#videoFullOverlay'),v=$('#videoFullPlayer');
+    if(ov&&v&&row.querySelector('video')){
+      ov.hidden=false;ov.classList.add('show');
+      v.setAttribute('playsinline','');
+      v.play?.().catch(()=>{});
+    }
+  };
+}
+
+/* ---------- 6. CREATE STICKER OPEN/CLOSE NEW HTML ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-action="create-sticker"]')){
+    const p=$('#createStickerPage');
+    if(p){p.hidden=false;p.classList.add('show')}
+  }
+  if(e.target.closest('#createStickerClose,#createStickerBack,#createCancelBtn')){
+    const p=$('#createStickerPage');
+    if(p){p.hidden=true;p.classList.remove('show')}
+    $('#createStickerVideo')?.pause?.();
+  }
+},true);
+
+/* ---------- 7. STICKER TRIM DRAG, MAX 6s ---------- */
+const nkTrim={
+  start:0,end:6,duration:6,
+  wrap:$('#stickerTrimWrap'),
+  film:$('#stickerTrimFilmstrip'),
+  sel:$('#stickerTrimSelection'),
+  left:$('#stickerTrimHandleLeft'),
+  right:$('#stickerTrimHandleRight'),
+  video:$('#createStickerVideo')
+};
+window.nkStickerTrim=nkTrim;
+window.nkGetStickerTrim=()=>({start:nkTrim.start,end:nkTrim.end,duration:+(nkTrim.end-nkTrim.start).toFixed(2)});
+
+function nkRenderTrim(){
+  if(!nkTrim.sel)return;
+  const d=nkTrim.duration||6;
+  nkTrim.sel.style.left=(nkTrim.start/d*100)+'%';
+  nkTrim.sel.style.width=((nkTrim.end-nkTrim.start)/d*100)+'%';
+  if($('#stickerTrimStartLabel'))$('#stickerTrimStartLabel').textContent=nkTrim.start.toFixed(1)+'s';
+  if($('#stickerTrimEndLabel'))$('#stickerTrimEndLabel').textContent=nkTrim.end.toFixed(1)+'s';
+  if($('#stickerTrimDurLabel'))$('#stickerTrimDurLabel').textContent=(nkTrim.end-nkTrim.start).toFixed(1)+'s';
+  if($('#trimLabel'))$('#trimLabel').textContent=`${nkTrim.start.toFixed(1)}s - ${nkTrim.end.toFixed(1)}s (max 6s)`;
+}
+window.nkInitStickerTrim=function(video){
+  nkTrim.video=video||nkTrim.video;
+  const dur=nkTrim.video?.duration;
+  nkTrim.duration=isFinite(dur)&&dur>0?dur:6;
+  nkTrim.start=0;
+  nkTrim.end=Math.min(6,nkTrim.duration);
+  if(nkTrim.wrap)nkTrim.wrap.hidden=false;
+  nkRenderTrim();
+  if(nkTrim.video){
+    nkTrim.video.currentTime=nkTrim.start;
+    nkTrim.video.play?.().catch(()=>{});
+  }
+};
+/* When sticker video load, init trim */
+nkTrim.video?.addEventListener('loadedmetadata',()=>nkInitStickerTrim(nkTrim.video));
+/* Loop selected part only */
+nkTrim.video?.addEventListener('timeupdate',()=>{
+  if(nkTrim.video.currentTime>=nkTrim.end||nkTrim.video.currentTime<nkTrim.start){
+    nkTrim.video.currentTime=nkTrim.start;
+  }
+});
+
+function nkDragHandle(handle,side){
+  if(!handle||!nkTrim.film)return;
+  handle.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();
+    handle.setPointerCapture?.(e.pointerId);
+    const move=ev=>{
+      const r=nkTrim.film.getBoundingClientRect();
+      let t=(ev.clientX-r.left)/r.width*nkTrim.duration;
+      t=Math.max(0,Math.min(nkTrim.duration,t));
+      if(side==='left'){
+        nkTrim.start=Math.min(t,nkTrim.end-.3);
+        if(nkTrim.end-nkTrim.start>6)nkTrim.end=nkTrim.start+6;
+      }else{
+        nkTrim.end=Math.max(t,nkTrim.start+.3);
+        if(nkTrim.end-nkTrim.start>6)nkTrim.start=nkTrim.end-6;
+      }
+      nkRenderTrim();
+      if(nkTrim.video)nkTrim.video.currentTime=side==='left'?nkTrim.start:nkTrim.end-.05;
+    };
+    const up=()=>{
+      removeEventListener('pointermove',move);
+      removeEventListener('pointerup',up);
+      if(nkTrim.video){nkTrim.video.currentTime=nkTrim.start;nkTrim.video.play?.().catch(()=>{})}
+    };
+    addEventListener('pointermove',move);
+    addEventListener('pointerup',up);
+  });
+}
+nkDragHandle(nkTrim.left,'left');
+nkDragHandle(nkTrim.right,'right');
+nkRenderTrim();
+
+console.log('KONNEKT MAIN FIX PATCH LOADED');
+})();
