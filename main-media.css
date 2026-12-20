@@ -51,6 +51,8 @@
     transform: translateX(0);
     transition: transform .38s ease;
     padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: 0 !important;
+    scroll-padding-bottom: 0 !important;
     box-sizing: border-box !important;
     -webkit-overflow-scrolling: touch !important
   }
@@ -158,7 +160,12 @@
     min-height: 0 !important;
     overflow: visible !important;
     margin-top: 10px !important;
-    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important
+    margin-bottom: 0 !important;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important
+  }
+
+  .chat-items-list .chat-item:last-child {
+    margin-bottom: 0 !important
   }
 
   .chat-item {
@@ -199,12 +206,15 @@
   }
 
   .chat-background {
+    position: relative !important;
     width: 100% !important;
     height: 100% !important;
     flex: 1 1 auto !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
     transform: translateX(100%);
     transition: transform .38s ease
   }
@@ -238,7 +248,9 @@
     flex: 0 0 auto !important;
     width: 100% !important;
     height: calc(70px + env(safe-area-inset-top)) !important;
+    min-height: calc(70px + env(safe-area-inset-top)) !important;
     padding-top: env(safe-area-inset-top) !important;
+    margin: 0 !important;
     box-sizing: border-box !important;
     z-index: 80 !important
   }
@@ -267,20 +279,6 @@
     min-width: 0 !important
   }
 
-  /* chat list bottom space for nav */
-  .chat-load-list {
-    padding-bottom: calc(50px + env(safe-area-inset-bottom)) !important;
-    scroll-padding-bottom: calc(30px + env(safe-area-inset-bottom)) !important;
-  }
-
-  .chat-items-list {
-    padding-bottom: calc(30px + env(safe-area-inset-bottom)) !important;
-  }
-
-  .chat-items-list .chat-item:last-child {
-    margin-bottom: calc(60px + env(safe-area-inset-bottom)) !important;
-  }
-
   .chat-header-name-wrap .chat-name {
     font-size: clamp(16px, 4.5vw, 18px) !important;
     white-space: nowrap !important;
@@ -300,10 +298,15 @@
     height: 40px !important
   }
 
-  /* rotating pill stick under profile */
-  .mood-float {
-    top: calc(66px + env(safe-area-inset-top)) !important;
+  /* rotating pill lock under profile, PWA safe-area counted once */
+  .chat-background .mood-float {
+    position: absolute !important;
+    top: calc(70px + env(safe-area-inset-top) + 6px) !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
     margin: 0 !important;
+    translate: -50% 0 !important;
     z-index: 85 !important
   }
 
@@ -657,9 +660,25 @@
     inset: 0 !important;
     width: 100% !important;
     height: 100dvh !important;
+    height: 100svh !important;
     z-index: 600 !important;
-    padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) !important;
+    padding: calc(64px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) !important;
     box-sizing: border-box !important
+  }
+
+  /* preview X down under Dynamic Island in PWA */
+  .image-preview-overlay [class*="close"],
+  .video-full-overlay [class*="close"],
+  .image-preview-close,
+  .video-full-close,
+  .preview-close,
+  .preview-close-btn,
+  .close-preview,
+  .close-preview-btn {
+    position: absolute !important;
+    top: calc(14px + env(safe-area-inset-top)) !important;
+    margin-top: 0 !important;
+    z-index: 620 !important
   }
 
   #previewImage,
@@ -805,11 +824,12 @@
 
 @media(max-width:768px) and (orientation:landscape) {
   .profile-headerchatBackground {
-    height: calc(60px + env(safe-area-inset-top)) !important
+    height: calc(60px + env(safe-area-inset-top)) !important;
+    min-height: calc(60px + env(safe-area-inset-top)) !important
   }
 
-  .mood-float {
-    top: calc(56px + env(safe-area-inset-top)) !important;
+  .chat-background .mood-float {
+    top: calc(60px + env(safe-area-inset-top) + 6px) !important;
     margin: 0 !important
   }
 
