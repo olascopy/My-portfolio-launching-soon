@@ -80,7 +80,8 @@
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    pointer-events: none !important
+    pointer-events: none !important;
+    transition: background .25s ease, box-shadow .25s ease !important
   }
 
   .start-up .app-name,
@@ -122,8 +123,12 @@
     transform: translate(-50%, -50%) !important
   }
 
+  /* subtle shadow when chat list scroll */
   .chat-load-list.scrolled .start-up {
-    background: transparent !important
+    background: color-mix(in srgb, var(--bg-app) 88%, transparent) !important;
+    box-shadow: 0 8px 14px -10px rgba(0, 0, 0, .45) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important
   }
 
   /* these scroll together */
@@ -298,15 +303,10 @@
     height: 40px !important
   }
 
-  /* rotating pill lock under profile, PWA safe-area counted once */
-  .chat-background .mood-float {
-    position: absolute !important;
-    top: calc(70px + env(safe-area-inset-top) + 6px) !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
+  /* rotating pill stick under profile, as before */
+  .mood-float {
+    top: calc(66px + env(safe-area-inset-top)) !important;
     margin: 0 !important;
-    translate: -50% 0 !important;
     z-index: 85 !important
   }
 
@@ -828,8 +828,8 @@
     min-height: calc(60px + env(safe-area-inset-top)) !important
   }
 
-  .chat-background .mood-float {
-    top: calc(60px + env(safe-area-inset-top) + 6px) !important;
+  .mood-float {
+    top: calc(56px + env(safe-area-inset-top)) !important;
     margin: 0 !important
   }
 
@@ -848,5 +848,13 @@
     width: 90px !important;
     height: 90px !important;
     margin-top: 20px !important
+  }
+}
+
+/* PWA only: pill bring up, no left/right move */
+@media(max-width:768px) and (display-mode:standalone) {
+  .mood-float {
+    top: calc(28px + env(safe-area-inset-top)) !important;
+    margin: 0 !important
   }
 }
