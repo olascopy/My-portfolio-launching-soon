@@ -1253,5 +1253,42 @@ window.nkRunLoading=window.simulateMediaLoading;
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
   document.body.classList.add('pwa');
 }
+/* PATCH: no play until video don load finish */
+(function () {
+  function markReady(video) {
+    if (video.readyState >= 3) video.dataset.loaded = '1';
+  }
 
+  function watch(video) {
+    if (video.dataset.watchLoad) return;
+    video.dataset.watchLoad = '1';
+    markReady(video);
+    video.addEventListener('canplay', () => video.dataset.loaded = '1');
+    video.addEventListener('canplaythrough', () => video.dataset.loaded = '1');
+    video.addEventListener('loadstart', () => delete video.dataset.loaded);
+  }
+
+  document.querySelectorAll('video').forEach(watch);
+
+  new MutationObserver(() => {
+    document.querySelectorAll('video').forEach(watch);
+  }).observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('click', function (e) {
+    const video = e.target.closest('video') ||
+      e.target.closest('.video-wrap, .media-wrap, .video-container')?.querySelector('video');
+
+    if (!video) return;
+
+    markReady(video);
+
+    if (!video.dataset.loaded) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      return false;
+    }
+    // loaded: do nothing, make your normal play JS handle am
+  }, true); // true = catch click before your play JS
+})();
 
