@@ -849,11 +849,13 @@
   }
 }
 
-@media(max-width:768px) and (display-mode:standalone) {
-  .mood-float {
+/* PWA only */
+@media(max-width:768px) {
+  body.pwa .mood-float {
     position: fixed !important;
     top: 26px !important;
     margin: 0 !important;
     background: red !important;
+    z-index: 999 !important;
   }
 }
