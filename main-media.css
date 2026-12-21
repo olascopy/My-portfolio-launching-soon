@@ -855,7 +855,7 @@
   body.pwa .mood-float {
     position: fixed !important;
     top: 110px !important;
-    margin: 0 0 0 -102px !important;
+    margin: 0 0 0 -110px !important;
     z-index: 999 !important;
   }
 }
