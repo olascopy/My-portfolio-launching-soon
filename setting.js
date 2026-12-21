@@ -1114,48 +1114,80 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if(window.lucide)lucide.createIcons();
 })();
-/* PATCH J: FEEDBACK IMAGE PREVIEW + MOBILE PICKER FIX */
+/* PATCH J v4: FEEDBACK IMAGE BORDER PREVIEW, FORCE SHOW */
 (function(){
- const style=document.createElement('style');
- style.textContent=`
- .nk-feed-preview{display:none;margin:10px 0;padding:8px;border:1px solid #d7dde8;border-radius:14px;width:118px;background:#fff}
- .nk-feed-preview.show{display:block}
- .nk-feed-preview img{width:100px;height:100px;object-fit:cover;border-radius:10px;display:block}
- .nk-feed-preview button{margin-top:6px;border:0;background:#fee2e2;color:#b91c1c;border-radius:999px;padding:4px 10px}
- input[type="file"]{display:block!important;opacity:0;position:absolute;width:1px;height:1px;overflow:hidden}`;
- document.head.appendChild(style);
+ function init(){
+  const bg=document.getElementById('sendFeedbackBg');
+  const btn=document.getElementById('feedbackImageBtn');
+  if(!bg||!btn)return;
 
- function isFeedback(el){return !!el.closest('[id*="feedback" i],[class*="feedback" i],[id*="help" i],[class*="help" i]')}
- document.addEventListener('change',e=>{
-   const input=e.target;
-   if(!input.matches('input[type="file"]')||!isFeedback(input))return;
-   const file=input.files?.[0];if(!file)return;
-   let box=input.parentElement.querySelector(':scope > .nk-feed-preview');
-   if(!box){
-     box=document.createElement('div');box.className='nk-feed-preview';
-     box.innerHTML='<img alt="Feedback image"><button type="button">Remove</button>';
-     input.parentElement.appendChild(box);
-     box.querySelector('button').onclick=()=>{input.value='';box.classList.remove('show');box.querySelector('img').removeAttribute('src')};
-   }
-   const img=box.querySelector('img');
-   if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
-   img.dataset.url=URL.createObjectURL(file);img.src=img.dataset.url;
-   box.classList.add('show');
- },true);
+  /* Remove old patch leftovers */
+  document.querySelectorAll('#feedbackImageInput,.nk-feed-preview').forEach(e=>e.remove());
 
- document.addEventListener('click',e=>{
-   const btn=e.target.closest('button');if(!btn||!/send/i.test(btn.textContent)||!isFeedback(btn))return;
-   setTimeout(()=>{
-     const box=btn.closest('[id*="feedback" i],[class*="feedback" i],[id*="help" i],[class*="help" i]');
-     box?.querySelectorAll('textarea,input[type="text"]').forEach(el=>el.value='');
-     box?.querySelectorAll('input[type="file"]').forEach(el=>el.value='');
-     box?.querySelectorAll('.nk-feed-preview').forEach(el=>{el.classList.remove('show');el.querySelector('img')?.removeAttribute('src')});
-   },300);
- },true);
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';input.id='feedbackImageInput';
+  input.style.display='none';
+  document.body.appendChild(input);
+
+  const box=document.createElement('div');
+  box.className='nk-feed-preview';
+  box.style.cssText='display:none;margin-top:12px;padding:6px;'+
+    'border:1.5px solid #d7dde8;border-radius:14px;width:92px;height:92px;'+
+    'box-sizing:border-box;background:#fff;position:relative;flex:none';
+  box.innerHTML=
+   '<img alt="Feedback image" style="width:100%;height:100%;object-fit:cover;border-radius:9px;display:block">'+
+   '<button type="button" aria-label="Remove image" style="position:absolute;top:-8px;right:-8px;'+
+   'width:24px;height:24px;border:0;border-radius:50%;background:#ef4444;color:#fff;'+
+   'cursor:pointer;display:grid;place-items:center;padding:0"><i data-lucide="x"></i></button>';
+
+  const border=bg.querySelector('.feedback-image-border');
+  border.after(box);
+  window.lucide?.createIcons();
+  const img=box.querySelector('img');
+
+  function clearImage(){
+    input.value='';
+    if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
+    delete img.dataset.url;
+    img.removeAttribute('src');
+    box.style.display='none';
+    window.__nkFeedbackImage=null;
+  }
+  box.querySelector('button').onclick=clearImage;
+
+  /* Capture first, before any old JS handler */
+  btn.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    input.click();
+  },true);
+
+  input.addEventListener('change',()=>{
+    const file=input.files&&input.files[0];
+    if(!file)return;
+    if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
+    img.dataset.url=URL.createObjectURL(file);
+    img.onload=()=>{box.style.display='block'};
+    img.src=img.dataset.url;
+    box.style.display='block'; /* force show under input border */
+    window.__nkFeedbackImage=file;
+  });
+
+  bg.querySelector('[data-save="feedback"]')?.addEventListener('click',()=>{
+    setTimeout(()=>{
+      document.getElementById('feedbackInput').value='';
+      document.getElementById('feedbackIssueInput').value='';
+      clearImage();
+    },300);
+  });
+ }
+
+ if(document.readyState==='loading')
+   document.addEventListener('DOMContentLoaded',init);
+ else init();
 })();
 
-/* PATCH K v7: NO DEMO CONTACTS, NUMBER FLOW FOR ALL DEVICES */
-window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konnekt
+/* PATCH K v9: NUMBER FLOW + LOCAL STORAGE + BLOCK OLD DEMO ROWS */
+window.NK_CONTACT_DEMO_FALLBACK = true;
 
 (function(){
  const $=id=>document.getElementById(id);
@@ -1166,36 +1198,58 @@ window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konn
  searchInput=$('searchContactInput');
  if(!inviteBg||!allowBtn)return;
 
+ const STORE_KEY='konnekt_invite_contacts';
+ let currentUsers=[];
+ try{currentUsers=JSON.parse(localStorage.getItem(STORE_KEY))||[]}catch(e){}
+ const save=()=>localStorage.setItem(STORE_KEY,JSON.stringify(currentUsers));
+ const normalize=p=>{p=String(p||'').replace(/[^\d+]/g,'');
+   if(p.startsWith('0'))p='+234'+p.slice(1);
+   if(p.startsWith('234'))p='+'+p;return p};
+ const display=p=>p.startsWith('+234')?'0'+p.slice(4):p;
+
  const style=document.createElement('style');
  style.textContent=`
-  #manualContactBg .search-setting-wrap{margin:18px 0 14px}
-  #manualContactBg #manualFindBtn{width:100%;margin-top:6px}
-  #manualStatus{margin-top:16px;text-align:center}
-  #startChatNumberBtn{width:100%;margin-top:16px}
-  .invite-item{display:flex;align-items:center;gap:12px;padding:12px 0}
-  .invite-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#222;color:#fff;font-weight:700;flex:none}
-  .invite-info{flex:1;min-width:0}.invite-name{margin:0;font-weight:700}
-  .invite-phone{margin:2px 0 0;opacity:.7;font-size:13px}
-  .invite-chat-btn{width:auto;padding:8px 16px}`;
+  #manualContactBg .popup-body{max-width:560px;margin:0 auto;width:100%;box-sizing:border-box}
+  #manualContactBg .search-setting-wrap{margin:20px 0 16px}
+  #manualContactBg .search-setting-input{width:100%;box-sizing:border-box}
+  #manualContactBg #manualFindBtn{width:100%;margin-top:4px}
+  #manualStatus{margin-top:18px;text-align:center}
+  #startChatNumberBtn{width:100%;margin-top:18px}
+  .invite-item{display:flex;align-items:center;gap:12px;padding:13px 0;width:100%;box-sizing:border-box}
+  .invite-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#222;color:#fff;font-weight:700;flex:0 0 46px}
+  .invite-info{flex:1;min-width:0}
+  .invite-name{margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .invite-phone{margin:3px 0 0;opacity:.7;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .invite-chat-btn{width:auto;flex:none;padding:9px 18px}
+  #manualBackBtn{display:grid;place-items:center}
+  #manualBackBtn svg{width:24px;height:24px}
+  @media(max-width:480px){
+    .invite-avatar{width:42px;height:42px;flex-basis:42px}
+    .invite-chat-btn{padding:8px 14px}
+    #manualContactBg .search-setting-wrap{margin:16px 0 14px}
+  }`;
  document.head.appendChild(style);
 
  const manualBg=document.createElement('div');
  manualBg.className='popup-bg';manualBg.id='manualContactBg';manualBg.hidden=true;
  manualBg.innerHTML=`
   <div class="popup-header">
-    <button type="button" class="popup-chevron" id="manualBackBtn">‹</button>
+    <button type="button" class="popup-chevron" id="manualBackBtn" aria-label="Back">
+      <i data-lucide="chevron-left"></i>
+    </button>
     <p class="popup-title">Start Chat with Number</p><span class="popup-header-space"></span>
   </div>
   <div class="popup-body">
     <p class="popup-explain">Type the person's phone number to find them on Konnekt.</p>
     <div class="search-setting-wrap">
-      <input type="tel" inputmode="tel" placeholder="e.g. 0706 473 0000"
+      <input type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0706 473 0000"
         class="search-setting-input" id="manualNumberInput">
     </div>
     <button type="button" class="confirm-btn" id="manualFindBtn">Find Person</button>
     <p class="invite-loading-text" id="manualStatus" hidden></p>
   </div>`;
  document.body.appendChild(manualBg);
+ window.lucide?.createIcons();
 
  const numberBtn=document.createElement('button');
  numberBtn.type='button';numberBtn.className='confirm-btn';
@@ -1203,18 +1257,15 @@ window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konn
  contactsWrap.appendChild(numberBtn);
 
  const manualInput=$('manualNumberInput'),manualBtn=$('manualFindBtn'),manualStatus=$('manualStatus');
- const normalize=p=>{p=String(p||'').replace(/[^\d+]/g,'');
-   if(p.startsWith('0'))p='+234'+p.slice(1);
-   if(p.startsWith('234'))p='+'+p;return p};
- const display=p=>p.startsWith('+234')?'0'+p.slice(4):p;
- let currentUsers=[];
+ let rendering=false;
 
  function showStep(step){
    permBox.hidden=step!=='permission';loadBox.hidden=step!=='loading';
    deniedBox.hidden=step!=='denied';contactsWrap.hidden=step!=='contacts';
  }
  function makeRow(u){
-   const row=document.createElement('div');row.className='invite-item';
+   const row=document.createElement('div');
+   row.className='invite-item';row.dataset.nkPhone=u.phone;
    row.innerHTML=`<div class="invite-avatar">${(u.name||'K')[0].toUpperCase()}</div>
     <div class="invite-info"><p class="invite-name"></p><p class="invite-phone"></p></div>
     <button type="button" class="confirm-btn invite-chat-btn">Chat</button>`;
@@ -1224,9 +1275,27 @@ window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konn
    return row;
  }
  function render(){
-   list.innerHTML='';currentUsers.forEach(u=>list.appendChild(makeRow(u)));
+   rendering=true;
+   list.replaceChildren(...currentUsers.map(makeRow));
    $('inviteEmptyBox').hidden=currentUsers.length>0;
+   rendering=false;
  }
+ function enforceInvite(){
+   if(inviteBg.hidden)return;
+   const foreign=[...list.children].some(r=>!currentUsers.some(u=>u.phone===r.dataset.nkPhone));
+   const missing=list.children.length!==currentUsers.length;
+   if(foreign||missing)render();
+   if(currentUsers.length&&contactsWrap.hidden)showStep('contacts');
+   if(!currentUsers.length&&!contactsWrap.hidden&&loadBox.hidden)showStep('permission');
+ }
+
+ /* Remove demo rows old JS tries to add */
+ new MutationObserver(()=>{if(!rendering)enforceInvite()})
+   .observe(list,{childList:true});
+ /* Re-check every time invite background opens */
+ new MutationObserver(enforceInvite)
+   .observe(inviteBg,{attributes:true,attributeFilter:['hidden','class','style']});
+
  async function matchOne(phone){
    if(window.NK_CONTACT_DEMO_FALLBACK){
      await new Promise(r=>setTimeout(r,900));
@@ -1250,12 +1319,14 @@ window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konn
  function openManual(){
    inviteBg.hidden=true;manualBg.hidden=false;
    manualStatus.hidden=true;manualInput.value='';
+   window.lucide?.createIcons();
    setTimeout(()=>manualInput.focus(),100);
  }
  async function allowAccess(){
    showStep('loading');
    await new Promise(r=>setTimeout(r,900));
-   openManual();
+   if(currentUsers.length){render();showStep('contacts')}
+   else openManual();
  }
  async function addByNumber(){
    const phone=normalize(manualInput.value);
@@ -1268,6 +1339,7 @@ window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konn
      manualStatus.textContent=`${display(phone)} is on Konnekt`;
      await new Promise(r=>setTimeout(r,700));
      currentUsers=[user,...currentUsers.filter(u=>u.phone!==user.phone)];
+     save();
      manualBg.hidden=true;inviteBg.hidden=false;
      render();showStep('contacts');
    }catch(e){manualStatus.textContent='Backend matching never ready yet'}
@@ -1280,13 +1352,16 @@ window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konn
  manualInput.onkeydown=e=>{if(e.key==='Enter')addByNumber()};
  $('manualBackBtn').onclick=()=>{
    manualBg.hidden=true;inviteBg.hidden=false;
-   showStep(currentUsers.length?'contacts':'permission');
+   showStep(currentUsers.length?'contacts':'permission');enforceInvite();
  };
  if(searchInput)searchInput.oninput=()=>{
    const q=searchInput.value.toLowerCase();
    list.querySelectorAll('.invite-item').forEach(r=>
      r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');
  };
+
+ render();
+ showStep(currentUsers.length?'contacts':'permission');
 })();
   /* ---------- INIT ICONS ---------- */
 

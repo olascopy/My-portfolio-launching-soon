@@ -1436,40 +1436,44 @@ try{
   },true);
   console.log('NK NO COME BACK READY');
 })();
-/* PATCH I: CHAT THEME COLOR + IMAGE FIX */
-(function(){
- const bgEls=()=>document.querySelectorAll('#chatBackground,.chat-background,.chat-messages,.chat-body');
- function applyColor(c){if(!c)return;bgEls().forEach(e=>{e.style.backgroundImage='none';e.style.backgroundColor=c});document.documentElement.style.setProperty('--chat-bg-color',c)}
- function applyImage(src){if(!src)return;bgEls().forEach(e=>{e.style.backgroundImage=`url(${src})`;e.style.backgroundSize='cover';e.style.backgroundPosition='center';e.style.backgroundRepeat='no-repeat'})}
- applyColor(localStorage.getItem('konnekt_chat_bg_color'));
- applyImage(localStorage.getItem('konnekt_chat_bg_image'));
+function nkApplySettingsToChat(){
+  const s=nkGetSettings();
+  let st=document.getElementById('nkSettingsStyle');
+  if(!st){st=document.createElement('style');st.id='nkSettingsStyle';document.head.appendChild(st)}
+  const sender=s.senderBubble?.color,receiver=s.receiverBubble?.color;
+  st.textContent=
+    (sender?`.sender-bubble{background:${sender}!important}`:'')+
+    (receiver?`.receiver-bubble{background:${receiver}!important}`:'');
+  if(chatMessages){
+    const img=s.chatTheme?.backgroundImage, col=s.chatColor?.color;
+    chatMessages.style.setProperty('background-image',img?`url("${img}")`:'none','important');
+    chatMessages.style.setProperty('background-size',img?'cover':'','important');
+    chatMessages.style.setProperty('background-position',img?'center':'','important');
+    chatMessages.style.setProperty('background-repeat',img?'no-repeat':'','important');
+    chatMessages.style.setProperty('background-color',(!img&&col)?col:'','important');
+  }
+}
+nkApplySettingsToChat();
+addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
+addEventListener('konnekt:settings-reset',nkApplySettingsToChat);
 
- let pendingColor='',pendingImage='';
- document.addEventListener('input',e=>{
-   if(e.target.matches('input[type="color"]')&&e.target.closest('[id*="theme" i],[class*="theme" i]')){
-     pendingColor=e.target.value;applyColor(pendingColor);
-   }
- },true);
- document.addEventListener('change',e=>{
-   const input=e.target;
-   if(!input.matches('input[type="file"]')||!input.closest('[id*="theme" i],[class*="theme" i]'))return;
-   const file=input.files?.[0];if(!file)return;
-   const img=new Image(),url=URL.createObjectURL(file);
-   img.onload=()=>{
-     const scale=Math.min(1,1280/Math.max(img.width,img.height));
-     const cv=document.createElement('canvas');cv.width=img.width*scale;cv.height=img.height*scale;
-     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-     pendingImage=cv.toDataURL('image/jpeg',.82);applyImage(pendingImage);
-     URL.revokeObjectURL(url);
-   };
-   img.src=url;
- },true);
- document.addEventListener('click',e=>{
-   const btn=e.target.closest('button');if(!btn)return;
-   if(!/save|apply/i.test(btn.textContent)||!btn.closest('[id*="theme" i],[class*="theme" i]'))return;
-   const color=document.querySelector('[id*="theme" i] input[type="color"],[class*="theme" i] input[type="color"]');
-   if(color)pendingColor=color.value;
-   if(pendingColor){localStorage.setItem('konnekt_chat_bg_color',pendingColor);localStorage.removeItem('konnekt_chat_bg_image');applyColor(pendingColor)}
-   if(pendingImage){try{localStorage.setItem('konnekt_chat_bg_image',pendingImage)}catch(err){alert('Image too large, pick smaller image')}applyImage(pendingImage)}
- },true);
-})();
+/* PATCH I v4: pick chat colour = clear saved background image */
+document.addEventListener('click',e=>{
+  const circle=e.target.closest('#chatColorList .color-circle');
+  if(!circle)return;
+  const color=circle.getAttribute('aria-label');
+  /* Clear image for saved settings + pending Save */
+  try{
+    const s=nkGetSettings();
+    if(s.chatTheme)delete s.chatTheme.backgroundImage;
+    localStorage.setItem('konnekt_settings',JSON.stringify(s));
+  }catch(err){}
+  window.__konnektChanged=window.__konnektChanged||{};
+  window.__konnektChanged.chatTheme={backgroundImage:null};
+  window.__konnektChanged.chatColor={color};
+  /* Preview immediately */
+  if(chatMessages){
+    chatMessages.style.setProperty('background-image','none','important');
+    chatMessages.style.setProperty('background-color',color,'important');
+  }
+},true);
