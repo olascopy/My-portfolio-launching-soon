@@ -1154,87 +1154,92 @@ document.addEventListener("DOMContentLoaded", () => {
  },true);
 })();
 
-/* PATCH K v4: ANDROID PICKER + iPHONE VCF IMPORT + DEMO
-   true = demo fallback, false = backend matching only */
-window.NK_CONTACT_DEMO_FALLBACK = true;
+/* PATCH K v7: NO DEMO CONTACTS, NUMBER FLOW FOR ALL DEVICES */
+window.NK_CONTACT_DEMO_FALLBACK = true; // true = typed number counts as on Konnekt
 
 (function(){
- const box=()=>document.querySelector('[id*="invite" i],[class*="invite" i]');
- const rows=()=>box()?.querySelectorAll('.invite-item,.contact-item,.invite-row,.contact-row,.user-item');
- let template=null;
- const saveTemplate=()=>{const r=rows()?.[0];if(r&&!template)template=r.cloneNode(true)};
- saveTemplate();
+ const $=id=>document.getElementById(id);
+ const inviteBg=$('inviteBg'),permBox=$('invitePermissionBox'),
+ loadBox=$('inviteLoadingBox'),deniedBox=$('inviteDeniedBox'),
+ contactsWrap=$('inviteContactsWrap'),list=$('inviteContactList'),
+ allowBtn=$('inviteAllowContactsBtn'),tryBtn=$('inviteTryAgainBtn'),
+ searchInput=$('searchContactInput');
+ if(!inviteBg||!allowBtn)return;
 
- const file=document.createElement('input');
- file.type='file';file.accept='.vcf,text/vcard,text/x-vcard';file.style.display='none';
- document.body.appendChild(file);
+ const style=document.createElement('style');
+ style.textContent=`
+  #manualContactBg .search-setting-wrap{margin:18px 0 14px}
+  #manualContactBg #manualFindBtn{width:100%;margin-top:6px}
+  #manualStatus{margin-top:16px;text-align:center}
+  #startChatNumberBtn{width:100%;margin-top:16px}
+  .invite-item{display:flex;align-items:center;gap:12px;padding:12px 0}
+  .invite-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#222;color:#fff;font-weight:700;flex:none}
+  .invite-info{flex:1;min-width:0}.invite-name{margin:0;font-weight:700}
+  .invite-phone{margin:2px 0 0;opacity:.7;font-size:13px}
+  .invite-chat-btn{width:auto;padding:8px 16px}`;
+ document.head.appendChild(style);
 
- function setLoading(on,text){
-   box()?.querySelectorAll('[class*="loading" i],[id*="loading" i],.spinner').forEach(el=>{
-     el.style.display=on?'':'none';
-     if(text&&/loading|checking|search|backend|contact|select/i.test(el.textContent))el.textContent=text;
-   });
- }
+ const manualBg=document.createElement('div');
+ manualBg.className='popup-bg';manualBg.id='manualContactBg';manualBg.hidden=true;
+ manualBg.innerHTML=`
+  <div class="popup-header">
+    <button type="button" class="popup-chevron" id="manualBackBtn">‹</button>
+    <p class="popup-title">Start Chat with Number</p><span class="popup-header-space"></span>
+  </div>
+  <div class="popup-body">
+    <p class="popup-explain">Type the person's phone number to find them on Konnekt.</p>
+    <div class="search-setting-wrap">
+      <input type="tel" inputmode="tel" placeholder="e.g. 0706 473 0000"
+        class="search-setting-input" id="manualNumberInput">
+    </div>
+    <button type="button" class="confirm-btn" id="manualFindBtn">Find Person</button>
+    <p class="invite-loading-text" id="manualStatus" hidden></p>
+  </div>`;
+ document.body.appendChild(manualBg);
+
+ const numberBtn=document.createElement('button');
+ numberBtn.type='button';numberBtn.className='confirm-btn';
+ numberBtn.id='startChatNumberBtn';numberBtn.textContent='Start Chat with Number';
+ contactsWrap.appendChild(numberBtn);
+
+ const manualInput=$('manualNumberInput'),manualBtn=$('manualFindBtn'),manualStatus=$('manualStatus');
  const normalize=p=>{p=String(p||'').replace(/[^\d+]/g,'');
    if(p.startsWith('0'))p='+234'+p.slice(1);
    if(p.startsWith('234'))p='+'+p;return p};
- const cleanUsers=users=>users.filter((u,i,a)=>u.phone.length>=10&&a.findIndex(x=>x.phone===u.phone)===i);
+ const display=p=>p.startsWith('+234')?'0'+p.slice(4):p;
+ let currentUsers=[];
 
- function render(users){
-   saveTemplate();const b=box();if(!b||!template)return;
-   const parent=rows()?.[0]?.parentElement||b;
-   rows()?.forEach(r=>r.remove());
-   users.forEach(u=>{
-     const row=template.cloneNode(true);row.style.display='';
-     const name=row.querySelector('.invite-name,.contact-name,.name,h4,b');
-     if(name)name.textContent=u.name;
-     const sub=row.querySelector('.invite-phone,.contact-phone,.phone,small,p');
-     if(sub)sub.textContent=u.phone;
-     const btn=row.querySelector('button,a');
-     if(btn){btn.textContent='Chat';btn.onclick=e=>{e.preventDefault();e.stopPropagation();startChat(u)}}
-     parent.appendChild(row);
-   });
-   setLoading(!users.length,users.length?'':'No contact found');
+ function showStep(step){
+   permBox.hidden=step!=='permission';loadBox.hidden=step!=='loading';
+   deniedBox.hidden=step!=='denied';contactsWrap.hidden=step!=='contacts';
  }
-
- async function showUsers(users){
-   users=cleanUsers(users);if(!users.length){setLoading(true,'No phone number found');return}
-   setLoading(true,'Checking contacts on Konnekt...');
-   if(window.NK_CONTACT_DEMO_FALLBACK){setTimeout(()=>render(users),900);return}
-   try{
-     const res=await fetch('/api/contacts/match',{method:'POST',
-       headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({phones:users.map(u=>u.phone)})});
-     if(!res.ok)throw 0;
-     render((await res.json()).users||[]);
-   }catch(e){setLoading(true,'Backend matching never ready yet')}
+ function makeRow(u){
+   const row=document.createElement('div');row.className='invite-item';
+   row.innerHTML=`<div class="invite-avatar">${(u.name||'K')[0].toUpperCase()}</div>
+    <div class="invite-info"><p class="invite-name"></p><p class="invite-phone"></p></div>
+    <button type="button" class="confirm-btn invite-chat-btn">Chat</button>`;
+   row.querySelector('.invite-name').textContent=u.name;
+   row.querySelector('.invite-phone').textContent=`${display(u.phone)} is on Konnekt`;
+   row.querySelector('button').onclick=()=>startChat(u);
+   return row;
  }
-
- function parseVCF(text){
-   const cards=text.replace(/\r?\n[ \t]/g,'').split(/BEGIN:VCARD/i).slice(1);
-   return cards.flatMap(card=>{
-     const name=(card.match(/^FN[^:]*:(.+)$/im)?.[1]||'Konnekt User').trim();
-     const tels=[...card.matchAll(/^TEL[^:]*:(.+)$/gim)].map(m=>normalize(m[1]));
-     return tels.map(phone=>({id:'demo_'+phone,name,phone}));
-   });
+ function render(){
+   list.innerHTML='';currentUsers.forEach(u=>list.appendChild(makeRow(u)));
+   $('inviteEmptyBox').hidden=currentUsers.length>0;
  }
- file.onchange=async()=>{
-   const f=file.files[0];file.value='';if(!f)return;
-   showUsers(parseVCF(await f.text()));
- };
-
- function startChat(u){
-   const b=box();if(b){b.classList.remove('show','active','open');b.hidden=true;b.style.display='none'}
-   const list=document.querySelector('.chat-list,#chatList,.chat-items,#chatLoadList');
-   let item=list?.querySelector(`[data-user-id="${u.id}"]`);
-   if(!item&&list&&window.__nkChatTemplate){
-     item=window.__nkChatTemplate.cloneNode(true);
-     item.dataset.real='pending';item.dataset.userId=u.id;
-     const n=item.querySelector('.chat-name,.name,h4,b');if(n)n.textContent=u.name;
-     const m=item.querySelector('.chat-message,.last-message,p,small');if(m)m.textContent='';
-     list.prepend(item);
+ async function matchOne(phone){
+   if(window.NK_CONTACT_DEMO_FALLBACK){
+     await new Promise(r=>setTimeout(r,900));
+     return {id:'user_'+phone,name:'Konnekt User',phone};
    }
-   item?.click();
+   const res=await fetch('/api/contacts/match',{method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({phones:[phone]})});
+   if(!res.ok)throw new Error('backend');
+   return ((await res.json()).users||[])[0]||null;
+ }
+ function startChat(u){
+   inviteBg.hidden=true;manualBg.hidden=true;
    const bg=document.querySelector('#chatBackground,.chat-background');
    if(bg){bg.hidden=false;bg.style.display='';bg.classList.add('show','active','open')}
    document.querySelector('#chatEmptyState,.chat-empty-state')?.style.setProperty('display','none');
@@ -1242,32 +1247,46 @@ window.NK_CONTACT_DEMO_FALLBACK = true;
    if(head)head.textContent=u.name;
    document.dispatchEvent(new CustomEvent('konnekt:openChat',{detail:u}));
  }
-
- async function pick(){
-   saveTemplate();
-   if(navigator.contacts?.select){
-     try{
-       const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});
-       showUsers(contacts.flatMap(c=>(c.tel||[]).map(t=>({
-         id:'demo_'+normalize(t),name:c.name?.[0]||'Konnekt User',phone:normalize(t)}))));
-     }catch(e){}
-     return;
-   }
-   const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-   if(isIOS){setLoading(true,'Select your contacts file (.vcf)');file.click();return}
-   if(window.NK_CONTACT_DEMO_FALLBACK){
-     showUsers([
-       {id:'demo_1',name:'Demo Contact 1',phone:'+2348000000001'},
-       {id:'demo_2',name:'Demo Contact 2',phone:'+2348000000002'}]);
-   }else{setLoading(true,'Select your contacts file (.vcf)');file.click()}
+ function openManual(){
+   inviteBg.hidden=true;manualBg.hidden=false;
+   manualStatus.hidden=true;manualInput.value='';
+   setTimeout(()=>manualInput.focus(),100);
+ }
+ async function allowAccess(){
+   showStep('loading');
+   await new Promise(r=>setTimeout(r,900));
+   openManual();
+ }
+ async function addByNumber(){
+   const phone=normalize(manualInput.value);
+   manualStatus.hidden=false;
+   if(phone.length<10){manualStatus.textContent='Enter a valid phone number';return}
+   manualStatus.textContent='Checking number on Konnekt...';
+   try{
+     const user=await matchOne(phone);
+     if(!user){manualStatus.textContent=`${display(phone)} is not on Konnekt yet`;return}
+     manualStatus.textContent=`${display(phone)} is on Konnekt`;
+     await new Promise(r=>setTimeout(r,700));
+     currentUsers=[user,...currentUsers.filter(u=>u.phone!==user.phone)];
+     manualBg.hidden=true;inviteBg.hidden=false;
+     render();showStep('contacts');
+   }catch(e){manualStatus.textContent='Backend matching never ready yet'}
  }
 
- document.addEventListener('click',e=>{
-   const btn=e.target.closest('button,a,[role="button"]');if(!btn)return;
-   if(/allow access/i.test(btn.textContent)){e.preventDefault();e.stopPropagation();pick()}
- },true);
- box()?.querySelectorAll('button,a').forEach(b=>{
-   if(/^invite$/i.test(b.textContent.trim()))b.textContent='Chat'});
+ allowBtn.onclick=allowAccess;
+ if(tryBtn)tryBtn.onclick=allowAccess;
+ numberBtn.onclick=openManual;
+ manualBtn.onclick=addByNumber;
+ manualInput.onkeydown=e=>{if(e.key==='Enter')addByNumber()};
+ $('manualBackBtn').onclick=()=>{
+   manualBg.hidden=true;inviteBg.hidden=false;
+   showStep(currentUsers.length?'contacts':'permission');
+ };
+ if(searchInput)searchInput.oninput=()=>{
+   const q=searchInput.value.toLowerCase();
+   list.querySelectorAll('.invite-item').forEach(r=>
+     r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');
+ };
 })();
   /* ---------- INIT ICONS ---------- */
 
