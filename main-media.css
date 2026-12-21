@@ -849,10 +849,11 @@
   }
 }
 
-/* PWA only: pill no bring down at all */
 @media(max-width:768px) and (display-mode:standalone) {
   .mood-float {
+    position: fixed !important;
     top: 26px !important;
-    margin: 0 !important
+    margin: 0 !important;
+    background: red !important;
   }
 }
