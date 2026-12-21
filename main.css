@@ -1660,7 +1660,7 @@
 }
 
 .receiver-bubble {
-  background: rgba(42, 42, 46, .96);
+  background: var(--nk-receiver-bubble, rgba(42, 42, 46, .96));
   backdrop-filter: blur(14px) saturate(160%);
   color: #fff;
   border-radius: 20px 20px 20px 7px;
@@ -1674,7 +1674,7 @@
   bottom: 0;
   width: 14px;
   height: 16px;
-  background: rgba(42, 42, 46, .96);
+  background: var(--nk-receiver-bubble, rgba(42, 42, 46, .96));
   clip-path: path('M 0 16 C 0 2, 4 0, 14 0 L 14 10 C 14 10, 8 10, 4 14 L 0 16 Z')
 }
 
@@ -1693,7 +1693,7 @@
   bottom: 0;
   width: 14px;
   height: 16px;
-  background: rgba(22, 84, 162, .98);
+  background: var(--nk-sender-bubble, rgba(22, 84, 162, .98));
   clip-path: path('M 14 16 C 14 2, 10 0, 0 0 L 0 10 C 0 10, 6 10, 10 14 L 14 16 Z')
 }
 

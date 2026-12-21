@@ -1,4 +1,4 @@
-// KONNEKT MAIN JS FULL CLEAN
+// KONNEKT MAIN JS FULL CLEAN3
 const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];
 const chatLoadList=$('#chatLoadList'),chatRightWrap=$('#chatRightWrap'),chatBg=$('#chatBackground'),chatContainer=$('#chatContainer'),chatMessages=$('#chatMessages'),chatEmptyState=$('#chatEmptyState'),chatEmptyMobile=$('#chatEmptyStateMobile'),searchInput=$('#searchChatInput'),titleEl=$('#chatListTitle'),midChatsText=$('#midChatsText'),backBtn=$('#closeChatBtn'),tabs=$$('.tab-btn'),msgInput=$('#msgInput'),micBtn=$('#micSendBtn'),chatInputBar=$('#chatInputBar'),floatingDate=$('#floatingDate'),scrollBtn=$('#scrollDownBtn'),replyPreview=$('#replyPreview'),poppedContainer=$('#poppedMessageContainer'),poppedClone=$('#poppedClone'),focusOverlay=$('#messageFocusOverlay'),emojiReactBar=$('#emojiReactBar'),emojiPickerPanel=$('#emojiPickerPanel'),emojiPickerGrid=$('#emojiPickerGrid'),reactionPopup=$('#reactionActionPopup'),deleteBar=$('#deleteActionBar'),selectedPill=$('#selectedPill'),selectedCount=$('#selectedCount'),headerCancelBtn=$('#headerCancelBtn'),toastEl=$('#toast'),iosNotify=$('#iosNotifyPreview'),moodFloat=$('#moodFloat'),stickerPanel=$('#stickerBorderPanel');
 const IMG='konnekt-10-img.png',avatarGradients=["linear-gradient(135deg,#FF6B6B,#EE5A24)","linear-gradient(135deg,#70A1FF,#1E90FF)","linear-gradient(135deg,#7BED9F,#2ED573)","linear-gradient(135deg,#FFA502,#FF7F50)","linear-gradient(135deg,#A29BFE,#6C5CE7)","linear-gradient(135deg,#7ED6DF,#0984E3)","linear-gradient(135deg,#FD79A8,#E84393)","linear-gradient(135deg,#55EFC4,#00B894)"];
@@ -1290,5 +1290,150 @@ if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)
     }
     // loaded: do nothing, make your normal play JS handle am
   }, true); // true = catch click before your play JS
+})();
+// ===== PATCH D: SETTINGS -> CHAT =====
+function nkGetSettings(){try{return JSON.parse(localStorage.getItem('konnekt_settings')||'{}')}catch(e){return{}}}
+function nkApplySettingsToChat(){
+  const s=nkGetSettings();
+  let st=document.getElementById('nkSettingsStyle');
+  if(!st){st=document.createElement('style');st.id='nkSettingsStyle';document.head.appendChild(st)}
+  const sender=s.senderBubble?.color,receiver=s.receiverBubble?.color;
+  st.textContent=
+    (sender?`.sender-bubble{background:${sender}!important}`:'')+
+    (receiver?`.receiver-bubble{background:${receiver}!important}`:'');
+  if(chatMessages){
+    const img=s.chatTheme?.backgroundImage, col=s.chatColor?.color;
+    chatMessages.style.backgroundImage=img?`url("${img}")`:'';
+    chatMessages.style.backgroundSize=img?'cover':'';
+    chatMessages.style.backgroundPosition=img?'center':'';
+    chatMessages.style.backgroundColor=(!img&&col)?col:'';
+  }
+}
+nkApplySettingsToChat();
+addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
+
+function nkClearAllMessages(){
+  $$('.msg-row',chatMessages).forEach(r=>r.remove());
+  $$('.chat-item .chat-last-message').forEach(el=>el.textContent='');
+}
+function nkDeleteAllChats(){
+  const first=$('.chat-item:not(.hide-group)',chatContainer);
+  if(first)window.__nkChatTemplate=first.cloneNode(true);
+  nkClearAllMessages();
+  $$('.chat-item',chatContainer).forEach(i=>{if(!nkIsGroupItem(i))i.remove()});
+  drafts={};saveDrafts();
+  hasSeenList=false;
+  try{localStorage.removeItem('konnekt_has_chats')}catch(e){}
+  applyEmptyState();closeChat();
+}
+addEventListener('konnekt:clear-all-chats',nkClearAllMessages);
+addEventListener('konnekt:delete-all-chats',nkDeleteAllChats);
+window.nkMarkHasChats=function(){
+  hasSeenList=true;
+  try{localStorage.setItem('konnekt_has_chats','1')}catch(e){}
+  applyEmptyState();
+  if(chatContainer)chatContainer.style.display='flex';
+};
+// If delete/clear happen before chat JS load, apply am on load
+try{
+  if(localStorage.getItem('konnekt_chats_deleted_at'))nkDeleteAllChats();
+  else if(localStorage.getItem('konnekt_chats_cleared_at'))nkClearAllMessages();
+}catch(e){}
+
+/* PATCH E2: IN-APP SOUND / VIBRATE / SHOW GATE */
+(function(){
+  if(window.__nkNotifGate)return;window.__nkNotifGate=true;
+  const getS=()=>{try{return JSON.parse(localStorage.getItem('konnekt_settings')||'{}')}catch(e){return{}}};
+  const on=k=>getS().notifications?.[k]!==false;
+  window.nkInAppOn=on;
+  const isPWA=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+
+  /* All vibrate follow inapp-vibrate, including call */
+  if(navigator.vibrate&&!navigator.__nkVibrateGate){
+    const oldVibrate=navigator.vibrate.bind(navigator);
+    navigator.vibrate=p=>on('inapp-vibrate')?oldVibrate(p):false;
+    navigator.__nkVibrateGate=true;
+  }
+  const oldSend=window.nkPlaySendSound;
+  if(oldSend)window.nkPlaySendSound=()=>{if(on('inapp-sound'))oldSend()};
+  const oldNotify=window.nkPlayNotifySound;
+  if(oldNotify)window.nkPlayNotifySound=()=>{if(on('inapp-sound'))oldNotify()};
+
+  const oldShow=window.nkShowIosNotify;
+  if(oldShow)window.nkShowIosNotify=function(name,msg,user,initials){
+    if(document.hidden&&isPWA()&&getS().notifications?.['msg-show']===true&&'Notification'in window&&Notification.permission==='granted'){
+      try{new Notification(name||'Konnekt',{body:msg||'New message',silent:!on('msg-sound')})}catch(e){}
+      return;
+    }
+    if(!on('inapp-show'))return;
+    if(on('inapp-sound'))return oldShow(name,msg,user,initials);
+    const banner=document.querySelector('#nkSureNotify');if(!banner)return;
+    document.querySelector('#nkSureName').textContent=name||'Konnekt';
+    document.querySelector('#nkSureMsg').textContent=msg||'New message';
+    if(initials)document.querySelector('#nkSureAva').textContent=initials;
+    banner.dataset.notifyUser=user||'alex';banner.style.display='flex';
+    requestAnimationFrame(()=>{banner.style.opacity='1';banner.style.transform='translateX(-50%) translateY(0)'});
+    if(on('inapp-vibrate'))try{navigator.vibrate(70)}catch(e){}
+    clearTimeout(banner._nkTimer);
+    banner._nkTimer=setTimeout(()=>{banner.style.opacity='0';banner.style.transform='translateX(-50%) translateY(-16px)';setTimeout(()=>banner.style.display='none',300)},4000);
+  };
+  console.log('NK NOTIF GATE READY');
+})();
+/* PATCH F: BUBBLE TAIL COLOUR FOLLOW SETTINGS */
+(function(){
+  function applyBubbleTail(){
+    let s={};
+    try{s=JSON.parse(localStorage.getItem('konnekt_settings')||'{}')}catch(e){}
+    const root=document.documentElement;
+    if(s.senderBubble?.color)root.style.setProperty('--nk-sender-bubble',s.senderBubble.color);
+    else root.style.removeProperty('--nk-sender-bubble');
+    if(s.receiverBubble?.color)root.style.setProperty('--nk-receiver-bubble',s.receiverBubble.color);
+    else root.style.removeProperty('--nk-receiver-bubble');
+  }
+  applyBubbleTail();
+  addEventListener('konnekt:settings-saved',applyBubbleTail);
+  addEventListener('konnekt:settings-reset',applyBubbleTail);
+  console.log('NK BUBBLE TAIL READY');
+})();
+/* PATCH G: DELETED/CLEARED CHATS NO COME BACK */
+(function(){
+  if(window.__nkNoComeBack)return;window.__nkNoComeBack=true;
+  const deleted=()=>!!localStorage.getItem('konnekt_chats_deleted_at');
+  const cleared=()=>!!localStorage.getItem('konnekt_chats_cleared_at');
+  let busy=false;
+
+  function enforce(){
+    if(busy)return;busy=true;
+    try{
+      if(deleted()){
+        document.querySelectorAll('.chat-item').forEach(el=>el.remove());
+      }
+      if(cleared()){
+        document.querySelectorAll('.chat-messages').forEach(box=>{
+          box.querySelectorAll('.msg-row').forEach(el=>el.remove());
+        });
+        document.querySelectorAll('.chat-item .chat-last-message').forEach(el=>{
+          if(el.textContent.trim())el.textContent='';
+        });
+        document.querySelectorAll('.chat-item .chat-unread').forEach(el=>el.remove());
+      }
+    }finally{busy=false}
+  }
+  enforce();
+  new MutationObserver(()=>{if(deleted()||cleared())enforce()})
+    .observe(document.body,{childList:true,subtree:true});
+
+  /* Your own new message end the cleared state */
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#sendBtn,.send-btn,[data-send]')){
+      localStorage.removeItem('konnekt_chats_cleared_at');
+    }
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.target.closest('#msgInput,.msg-input')){
+      localStorage.removeItem('konnekt_chats_cleared_at');
+    }
+  },true);
+  console.log('NK NO COME BACK READY');
 })();
 

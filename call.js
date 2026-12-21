@@ -24,7 +24,7 @@ document.addEventListener('pointerdown',unlockCallSound,{passive:true});
 document.addEventListener('touchstart',unlockCallSound,{passive:true});
 
 function callTone(freq,start,dur,vol=.14){
-  if(localStorage.getItem('konnekt_call_sound_off')==='1')return;
+try{if(JSON.parse(localStorage.getItem('konnekt_settings')||'{}').notifications?.['inapp-sound']===false)return}catch(e){}
   unlockCallSound();if(!callAudioCtx)return;
   const t=callAudioCtx.currentTime+start;
   const o=callAudioCtx.createOscillator(),g=callAudioCtx.createGain();
@@ -191,7 +191,9 @@ function hideIncomingTiles(){
 function showIncoming(data={}){
   if(state==='connected'||state==='outgoing')return;
   setCaller(data.name);state='incoming';
-  hideIncomingTiles();showTile(incomingList);showTile(incomingChat);
+hideIncomingTiles();
+let nkShow=true;try{nkShow=JSON.parse(localStorage.getItem('konnekt_settings')||'{}').notifications?.['inapp-show']!==false}catch(e){}
+if(nkShow){showTile(incomingList);showTile(incomingChat)}8
   if(incomingChat&&currentView()==='chat')incomingChat.classList.add('inside-chat');
   startIncomingRing();
   window.lucide&&lucide.createIcons();

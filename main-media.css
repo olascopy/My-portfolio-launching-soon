@@ -854,8 +854,8 @@
 @media(max-width:768px) {
   body.pwa .mood-float {
     position: fixed !important;
-    top: 86px !important;
-    margin: 0 0 0 -12px !important;
+    top: 96px !important;
+    margin: 0 0 0 -32px !important;
     z-index: 999 !important;
   }
 }

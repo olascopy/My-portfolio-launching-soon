@@ -116,7 +116,14 @@ document.addEventListener("DOMContentLoaded", () => {
     closePopup(btn.dataset.close);
   });
 
-  /* ---------- SAVE - SPINNER - SEND ONLY WHAT CHANGED ---------- */
+  /* ---------- SAVED SETTINGS STORE - PATCH A ---------- */
+  const SETTINGS_KEY = "konnekt_settings";
+  function getSavedSettings() {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  window.KonnektSettings = { get: getSavedSettings };
+
   window.__konnektChanged = window.__konnektChanged || {};
   function markChanged(group, field, value) {
     window.__konnektChanged[group] = window.__konnektChanged[group] || {};
@@ -128,10 +135,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (spin) spin.hidden = false;
     btn.disabled = true;
     try {
-      // TODO BACKEND: replace with real fetch
-      // await fetch("/api/settings/save", { method:"POST", body: JSON.stringify(payload) });
       await new Promise(r => setTimeout(r, 900));
-      console.log("SAVE TO BACKEND:", payload);
+      const saved = getSavedSettings();
+      Object.entries(window.__konnektChanged).forEach(([group, fields]) => {
+        saved[group] = { ...(saved[group] || {}), ...fields };
+      });
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved));
+      window.__konnektChanged = {};
+      window.dispatchEvent(new CustomEvent("konnekt:settings-saved", { detail: saved }));
+      console.log("SAVED SETTINGS:", saved);
       popupSuccess("Your changes have been saved successfully.");
     } finally {
       if (spin) spin.hidden = true;
@@ -141,9 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".popup-save-btn, .settings-save-btn");
     if (!btn) return;
-    const key = btn.dataset.save || "settings";
-    const payload = { type: key, changed: window.__konnektChanged[key] || {} };
-    doSave(btn, payload).then(() => { window.__konnektChanged[key] = {}; });
+    doSave(btn, { type: btn.dataset.save || "settings" });
   });
 
   /* ---------- SETTINGS LEFT - OPEN BACKGROUNDS ---------- */
@@ -622,14 +632,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   byId("deleteChatsBtn")?.addEventListener("click", () => openPopup("deleteChatsBg"));
   byId("clearChatsBtn")?.addEventListener("click", () => openPopup("clearChatsBg"));
-  byId("confirmDeleteChats")?.addEventListener("click", () => {
-    console.log("DELETE ALL CHATS - BACKEND");
+
+   byId("confirmDeleteChats")?.addEventListener("click", () => {
+    localStorage.setItem("konnekt_chats_deleted_at", String(Date.now()));
+    window.dispatchEvent(new CustomEvent("konnekt:delete-all-chats"));
     closePopup("deleteChatsBg");
     closePopup("chatsBg");
     popupSuccess("All chats have been deleted. Your chat list is now empty.");
   });
   byId("confirmClearChats")?.addEventListener("click", () => {
-    console.log("CLEAR ALL CHATS - BACKEND");
+    localStorage.setItem("konnekt_chats_cleared_at", String(Date.now()));
+    window.dispatchEvent(new CustomEvent("konnekt:clear-all-chats"));
     closePopup("clearChatsBg");
     closePopup("chatsBg");
     popupSuccess("All messages have been cleared. Your chat list will still remain.");
@@ -651,17 +664,37 @@ document.addEventListener("DOMContentLoaded", () => {
   byId("openChatBackground")?.addEventListener("click", () => {
     const input = document.createElement("input");
     input.type = "file"; input.accept = "image/*";
-    input.onchange = () => { markChanged("chatTheme", "background", "gallery-image"); popupSuccess("Chat background selected. Click Save to save it."); };
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1080 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(img.src);
+        markChanged("chatTheme", "backgroundImage", canvas.toDataURL("image/jpeg", 0.8));
+        popupSuccess("Chat background selected. Click Save at the top right to save it.");
+      };
+      img.onerror = () => popupError("That image could not be opened. Please pick another image.");
+      img.src = URL.createObjectURL(file);
+    };
     input.click();
   });
   byId("appearanceMoreBtn")?.addEventListener("click", () => {
     const pill = byId("resetThemePill");
     if (pill) pill.hidden = !pill.hidden;
   });
-  byId("resetThemeBtn")?.addEventListener("click", () => {
-    byId("pageSettings")?.classList.remove("app-black");
-    console.log("RESET THEME - BACKEND");
-    popupSuccess("Your theme has been reset to the default theme.");
+    byId("resetThemeBtn")?.addEventListener("click", () => {
+    markChanged("chatColor", "color", null);
+    markChanged("senderBubble", "color", null);
+    markChanged("receiverBubble", "color", null);
+    markChanged("chatTheme", "backgroundImage", null);
+    $$(".color-circle.selected").forEach(c => c.classList.remove("selected"));
+    const pill = byId("resetThemePill"); if (pill) pill.hidden = true;
+    popupSuccess("Theme reset ready. Click Save at the top right to save it.");
   });
   const COLORS = ["#ff3b30","#ff9500","#ffcc00","#34c759","#00c7be","#32ade6","#007aff","#5856d6","#af52de","#ff2d55","#000000","#8e8e93","#ff6b6b","#ffa94d","#ffd43b","#69db7c","#38d9a9","#4dabf7","#748ffc","#b197fc","#f783ac","#e599f7","#63e6be","#ffa8a8","#ffc9c9","#d0bfff","#a5d8ff","#99e9f5","#b2f2bb","#ffe8cc"];
   function fillColors(listId, group) {
@@ -700,11 +733,8 @@ document.addEventListener("DOMContentLoaded", () => {
     t.textContent = on ? "On" : "Off";
     t.classList.toggle("on", on);
     markChanged("notifications", t.dataset.notif || t.closest(".notif-item")?.querySelector("span")?.textContent || "toggle", on);
-    if (t.dataset.notif === "moments-read-receipt") {
-      popupSuccess(on
-        ? "Moments Read Receipts turned on. Other people can now see that you viewed their Moment."
-        : "Moments Read Receipts turned off. Other people will not know that you viewed their Moment.");
-    }
+      markChanged("notifications", t.dataset.notif || t.closest(".notif-item")?.querySelector("span")?.textContent || "toggle", on);
+    // No popup here. Change only take effect after Save..8
   });
 
   /* ---------- HELP AND FEEDBACK ---------- */
@@ -912,6 +942,179 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+    /* ---------- PATCH A: HIDE + LOAD SAVED ---------- */
+  ["openEmail", "openAppColor", "openGroupsPrivacy"].forEach(id => {
+    const el = byId(id); if (el) el.style.display = "none";
+  });
+  const groupBorder = document.querySelector('[data-notif="group-show"]')?.closest(".notif-border");
+  if (groupBorder) {
+    groupBorder.style.display = "none";
+    const heading = groupBorder.previousElementSibling;
+    if (heading?.classList.contains("notif-section-text")) heading.style.display = "none";
+  }
+
+  function setToggle(btn, on) {
+    if (!btn) return;
+    btn.textContent = on ? "On" : "Off";
+    btn.classList.toggle("on", !!on);
+  }
+  function loadSettingsUI() {
+    const s = getSavedSettings();
+    const notif = { ...(s.notifications || {}), ...(s.inAppNotif || {}) };
+
+    // DEFAULT ON: only Off if user don Save Off before
+    $$("[data-notif]").forEach(btn =>
+      setToggle(btn, notif[btn.dataset.notif] !== false));
+
+    setToggle(byId("saveImagesToggle"), s.chats?.saveImages !== false);
+    setToggle(byId("findByIdToggle"), s.findMe?.findById !== false);
+    setToggle(byId("findByUsernameToggle"), s.findMe?.findByUsername !== false);
+
+    [["chatColorList","chatColor"],["receiverColorList","receiverBubble"],["senderColorList","senderBubble"]]
+      .forEach(([listId, group]) => {
+        const list = byId(listId); if (!list) return;
+        $$(".color-circle", list).forEach(c =>
+          c.classList.toggle("selected", c.getAttribute("aria-label") === s[group]?.color));
+      });
+
+    $$(".audience-list").forEach(list => {
+      const popupId = list.closest(".popup-bg")?.id;
+      const value = s[popupId]?.audience || "everyone";
+      $$(".audience-item", list).forEach(item =>
+        item.classList.toggle("selected", item.dataset.value === value));
+    });
+  }
+  loadSettingsUI();
+  // Go back without Save = draft cancel, reload saved values
+   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]")) {
+      window.__konnektChanged = {};
+      setTimeout(loadSettingsUI, 0);
+    }
+  });
+
+  /* PATCH E1: RESET + DISCOVERY + PWA LOCK EXISTING BORDERS */
+(function(){
+  const getS=()=>{try{return JSON.parse(localStorage.getItem('konnekt_settings')||'{}')}catch(e){return{}}};
+  const setS=s=>localStorage.setItem('konnekt_settings',JSON.stringify(s));
+  const isPWA=()=>window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+
+  /* Discovery: border 1 toggle, border 2 explanation chevron */
+  if(!byId('discoveryBg')){
+    const d=document.createElement('div');
+    d.id='discoveryBg';d.className='popup-bg';d.hidden=true;
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:16px">
+      <button type="button" data-close="discoveryBg" style="background:none;border:0;color:inherit"><i data-lucide="chevron-left"></i></button>
+      <strong>Discovery</strong></div>
+      <div style="margin:16px;padding:16px;border:1px solid rgba(128,128,128,.35);border-radius:18px;display:flex;justify-content:space-between;align-items:center">
+      <strong>Find Me With QR Code</strong>
+      <button type="button" id="discoveryQrToggle" class="toggle-btn on">On</button></div>
+      <div style="margin:16px;padding:16px;border:1px solid rgba(128,128,128,.35);border-radius:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>How Discovery Works</strong>
+      <button type="button" id="discoveryExplainBtn" style="background:none;border:0;color:inherit"><i data-lucide="chevron-down"></i></button></div>
+      <p style="opacity:.75;line-height:1.5">When this is On, people can find you with your QR code.</p>
+      <div id="discoveryExplainMore" hidden>
+      <p style="opacity:.75;line-height:1.5">People can scan your QR code or open your QR link to find you and start a chat with you. When this is Off, your QR code and QR link will not work, and people will not be able to find you with them. Turning this Off does not delete your QR code. You can turn it back On at any time, and the same QR code will work again unless you reset it.</p>
+      </div></div>`;
+    (byId('pageSettings')||document.body).appendChild(d);
+    byId('discoveryExplainBtn').onclick=()=>{
+      const more=byId('discoveryExplainMore'),open=more.hidden;
+      more.hidden=!open;
+      byId('discoveryExplainBtn').innerHTML=`<i data-lucide="${open?'chevron-up':'chevron-down'}"></i>`;
+      if(window.lucide)lucide.createIcons();
+    };
+  }
+  const account=byId('accountBg');
+  if(account&&!byId('openDiscovery')){
+    const b=document.createElement('button');
+    b.type='button';b.id='openDiscovery';b.textContent='Discovery';
+    b.style.cssText='display:flex;width:calc(100% - 32px);margin:12px 16px;padding:16px;border:1px solid rgba(128,128,128,.35);border-radius:18px;background:none;color:inherit;font:inherit;text-align:left';
+    b.onclick=()=>openPopup('discoveryBg');account.appendChild(b);
+  }
+  const dq=byId('discoveryQrToggle');
+  function paintDiscovery(){
+    const on=getS().discovery?.qr!==false;
+    if(dq){dq.textContent=on?'On':'Off';dq.classList.toggle('on',on)}
+  }
+  paintDiscovery();
+  dq?.addEventListener('click',e=>{
+    e.stopPropagation();
+    const on=dq.textContent.trim()==='Off';
+    const s=getS();s.discovery={...(s.discovery||{}),qr:on};setS(s);
+    markChanged('discovery','qr',on);paintDiscovery();
+    dispatchEvent(new CustomEvent('konnekt:settings-saved',{detail:s}));
+  },true);
+
+  /* PWA lock: existing Message + Moments btn only */
+  function paintPwaLock(){
+    $$('#notificationsBg .toggle-btn[data-notif]').forEach(t=>{
+      const k=t.dataset.notif,locked=!isPWA()&&(k.startsWith('msg-')||k.startsWith('moments-'));
+      t.classList.toggle('nk-pwa-locked',locked);
+      t.style.opacity=locked?'.4':'';
+      t.setAttribute('aria-disabled',locked?'true':'false');
+    });
+  }
+  paintPwaLock();
+  document.addEventListener('click',async e=>{
+    const t=e.target.closest('#notificationsBg .toggle-btn[data-notif]');if(!t)return;
+    const k=t.dataset.notif;
+    if(!isPWA()&&(k.startsWith('msg-')||k.startsWith('moments-'))){
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+      popupError('Something went wrong. Install Konnekt as an app to turn this on.');
+      paintPwaLock();return;
+    }
+    if(isPWA()&&k==='msg-show'&&t.textContent.trim()==='Off'&&'Notification'in window){
+      const p=await Notification.requestPermission();
+      if(p!=='granted'){e.preventDefault();e.stopPropagation();popupError('Please allow notifications for Konnekt in your phone settings.')}
+    }
+  },true);
+
+  /* Reset text under each background */
+  const RESETS={
+    appearanceBg:['Appearance',['appearance','appColor','chatColor','receiverBubble','senderBubble','chatTheme']],
+    notificationsBg:['Notifications',['notifications']],
+    inAppNotifBg:['In-App Notifications',['notifications']],
+    chatsBg:['Chats',['chats']],
+    privacyBg:['Privacy',['privacy','momentsBg','profilePicPrivacyBg','aboutPrivacyBg','groupsPrivacyBg']],
+    findMeBg:['How Can People Find Me',['findMe']],
+    discoveryBg:['Discovery',['discovery']],
+    accountBg:['Account',['findMe','discovery']]
+  };
+  function doReset(label,groups,bg){
+    popupConfirm('Reset '+label,'Do you want to reset '+label+'? It will go back to how it was before.',ok=>{
+      if(!ok)return;
+      const s=getS();groups.forEach(g=>{delete s[g];if(window.__konnektChanged)delete window.__konnektChanged[g]});
+      setS(s);
+      bg?.querySelectorAll('.toggle-btn').forEach(t=>{t.textContent='On';t.classList.add('on')});
+      bg?.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
+      paintDiscovery();paintPwaLock();
+      dispatchEvent(new CustomEvent('konnekt:settings-reset',{detail:{label,groups,settings:s}}));
+      popupSuccess('You reset '+label+'.');
+    });
+  }
+  Object.entries(RESETS).forEach(([id,[label,groups]])=>{
+    const bg=byId(id);if(!bg||bg.querySelector('[data-nk-reset]'))return;
+    const b=document.createElement('button');
+    b.type='button';b.dataset.nkReset=id;b.textContent='Reset '+label;
+    b.style.cssText='display:block;margin:24px auto 32px;background:none;border:0;color:#ff3b30;font:inherit;font-weight:600;cursor:pointer';
+    b.onclick=()=>doReset(label,groups,bg);bg.appendChild(b);
+  });
+  const left=$('.settings-page-left');
+  if(left&&!byId('resetAllSettingsBtn')){
+    const b=document.createElement('button');
+    b.type='button';b.id='resetAllSettingsBtn';b.textContent='Reset All Settings';
+    b.style.cssText='display:block;margin:24px auto 32px;background:none;border:0;color:#ff3b30;font:inherit;font-weight:700;cursor:pointer';
+    b.onclick=()=>popupConfirm('Reset All Settings','Do you want to reset everything? Colours, background picture, notifications, privacy and discovery will go back to how they were before. Your chats and account will not be deleted.',ok=>{
+      if(!ok)return;
+      localStorage.removeItem('konnekt_settings');window.__konnektChanged={};
+      popupSuccess('You reset everything.');setTimeout(()=>location.reload(),900);
+    });
+    left.appendChild(b);
+  }
+  if(window.lucide)lucide.createIcons();
+})();
   /* ---------- INIT ICONS ---------- */
+
   if (window.lucide) lucide.createIcons();
 });

@@ -1,10 +1,11 @@
 // NEW CHAT JS CLEAN
-(()=>{if(window.__nkNewChat)return;window.__nkNewChat=true;
-document.addEventListener('DOMContentLoaded',()=>{
+(()=>{function nkNewChatInit(){if(window.__nkNewChat)return;
+
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const overlay=$('#nkNewChatOverlay'),chatBox=$('#chatContainer')||$('.chat-container');
 const list=$('#chatLoadList'),newId=$('#nkNewIdOverlay'),profile=$('#nkUserProfileOverlay');
-if(!overlay||!chatBox)return;
+if(!overlay||!chatBox){console.log('NK NEW CHAT: overlay or chatBox missing',!!overlay,!!chatBox);return}
+window.__nkNewChat=true;
 let popup=$('#nkPopupOverlay'),popTitle=$('#nkPopupTitle'),popDesc=$('#nkPopupDesc');
 let pendingUser=null,selectedUser=null,pendingBlocked=null,submitting=false,results=[],searchTimer=null;
 // users
@@ -116,8 +117,9 @@ window.openNewChat=openNewChat;window.closeNewChat=closeAll;
 function createItem(u){let item=chatBox.querySelector(`.chat-item[data-chat="${u.username}"]`)
   ||chatBox.querySelector(`.chat-item[data-user-id="${u.id}"]`);
  if(item){avatar(item.querySelector('.chat-avatar'),u);return item}
- const tpl=chatBox.querySelector('.chat-item:not(.hide-group)');if(!tpl)return null;
- item=tpl.cloneNode(true);item.classList.remove('active','unread','blocked-item','hide-group');
+ const tpl=chatBox.querySelector('.chat-item:not(.hide-group)')||window.__nkChatTemplate;if(!tpl)return null;
+ item=tpl.cloneNode(true);item.hidden=false;item.style.display='';
+ item.classList.remove('active','unread','blocked-item','hide-group','hidden-by-search','hidden-by-tab');
  Object.assign(item.dataset,{type:'chat',chat:u.username,userId:u.id,username:u.username,blocked:'false'});
  avatar(item.querySelector('.chat-avatar'),u);
  if(item.querySelector('.chat-name'))item.querySelector('.chat-name').textContent=u.name;
@@ -130,7 +132,10 @@ function openItem(item,u){if(!item)return;
  list?.classList.add('mobile-hide');$('.chat-right-wrap')?.classList.add('open');
  document.body.classList.add('chat-open');
  if($('#chatHeaderName'))$('#chatHeaderName').textContent=item.querySelector('.chat-name')?.textContent||''}
-function startChat(u){const item=createItem(u);if(!item)return toast('Could not create chat');
+function startChat(u){
+ try{localStorage.removeItem('konnekt_chats_deleted_at');localStorage.removeItem('konnekt_chats_cleared_at')}catch(e){}
+ const item=createItem(u);if(!item)return toast('Could not create chat');
+ window.nkMarkHasChats&&nkMarkHasChats();
  closeAll();openItem(item,u)}
 window.nkStartNewChat=(name,id,username)=>startChat({name,id,username:username||name.toLowerCase().replace(/\s+/g,'_')});
 // new id
@@ -214,4 +219,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
 popup?.addEventListener('click',e=>{if(e.target===popup)hidePopup()});
 [overlay,newId,profile].forEach(hide);hidePopup();icons();
 console.log('NK NEW CHAT POPUP CENTER FIXED');
-})})();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',nkNewChatInit);
+else nkNewChatInit();
+})();6
