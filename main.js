@@ -1303,12 +1303,37 @@ function nkApplySettingsToChat(){
     (receiver?`.receiver-bubble{background:${receiver}!important}`:'');
   if(chatMessages){
     const img=s.chatTheme?.backgroundImage, col=s.chatColor?.color;
-    chatMessages.style.backgroundImage=img?`url("${img}")`:'';
-    chatMessages.style.backgroundSize=img?'cover':'';
-    chatMessages.style.backgroundPosition=img?'center':'';
-    chatMessages.style.backgroundColor=(!img&&col)?col:'';
+    chatMessages.style.setProperty('background-image',img?`url("${img}")`:'none','important');
+    chatMessages.style.setProperty('background-size',img?'cover':'','important');
+    chatMessages.style.setProperty('background-position',img?'center':'','important');
+    chatMessages.style.setProperty('background-repeat',img?'no-repeat':'','important');
+    chatMessages.style.setProperty('background-color',(!img&&col)?col:'','important');
   }
 }
+nkApplySettingsToChat();
+addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
+addEventListener('konnekt:settings-reset',nkApplySettingsToChat);
+
+/* PATCH I v4: pick chat colour = clear saved background image */
+document.addEventListener('click',e=>{
+  const circle=e.target.closest('#chatColorList .color-circle');
+  if(!circle)return;
+  const color=circle.getAttribute('aria-label');
+  /* Clear image for saved settings + pending Save */
+  try{
+    const s=nkGetSettings();
+    if(s.chatTheme)delete s.chatTheme.backgroundImage;
+    localStorage.setItem('konnekt_settings',JSON.stringify(s));
+  }catch(err){}
+  window.__konnektChanged=window.__konnektChanged||{};
+  window.__konnektChanged.chatTheme={backgroundImage:null};
+  window.__konnektChanged.chatColor={color};
+  /* Preview immediately */
+  if(chatMessages){
+    chatMessages.style.setProperty('background-image','none','important');
+    chatMessages.style.setProperty('background-color',color,'important');
+  }
+},true);
 nkApplySettingsToChat();
 addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
 
@@ -1436,44 +1461,4 @@ try{
   },true);
   console.log('NK NO COME BACK READY');
 })();
-function nkApplySettingsToChat(){
-  const s=nkGetSettings();
-  let st=document.getElementById('nkSettingsStyle');
-  if(!st){st=document.createElement('style');st.id='nkSettingsStyle';document.head.appendChild(st)}
-  const sender=s.senderBubble?.color,receiver=s.receiverBubble?.color;
-  st.textContent=
-    (sender?`.sender-bubble{background:${sender}!important}`:'')+
-    (receiver?`.receiver-bubble{background:${receiver}!important}`:'');
-  if(chatMessages){
-    const img=s.chatTheme?.backgroundImage, col=s.chatColor?.color;
-    chatMessages.style.setProperty('background-image',img?`url("${img}")`:'none','important');
-    chatMessages.style.setProperty('background-size',img?'cover':'','important');
-    chatMessages.style.setProperty('background-position',img?'center':'','important');
-    chatMessages.style.setProperty('background-repeat',img?'no-repeat':'','important');
-    chatMessages.style.setProperty('background-color',(!img&&col)?col:'','important');
-  }
-}
-nkApplySettingsToChat();
-addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
-addEventListener('konnekt:settings-reset',nkApplySettingsToChat);
 
-/* PATCH I v4: pick chat colour = clear saved background image */
-document.addEventListener('click',e=>{
-  const circle=e.target.closest('#chatColorList .color-circle');
-  if(!circle)return;
-  const color=circle.getAttribute('aria-label');
-  /* Clear image for saved settings + pending Save */
-  try{
-    const s=nkGetSettings();
-    if(s.chatTheme)delete s.chatTheme.backgroundImage;
-    localStorage.setItem('konnekt_settings',JSON.stringify(s));
-  }catch(err){}
-  window.__konnektChanged=window.__konnektChanged||{};
-  window.__konnektChanged.chatTheme={backgroundImage:null};
-  window.__konnektChanged.chatColor={color};
-  /* Preview immediately */
-  if(chatMessages){
-    chatMessages.style.setProperty('background-image','none','important');
-    chatMessages.style.setProperty('background-color',color,'important');
-  }
-},true);
