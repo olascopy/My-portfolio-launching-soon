@@ -849,12 +849,13 @@
   }
 }
 
+
 /* PWA only */
 @media(max-width:768px) {
   body.pwa .mood-float {
     position: fixed !important;
-    top: 46px !important;
-    margin: 0 !important;
+    top: 66px !important;
+    margin: 0 0 0 -12px !important;
     z-index: 999 !important;
   }
 }
