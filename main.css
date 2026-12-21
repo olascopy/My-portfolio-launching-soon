@@ -6467,5 +6467,5 @@
 
 .nk-count-badge[hidden],
 .nk-dot-badge[hidden] {
-  display: none;
+  display: block;
 }

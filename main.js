@@ -1563,3 +1563,19 @@ try{
   console.log('NK NO COME BACK READY');
 })();
 
+/* NK BADGES PREVIEW - connection JS go call these later */
+window.nkSetChatsCount=function(n){
+  const b=document.getElementById('chatsCountBadge');
+  if(!b)return;
+  n=Number(n)||0;
+  b.hidden=n<=0;
+  b.textContent=n>99?'99+':String(n);
+};
+window.nkSetMomentsDot=function(show){
+  const d=document.getElementById('momentsDotBadge');
+  if(d)d.hidden=!show;
+};
+
+/* Preview only, remove when connection JS enter */
+nkSetChatsCount(5);
+nkSetMomentsDot(true);
