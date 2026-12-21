@@ -1291,8 +1291,13 @@ if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)
     // loaded: do nothing, make your normal play JS handle am
   }, true); // true = catch click before your play JS
 })();
-// ===== PATCH D: SETTINGS -> CHAT =====
+// ===== PATCH D FINAL: SETTINGS -> CHAT =====
+localStorage.removeItem('konnekt_chat_bg_image');
+localStorage.removeItem('konnekt_chat_bg_color');
+
 function nkGetSettings(){try{return JSON.parse(localStorage.getItem('konnekt_settings')||'{}')}catch(e){return{}}}
+function nkSetSettings(s){localStorage.setItem('konnekt_settings',JSON.stringify(s))}
+
 function nkApplySettingsToChat(){
   const s=nkGetSettings();
   let st=document.getElementById('nkSettingsStyle');
@@ -1310,6 +1315,102 @@ function nkApplySettingsToChat(){
     chatMessages.style.setProperty('background-color',(!img&&col)?col:'','important');
   }
 }
+nkApplySettingsToChat();
+addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
+addEventListener('konnekt:settings-reset',nkApplySettingsToChat);
+
+/* Chat colour pick = clear image */
+document.addEventListener('click',e=>{
+  const circle=e.target.closest('#chatColorList .color-circle');
+  if(!circle)return;
+  const color=circle.getAttribute('aria-label');
+  const s=nkGetSettings();
+  s.chatColor={...(s.chatColor||{}),color};
+  if(s.chatTheme)delete s.chatTheme.backgroundImage;
+  nkSetSettings(s);
+  window.__konnektChanged=window.__konnektChanged||{};
+  window.__konnektChanged.chatTheme={backgroundImage:null};
+  window.__konnektChanged.chatColor={color};
+  nkApplySettingsToChat();
+},true);
+
+/* Chat background image pick = appended input, direct save */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#openChatBackground'))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';
+  input.style.display='none';
+  document.body.appendChild(input);
+
+  input.addEventListener('change',()=>{
+    const file=input.files?.[0];
+    input.remove();
+    if(!file)return;
+
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        for(const max of [720,480]){
+          const scale=Math.min(1,max/Math.max(img.width,img.height));
+          const cv=document.createElement('canvas');
+          cv.width=Math.round(img.width*scale);
+          cv.height=Math.round(img.height*scale);
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          const data=cv.toDataURL('image/jpeg',.7);
+          try{
+            const s=nkGetSettings();
+            s.chatTheme={...(s.chatTheme||{}),backgroundImage:data};
+            if(s.chatColor)delete s.chatColor.color;
+            nkSetSettings(s);
+            window.__konnektChanged=window.__konnektChanged||{};
+            window.__konnektChanged.chatTheme={backgroundImage:data};
+            window.__konnektChanged.chatColor={color:null};
+            nkApplySettingsToChat();
+            return;
+          }catch(err){}
+        }
+        alert('Image too large. Pick smaller image.');
+      };
+      img.onerror=()=>alert('That image could not be opened. Pick another image.');
+      img.src=reader.result;
+    };
+    reader.onerror=()=>alert('That image could not be opened. Pick another image.');
+    reader.readAsDataURL(file);
+  });
+
+  input.addEventListener('cancel',()=>input.remove());
+  input.click();
+},true);
+
+function nkClearAllMessages(){
+  $$('.msg-row',chatMessages).forEach(r=>r.remove());
+  $$('.chat-item .chat-last-message').forEach(el=>el.textContent='');
+}
+function nkDeleteAllChats(){
+  const first=$('.chat-item:not(.hide-group)',chatContainer);
+  if(first)window.__nkChatTemplate=first.cloneNode(true);
+  nkClearAllMessages();
+  $$('.chat-item',chatContainer).forEach(i=>{if(!nkIsGroupItem(i))i.remove()});
+  drafts={};saveDrafts();
+  hasSeenList=false;
+  try{localStorage.removeItem('konnekt_has_chats')}catch(e){}
+  applyEmptyState();closeChat();
+}
+addEventListener('konnekt:clear-all-chats',nkClearAllMessages);
+addEventListener('konnekt:delete-all-chats',nkDeleteAllChats);
+window.nkMarkHasChats=function(){
+  hasSeenList=true;
+  try{localStorage.setItem('konnekt_has_chats','1')}catch(e){}
+  applyEmptyState();
+  if(chatContainer)chatContainer.style.display='flex';
+};
+try{
+  if(localStorage.getItem('konnekt_chats_deleted_at'))nkDeleteAllChats();
+  else if(localStorage.getItem('konnekt_chats_cleared_at'))nkClearAllMessages();
+}catch(e){}
 nkApplySettingsToChat();
 addEventListener('konnekt:settings-saved',nkApplySettingsToChat);
 addEventListener('konnekt:settings-reset',nkApplySettingsToChat);

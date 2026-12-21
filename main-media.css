@@ -859,3 +859,49 @@
     z-index: 999 !important;
   }
 }
+
+@media(max-width:768px) {
+
+
+  .sidebar-item {
+    position: relative
+  }
+
+  .nk-count-badge {
+    position: absolute;
+    top: 0px;
+    right: 6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--konnekt-blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    box-sizing: border-box;
+    border: 1px solid #fff;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .nk-dot-badge {
+    position: absolute;
+    top: 6px;
+    right: 13px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--konnekt-blue);
+    border: 1px solid #fff;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .nk-count-badge[hidden],
+  .nk-dot-badge[hidden] {
+    display: none;
+  }
+}
