@@ -303,7 +303,7 @@
 
   /* rotating pill stick under profile, as before */
   .mood-float {
-    top: calc(66px + env(safe-area-inset-top)) !important;
+    top: calc(56px + env(safe-area-inset-top)) !important;
     margin: 0 !important;
     z-index: 85 !important
   }
@@ -854,7 +854,7 @@
 @media(max-width:768px) {
   body.pwa .mood-float {
     position: fixed !important;
-    top: 96px !important;
+    top: 126px !important;
     margin: 0 0 0 -32px !important;
     z-index: 999 !important;
   }

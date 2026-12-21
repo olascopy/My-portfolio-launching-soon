@@ -1154,84 +1154,8 @@ document.addEventListener("DOMContentLoaded", () => {
  },true);
 })();
 
-/* PATCH K v2: ALLOW ACCESS + CONTACT PICKER
-   Uses existing invite UI + loading. No new panel.
-   Backend: POST /api/contacts/match {phones:["+234..."]}
-   Response: {users:[{id,name,avatar,phone}]} */
-(function(){
- const box=()=>document.querySelector('[id*="invite" i],[class*="invite" i]');
- const rows=()=>box()?.querySelectorAll('.invite-item,.contact-item,.invite-row,.contact-row,.user-item');
- let template=null;
- function saveTemplate(){const r=rows()?.[0];if(r&&!template)template=r.cloneNode(true)}
- saveTemplate();
-
- function setLoading(on,text){
-   const b=box();if(!b)return;
-   b.querySelectorAll('[class*="loading" i],[id*="loading" i],.spinner').forEach(el=>{
-     el.style.display=on?'':'none';if(text&&/loading|checking|search/i.test(el.textContent))el.textContent=text;
-   });
- }
- function normalize(p){
-   p=String(p||'').replace(/[^\d+]/g,'');
-   if(p.startsWith('0'))p='+234'+p.slice(1);
-   if(p.startsWith('234'))p='+'+p;
-   return p;
- }
- function render(users){
-   const b=box();if(!b||!template)return;
-   const parent=rows()?.[0]?.parentElement||b;
-   rows()?.forEach(r=>r.remove());
-   users.forEach(u=>{
-     const row=template.cloneNode(true);row.style.display='';
-     const name=row.querySelector('.invite-name,.contact-name,.name,h4,b');if(name)name.textContent=u.name||'Konnekt User';
-     const sub=row.querySelector('.invite-phone,.contact-phone,.phone,small,p');if(sub)sub.textContent=u.phone||'';
-     const img=row.querySelector('img');if(img&&u.avatar)img.src=u.avatar;
-     const btn=row.querySelector('button,a'); 
-     if(btn){btn.textContent='Chat';btn.onclick=e=>{e.preventDefault();startChat(u)}}
-     parent.appendChild(row);
-   });
-   setLoading(false);
-   if(!users.length)setLoading(true,'No contact found on Konnekt yet');
- }
- function startChat(u){
-   document.dispatchEvent(new CustomEvent('konnekt:openChat',{detail:u}));
-   if(window.openChatWithUser)return window.openChatWithUser(u);
-   if(window.startChat)return window.startChat(u);
-   if(window.openChat)return window.openChat(u.id);
-   const list=document.querySelector('.chat-list,#chatList,.chat-items');
-   if(list&&window.__nkChatTemplate){
-     const item=window.__nkChatTemplate.cloneNode(true);
-     item.dataset.real='pending';item.dataset.userId=u.id||'';
-     const name=item.querySelector('.chat-name,.name,h4,b');if(name)name.textContent=u.name||'Konnekt User';
-     list.prepend(item);item.click();
-   }
- }
- async function pick(){
-   saveTemplate();
-   if(!navigator.contacts?.select){setLoading(true,'Contact picker no support for this browser');return}
-   try{
-     const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});
-     const phones=[...new Set(contacts.flatMap(c=>c.tel||[]).map(normalize).filter(p=>p.length>=10))];
-     if(!phones.length)return;
-     setLoading(true,'Checking contacts on Konnekt...');
-     const res=await fetch('/api/contacts/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phones})});
-     if(!res.ok)throw 0;
-     render((await res.json()).users||[]);
-   }catch(e){
-     if(e?.name!=='AbortError')setLoading(true,'Backend matching never ready yet');
-   }
- }
- document.addEventListener('click',e=>{
-   const btn=e.target.closest('button,a,[role="button"]');if(!btn)return;
-   if(/allow access/i.test(btn.textContent)){e.preventDefault();e.stopPropagation();pick()}
- },true);
-
- /* Force existing Invite text to Chat */
- box()?.querySelectorAll('button,a').forEach(b=>{if(/^invite$/i.test(b.textContent.trim()))b.textContent='Chat'});
-})();
-/* PATCH K v3: CONTACT PICKER + DEMO FALLBACK
-   true  = no backend yet, show selected contacts for UI flow
-   false = backend matching only */
+/* PATCH K v4: ANDROID PICKER + iPHONE VCF IMPORT + DEMO
+   true = demo fallback, false = backend matching only */
 window.NK_CONTACT_DEMO_FALLBACK = true;
 
 (function(){
@@ -1241,15 +1165,20 @@ window.NK_CONTACT_DEMO_FALLBACK = true;
  const saveTemplate=()=>{const r=rows()?.[0];if(r&&!template)template=r.cloneNode(true)};
  saveTemplate();
 
+ const file=document.createElement('input');
+ file.type='file';file.accept='.vcf,text/vcard,text/x-vcard';file.style.display='none';
+ document.body.appendChild(file);
+
  function setLoading(on,text){
    box()?.querySelectorAll('[class*="loading" i],[id*="loading" i],.spinner').forEach(el=>{
      el.style.display=on?'':'none';
-     if(text&&/loading|checking|search|backend|contact/i.test(el.textContent))el.textContent=text;
+     if(text&&/loading|checking|search|backend|contact|select/i.test(el.textContent))el.textContent=text;
    });
  }
  const normalize=p=>{p=String(p||'').replace(/[^\d+]/g,'');
    if(p.startsWith('0'))p='+234'+p.slice(1);
    if(p.startsWith('234'))p='+'+p;return p};
+ const cleanUsers=users=>users.filter((u,i,a)=>u.phone.length>=10&&a.findIndex(x=>x.phone===u.phone)===i);
 
  function render(users){
    saveTemplate();const b=box();if(!b||!template)return;
@@ -1265,14 +1194,37 @@ window.NK_CONTACT_DEMO_FALLBACK = true;
      if(btn){btn.textContent='Chat';btn.onclick=e=>{e.preventDefault();e.stopPropagation();startChat(u)}}
      parent.appendChild(row);
    });
-   setLoading(!users.length,users.length?'':'No contact selected');
+   setLoading(!users.length,users.length?'':'No contact found');
  }
 
- function startChat(u){
-   /* Close invite background */
-   const b=box();if(b){b.classList.remove('show','active','open');b.hidden=true;b.style.display='none'}
+ async function showUsers(users){
+   users=cleanUsers(users);if(!users.length){setLoading(true,'No phone number found');return}
+   setLoading(true,'Checking contacts on Konnekt...');
+   if(window.NK_CONTACT_DEMO_FALLBACK){setTimeout(()=>render(users),900);return}
+   try{
+     const res=await fetch('/api/contacts/match',{method:'POST',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({phones:users.map(u=>u.phone)})});
+     if(!res.ok)throw 0;
+     render((await res.json()).users||[]);
+   }catch(e){setLoading(true,'Backend matching never ready yet')}
+ }
 
-   /* Create/select chat item */
+ function parseVCF(text){
+   const cards=text.replace(/\r?\n[ \t]/g,'').split(/BEGIN:VCARD/i).slice(1);
+   return cards.flatMap(card=>{
+     const name=(card.match(/^FN[^:]*:(.+)$/im)?.[1]||'Konnekt User').trim();
+     const tels=[...card.matchAll(/^TEL[^:]*:(.+)$/gim)].map(m=>normalize(m[1]));
+     return tels.map(phone=>({id:'demo_'+phone,name,phone}));
+   });
+ }
+ file.onchange=async()=>{
+   const f=file.files[0];file.value='';if(!f)return;
+   showUsers(parseVCF(await f.text()));
+ };
+
+ function startChat(u){
+   const b=box();if(b){b.classList.remove('show','active','open');b.hidden=true;b.style.display='none'}
    const list=document.querySelector('.chat-list,#chatList,.chat-items,#chatLoadList');
    let item=list?.querySelector(`[data-user-id="${u.id}"]`);
    if(!item&&list&&window.__nkChatTemplate){
@@ -1283,8 +1235,6 @@ window.NK_CONTACT_DEMO_FALLBACK = true;
      list.prepend(item);
    }
    item?.click();
-
-   /* Force chat background open + header name */
    const bg=document.querySelector('#chatBackground,.chat-background');
    if(bg){bg.hidden=false;bg.style.display='';bg.classList.add('show','active','open')}
    document.querySelector('#chatEmptyState,.chat-empty-state')?.style.setProperty('display','none');
@@ -1295,27 +1245,21 @@ window.NK_CONTACT_DEMO_FALLBACK = true;
 
  async function pick(){
    saveTemplate();
-   if(!navigator.contacts?.select){setLoading(true,'Contact picker no support for this browser');return}
-   try{
-     const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});
-     const users=contacts.flatMap(c=>(c.tel||[]).map(t=>({
-       id:'demo_'+normalize(t),name:c.name?.[0]||'Konnekt User',phone:normalize(t)
-     }))).filter((u,i,a)=>u.phone.length>=10&&a.findIndex(x=>x.phone===u.phone)===i);
-     if(!users.length)return;
-     setLoading(true,'Checking contacts on Konnekt...');
-
-     if(window.NK_CONTACT_DEMO_FALLBACK){
-       setTimeout(()=>render(users),900); /* your loading show small */
-       return;
-     }
-     const res=await fetch('/api/contacts/match',{method:'POST',
-       headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({phones:users.map(u=>u.phone)})});
-     if(!res.ok)throw 0;
-     render((await res.json()).users||[]);
-   }catch(e){
-     if(e?.name!=='AbortError')setLoading(true,'Backend matching never ready yet');
+   if(navigator.contacts?.select){
+     try{
+       const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});
+       showUsers(contacts.flatMap(c=>(c.tel||[]).map(t=>({
+         id:'demo_'+normalize(t),name:c.name?.[0]||'Konnekt User',phone:normalize(t)}))));
+     }catch(e){}
+     return;
    }
+   const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+   if(isIOS){setLoading(true,'Select your contacts file (.vcf)');file.click();return}
+   if(window.NK_CONTACT_DEMO_FALLBACK){
+     showUsers([
+       {id:'demo_1',name:'Demo Contact 1',phone:'+2348000000001'},
+       {id:'demo_2',name:'Demo Contact 2',phone:'+2348000000002'}]);
+   }else{setLoading(true,'Select your contacts file (.vcf)');file.click()}
  }
 
  document.addEventListener('click',e=>{
