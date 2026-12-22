@@ -1,624 +1,488 @@
 /* ==================================================================
-   SIGN-FLOW.JS - FULL FLOW - CLEAN - NO CUT
-   File: sign-up.js - for sign-up.html only, NOT index.html
-   After everything, opens index.html - main app
-   This JS = FLOW ONLY. backend-connect.js = separate later.
-   It will NOT break when backend comes - backend-connect.js will
-   just replace saveProgress() / loadProgress() with real fetch.
-   No backend now - localStorage fakes backend progress for testing.
-   No stretching / zooming - blocked for ALL screens.
-   First Splash: image + text CANNOT be copied, cannot be dragged,
-   cannot be long-pressed, cannot be selected.
-   Flow: Splash -> Welcome -> Sign Place -> OTP -> Password
-         -> Username -> Phone -> Onboarding -> Profile -> Campus -> index.html
-   ================================================================== */
-
+   SIGN-FLOW.JS - CLEAN v3
+   Fix: Google G only, no border/design around G
+   Fix: Username always displays @, sends clean name to backend
+   DEMO false: queue -> connect-for-signup -> core -> backend
+================================================================== */
 (function () {
   "use strict";
-
-  /* ================= 0. HELPERS ================= */
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-  /* ================= 1. NO STRETCHING / ZOOMING - FOR ALL ================= */
-  document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
-  document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
-  document.addEventListener("gestureend", function (e) { e.preventDefault(); }, { passive: false });
+  const DEMO_MODE = true;
+  const host = location.hostname;
+  const isLocal = host === "localhost" || host === "127.0.0.1" || host === "::1" || location.protocol === "file:";
+  const DEMO = DEMO_MODE === true && isLocal;
+  const TEST_OTP = "123456";
+  const TEST_TAKEN = ["Faith_mike", "John_doe", "Mary_jane"];
 
-  document.addEventListener("wheel", function (e) {
-    if (e.ctrlKey) { e.preventDefault(); }
-  }, { passive: false });
+  document.documentElement.dataset.konnektDemo = DEMO ? "true" : "false";
+  const style = document.createElement("style");
 
-  document.addEventListener("keydown", function (e) {
-    if ((e.ctrlKey || e.metaKey) && ["+", "-", "0", "=", "_"].includes(e.key)) {
-      e.preventDefault();
-    }
+  document.head.appendChild(style);
+  console.log("[Konnekt Signup] DEMO =", DEMO, "| version = v3-google-g-username-at");
+
+  function syncDemoElements() {
+    $$("[data-demo]").forEach((el) => {
+      el.hidden = !DEMO;
+      el.style.display = DEMO ? "" : "none";
+      if (el.id === "testOtpDisplay" || el.id === "testForgotOtpDisplay")
+        el.textContent = DEMO ? "Code: " + TEST_OTP : "";
+    });
+  }
+
+  let termsChecked = false, signupMode = "email", currentEmail = "";
+  let signupToken = "", resetToken = "", selectedCampus = "";
+  let onboardingIndex = 0, otpTimerInterval = null, pending = null;
+  let usernameCheckId = 0, started = false;
+
+  /* NO ZOOM / IMAGE LOCK */
+  ["gesturestart", "gesturechange", "gestureend"].forEach((t) =>
+    document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && ["+", "-", "0", "=", "_"].includes(e.key)) e.preventDefault();
   });
-
   let lastTouchEnd = 0;
-  document.addEventListener("touchend", function (e) {
+  document.addEventListener("touchend", (e) => {
     const now = Date.now();
-    if (now - lastTouchEnd <= 300) { e.preventDefault(); }
+    if (now - lastTouchEnd <= 300) e.preventDefault();
     lastTouchEnd = now;
   }, { passive: false });
-
-  document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
-
-  /* ================= 2. NO COPY - FIX 5 - ALL IMAGES ================= */
-  // FIX 5: No image can be copied anywhere in signup
-  // iPhone long-press / Android long-press / right-click / drag / copy all blocked
-
-  function lockElementNoCopy(el) {
-    if (!el) return;
-    el.style.userSelect = "none";
-    el.style.webkitUserSelect = "none";
-    el.style.webkitTouchCallout = "none";
-    el.style.webkitTapHighlightColor = "transparent";
-    if (el.tagName === "IMG") {
-      el.draggable = false;
-      el.style.pointerEvents = "none";
-      el.style.webkitUserDrag = "none";
-      el.setAttribute("oncontextmenu", "return false");
-    }
-  }
+  document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+  document.addEventListener("contextmenu", (e) => { if (e.target?.tagName === "IMG") e.preventDefault(); });
+  document.addEventListener("dragstart", (e) => { if (e.target?.tagName === "IMG") e.preventDefault(); });
 
   function lockFirstSplash() {
-    const splash = $("firstSplash");
-    if (!splash) return;
-    splash.style.userSelect = "none";
-    splash.style.webkitUserSelect = "none";
-    splash.style.webkitTouchCallout = "none";
-    splash.style.webkitTapHighlightColor = "transparent";
+    const splash = $("firstSplash"); if (!splash) return;
+    splash.style.userSelect = "none"; splash.style.webkitUserSelect = "none";
+    splash.style.webkitTouchCallout = "none"; splash.style.webkitTapHighlightColor = "transparent";
     splash.style.touchAction = "none";
-
-    splash.querySelectorAll("*").forEach(function (el) {
-      lockElementNoCopy(el);
+    splash.querySelectorAll("*").forEach((el) => {
+      el.style.userSelect = "none"; el.style.webkitUserSelect = "none";
+      el.style.webkitTouchCallout = "none"; el.style.webkitTapHighlightColor = "transparent";
+      if (el.tagName === "IMG") { el.draggable = false; el.style.pointerEvents = "none"; el.style.webkitUserDrag = "none"; }
     });
-
-    ["copy", "cut", "paste"].forEach(function (type) {
-      splash.addEventListener(type, function (e) { e.preventDefault(); return false; });
-    });
-    splash.addEventListener("selectstart", function (e) { e.preventDefault(); return false; });
-    splash.addEventListener("contextmenu", function (e) { e.preventDefault(); return false; });
-    splash.addEventListener("dragstart", function (e) { e.preventDefault(); return false; });
-
-    let splashTouchTimer = null;
-    splash.addEventListener("touchstart", function () {
-      splashTouchTimer = setTimeout(function () {
-        if (window.getSelection) window.getSelection().removeAllRanges();
-      }, 400);
-    }, { passive: true });
-    splash.addEventListener("touchend", function () {
-      if (splashTouchTimer) clearTimeout(splashTouchTimer);
-      if (window.getSelection) window.getSelection().removeAllRanges();
-    }, { passive: true });
-    splash.addEventListener("touchmove", function () {
-      if (splashTouchTimer) clearTimeout(splashTouchTimer);
-    }, { passive: true });
-    splash.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    ["copy", "cut", "paste", "selectstart", "contextmenu", "dragstart"].forEach((t) =>
+      splash.addEventListener(t, (e) => e.preventDefault()));
+    splash.addEventListener("mousedown", (e) => e.preventDefault());
   }
-
-  function lockAllImages() {
-    // Lock every .no-copy-img + every img in signup
-    document.querySelectorAll(".no-copy-img, .no-copy img, img").forEach(function (img) {
-      lockElementNoCopy(img);
+  function fixImages() {
+    $$("img").forEach((img) => {
+      img.draggable = false; img.style.userSelect = "none"; img.style.webkitUserDrag = "none";
       if (img.classList.contains("konnekt-image") || img.classList.contains("konnekt-image-small")) {
-        img.style.objectFit = "contain";
-        img.style.objectPosition = "center";
+        img.style.objectFit = "contain"; img.style.objectPosition = "center";
       }
       if (img.classList.contains("onboarding-image")) {
-        img.style.objectFit = "cover";
-        img.style.objectPosition = "center";
+        img.style.objectFit = "cover"; img.style.objectPosition = "center";
       }
     });
-    // Lock every .no-copy container
-    document.querySelectorAll(".no-copy").forEach(function (el) {
-      el.style.userSelect = "none";
-      el.style.webkitUserSelect = "none";
-      el.style.webkitTouchCallout = "none";
-    });
+    syncDemoElements();
   }
+  if (document.body) new MutationObserver(fixImages).observe(document.body, { childList: true, subtree: true });
 
-  // Global block - any image, anywhere in signup
-  document.addEventListener("contextmenu", function (e) {
-    if (e.target && (e.target.tagName === "IMG" || e.target.closest(".no-copy"))) { e.preventDefault(); return false; }
-  });
-  document.addEventListener("dragstart", function (e) {
-    if (e.target && e.target.tagName === "IMG") { e.preventDefault(); return false; }
-  });
-  document.addEventListener("copy", function (e) {
-    // Block copy if selection is inside no-copy area / image area
-    const sel = window.getSelection();
-    if (sel && sel.anchorNode && sel.anchorNode.parentElement && sel.anchorNode.parentElement.closest(".no-copy")) {
-      e.preventDefault();
-    }
-  });
-
-  function fixImagesNoStretch() {
-    lockAllImages();
-  }
-  fixImagesNoStretch();
-  const imgObserver = new MutationObserver(fixImagesNoStretch);
-  imgObserver.observe(document.body, { childList: true, subtree: true });
-
-  /* ================= 3. POPUP / SHOW / HIDE ================= */
+  /* SHOW / POPUP / ERROR */
   function hideAllBgs() {
     $$(".signup-bg").forEach((b) => { b.hidden = true; });
-    const splash = $("firstSplash");
-    if (splash) splash.style.display = "none";
+    if ($("firstSplash")) $("firstSplash").style.display = "none";
   }
   function showBg(id) {
     hideAllBgs();
-    const el = $(id);
-    if (el) { el.hidden = false; el.scrollTop = 0; }
-    window.scrollTo(0, 0);
-    fixImagesNoStretch();
+    const el = $(id); if (el) { el.hidden = false; el.scrollTop = 0; }
+    window.scrollTo(0, 0); fixImages();
   }
   function showSplashOnly() {
     $$(".signup-bg").forEach((b) => { b.hidden = true; });
-    const splash = $("firstSplash");
-    if (splash) {
-      splash.style.display = "flex";
-      lockFirstSplash();
-    }
+    const s = $("firstSplash"); if (s) { s.style.display = "flex"; lockFirstSplash(); }
   }
-
   let popupOkCb = null;
   function showPopup(msg, title, okCb) {
-    const overlay = $("appPopupOverlay");
-    if (!overlay) { alert(msg); if (okCb) okCb(); return; }
+    if (!$("appPopupOverlay")) { alert(msg); if (okCb) okCb(); return; }
     $("appPopupTitle").textContent = title || "Notice";
     $("appPopupMessage").textContent = msg;
     $("appPopupCancelBtn").hidden = true;
     popupOkCb = okCb || null;
-    overlay.hidden = false;
+    $("appPopupOverlay").hidden = false;
   }
-  function hidePopup() {
-    const overlay = $("appPopupOverlay");
-    if (overlay) overlay.hidden = true;
+  $("appPopupOkBtn")?.addEventListener("click", () => {
+    $("appPopupOverlay").hidden = true;
     if (popupOkCb) { const cb = popupOkCb; popupOkCb = null; cb(); }
-  }
-  if ($("appPopupOkBtn")) $("appPopupOkBtn").addEventListener("click", hidePopup);
-  if ($("appPopupOverlay")) $("appPopupOverlay").addEventListener("click", function (e) {
+  });
+  $("appPopupOverlay")?.addEventListener("click", function (e) {
     if (e.target === this) { this.hidden = true; popupOkCb = null; }
   });
+  function fieldError(id, msg) { const el = $(id); if (el) { el.textContent = msg || ""; el.hidden = !msg; } }
+  const ERROR_FIELDS = {
+    "auth.signup.start": "signupEmailError", "auth.otp.verify": "otpError",
+    "auth.otp.resend": "otpError", "auth.signup.password": "passwordError",
+    "auth.signup.username": "usernameError", "auth.username.check": "usernameError",
+    "auth.signup.campus": "campusSetupError", "auth.login": "loginError",
+    "auth.forgot.start": "forgotEmailError", "auth.forgot.otp.verify": "forgotOtpError",
+    "auth.forgot.password": "forgotNewError"
+  };
 
-  /* ================= 4. FAKE BACKEND - localStorage ================= */
+  /* PROGRESS */
   const PROGRESS_KEY = "konnekt_signup_progress";
-  function saveProgress(data) {
-    try {
-      const old = loadProgress() || {};
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ ...old, ...data }));
-    } catch (e) {}
+  function loadProgress() { try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null"); } catch { return null; } }
+  function saveProgress(data) { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify({ ...(loadProgress() || {}), ...data })); } catch {} }
+  function clearProgress() { try { localStorage.removeItem(PROGRESS_KEY); } catch {} }
+
+  /* USERNAME @ HELPERS */
+  const cleanUsername = (v) => String(v || "").trim().replace(/^@+/, "");
+  const displayUsername = (v) => "@" + cleanUsername(v);
+  function setUsernameDisplay() {
+    const input = $("usernameInput"); if (!input) return;
+    let clean = cleanUsername(input.value);
+    if (clean) clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+    input.value = "@" + clean;
+    return clean;
   }
-  function loadProgress() {
-    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null"); } catch (e) { return null; }
+
+  /* QUEUE OR DEMO */
+  function setPending(action, btn) {
+    clearPending();
+    pending = { action, btn: btn || null, html: btn?.innerHTML || "" };
+    if (btn) { btn.disabled = true; btn.textContent = "Please wait..."; }
+    pending.timer = setTimeout(() => {
+      if (pending?.action === action) SignUI.showError(action, "No response. Check connection and try again.");
+    }, 20000);
   }
-  function clearProgress() { try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} }
-
-  const TEST_OTP = "123456";
-  // FIX 3: Taken usernames now with @
-  const TEST_TAKEN_USERNAMES = ["@Faith_mike", "@John_doe", "@Mary_jane"];
-
-  /* ================= 5. FIRST SPLASH ================= */
-  let termsChecked = false;
-  let signupMode = "email";
-  let currentEmail = "";
-  let otpTimerInterval = null;
-  let otpSecondsLeft = 60;
-  let onboardingIndex = 0;
-
-  function startApp() {
-    showSplashOnly();
-    lockFirstSplash();
-    const progress = loadProgress();
-    // FIX 2 part: Already logged in = go straight to index, no signup splash again
-    if (progress && progress.loggedIn) {
-      setTimeout(() => { window.location.href = "index.html"; }, 1200);
-      return;
+  function clearPending() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    if (pending.btn) { pending.btn.disabled = false; pending.btn.innerHTML = pending.html; }
+    pending = null;
+  }
+  function queue(action, payload, btn) {
+    if (pending && action !== "auth.username.check") return;
+    if (action !== "auth.username.check") setPending(action, btn);
+    if (DEMO) { setTimeout(() => demoReply(action, payload || {}), 350); return; }
+    console.log("[Signup QUEUE -> connection]", action);
+    window.dispatchEvent(new CustomEvent("auth:queue", { detail: { action, payload: payload || {} } }));
+  }
+  function demoReply(action, p) {
+    if (!DEMO) return;
+    if (action === "auth.signup.start") return SignUI.onOtpSent({ email: p.email });
+    if (action === "auth.otp.resend") return SignUI.onOtpSent({ email: p.email, resent: true });
+    if (action === "auth.otp.verify") return p.code === TEST_OTP
+      ? SignUI.onOtpVerified({ signupToken: "demo-signup-token", step: "password" })
+      : SignUI.showError(action, "Wrong code. For demo, use 123456.");
+    if (action === "auth.signup.password") return SignUI.onPasswordSaved({ step: "username" });
+    if (action === "auth.username.check") {
+      const taken = TEST_TAKEN.includes(p.username);
+      return SignUI.onUsernameStatus({ username: p.username, available: !taken, suggestions: taken ? [p.username + "1", p.username + "_1"] : [] });
     }
-    setTimeout(() => {
-      if (progress && progress.otpVerified && progress.step) {
-        resumeFromStep(progress.step);
-        return;
-      }
-      showBg("welcomeBg");
-    }, 1500);
+    if (action === "auth.signup.username") return TEST_TAKEN.includes(p.username)
+      ? SignUI.showError(action, "This username is taken.")
+      : SignUI.onUsernameSaved({ username: p.username, step: "onboarding" });
+    if (action === "auth.signup.profile") return SignUI.onProfileSaved({ step: "campus" });
+    if (action === "auth.signup.campus") return SignUI.onComplete({ step: "main", user: { email: currentEmail } });
+    if (action === "auth.google.start") return p.mode === "login"
+      ? SignUI.onComplete({ step: "main", user: { email: "demo-google@gmail.com" } })
+      : SignUI.onGoogleComplete({ email: "demo-google@gmail.com", signupToken: "demo-google-token", step: "password" });
+    if (action === "auth.login") return SignUI.onComplete({ step: "main", user: { email: p.email } });
+    if (action === "auth.forgot.start") return SignUI.onForgotOtpSent({ email: p.email });
+    if (action === "auth.forgot.otp.verify") return p.code === TEST_OTP
+      ? SignUI.onForgotOtpVerified({ resetToken: "demo-reset-token" })
+      : SignUI.showError(action, "Wrong code. For demo, use 123456.");
+    if (action === "auth.forgot.password") return SignUI.onPasswordReset({});
+    if (action === "auth.resume") {
+      const prog = loadProgress();
+      return SignUI.onResumeStep({ step: prog?.step || "welcome", email: prog?.email || "", username: prog?.username || "" });
+    }
+    clearPending();
   }
 
+  /* BACKEND REPLIES */
+  const SignUI = {
+    onOtpSent(d) {
+      clearPending(); currentEmail = d.email || currentEmail;
+      saveProgress({ email: currentEmail, otpVerified: false, step: "otp" });
+      syncDemoElements(); startOtpTimer(); showBg("otpBg");
+      if (d.resent) showPopup(DEMO ? "New code sent. For demo, use 123456." : "New code sent to your email.", "Code Sent");
+      setTimeout(() => document.querySelector("#otpBg .otp-box")?.focus(), 100);
+    },
+    onOtpVerified(d) {
+      clearPending(); signupToken = d.signupToken || signupToken;
+      saveProgress({ signupToken, otpVerified: true, step: d.step || "password" });
+      fieldError("otpError", ""); showBg("passwordBg");
+    },
+    onPasswordSaved(d) {
+      clearPending(); saveProgress({ step: d.step || "username" });
+      fieldError("passwordError", ""); showBg("usernameBg"); setUsernameDisplay();
+    },
+    onUsernameStatus(d) {
+      const clean = cleanUsername($("usernameInput")?.value || "");
+      if (cleanUsername(d.username) !== clean) return;
+      const tick = $("usernameTick"), suggest = $("usernameSuggest");
+      if (d.available) {
+        fieldError("usernameError", ""); if (suggest) suggest.hidden = true;
+        if (tick) tick.hidden = clean.length < 3;
+      } else {
+        fieldError("usernameError", "This username is taken.");
+        if (suggest && d.suggestions?.length) {
+          suggest.textContent = "Try: " + d.suggestions.map(displayUsername).join(", ");
+          suggest.hidden = false;
+        }
+        if (tick) tick.hidden = true;
+      }
+    },
+    onUsernameSaved(d) {
+      clearPending();
+      saveProgress({ username: cleanUsername(d.username), step: d.step || "onboarding" });
+      showOnboarding(0);
+    },
+    onProfileSaved(d) {
+      clearPending();
+      saveProgress({ step: d.step || "campus", avatarUrl: d.avatarUrl || loadProgress()?.avatarUrl || "" });
+      showBg("campusSetupBg");
+    },
+    onGoogleUrl(d) { clearPending(); if (d.url) window.location.href = d.url; },
+    onGoogleComplete(d) {
+      clearPending(); signupMode = "google"; currentEmail = d.email || currentEmail;
+      signupToken = d.signupToken || signupToken;
+      saveProgress({ email: currentEmail, signupToken, otpVerified: true, google: true, step: d.step || "password" });
+      if ((d.step || "password") === "main") return SignUI.onComplete(d);
+      showBg("passwordBg");
+    },
+    onForgotOtpSent(d) {
+      clearPending(); currentEmail = d.email || currentEmail;
+      syncDemoElements(); showBg("forgotOtpBg");
+      setTimeout(() => document.querySelector("#forgotOtpBg .otp-box")?.focus(), 100);
+    },
+    onForgotOtpVerified(d) {
+      clearPending(); resetToken = d.resetToken || resetToken;
+      fieldError("forgotOtpError", ""); showBg("forgotNewBg");
+    },
+    onPasswordReset() {
+      clearPending(); resetToken = "";
+      showPopup("Password saved. Please log in again.", "Success", () => showBg("loginBg"));
+    },
+    onResumeStep(d) {
+      clearPending(); currentEmail = d.email || currentEmail;
+      if ($("usernameInput")) { $("usernameInput").value = displayUsername(d.username || ""); }
+      resumeFromStep(d.step);
+    },
+    onComplete(d) {
+      clearPending();
+      saveProgress({ email: d.user?.email || currentEmail, username: cleanUsername(d.user?.username || loadProgress()?.username || ""), step: "main", loggedIn: true, finished: true, signupToken: "" });
+      window.location.href = "index.html";
+    },
+    showError(action, message) {
+      clearPending();
+      if (action === "auth.username.check") { if ($("usernameTick")) $("usernameTick").hidden = true; return; }
+      const id = ERROR_FIELDS[action];
+      if (id) fieldError(id, message); else showPopup(message || "Something went wrong. Try again.", "Notice");
+    }
+  };
+  window.SignUI = SignUI;
+
+  /* START / RESUME */
   function resumeFromStep(step) {
     if (step === "password") return showBg("passwordBg");
-    if (step === "username") return showBg("usernameBg");
-    if (step === "phone") return showBg("phoneBg");
+    if (step === "username") { showBg("usernameBg"); setUsernameDisplay(); return; }
     if (step === "onboarding") return showOnboarding(0);
     if (step === "profile") return showBg("profileSetupBg");
     if (step === "campus") return showBg("campusSetupBg");
     if (step === "main") { window.location.href = "index.html"; return; }
     showBg("welcomeBg");
   }
+  function startApp() {
+    if (started) return; started = true;
+    syncDemoElements(); setUsernameDisplay(); showSplashOnly();
+    const prog = loadProgress();
+    currentEmail = prog?.email || ""; signupToken = prog?.signupToken || "";
+    if (prog?.username && $("usernameInput")) $("usernameInput").value = displayUsername(prog.username);
+    setTimeout(() => {
+      if (prog?.loggedIn && prog?.step === "main") { window.location.href = "index.html"; return; }
+      if (prog?.otpVerified && prog?.step && prog.step !== "otp") {
+        if (DEMO) return resumeFromStep(prog.step);
+        if (signupToken) return queue("auth.resume", { signupToken });
+        return showBg("welcomeBg");
+      }
+      showBg("welcomeBg");
+    }, 1500);
+  }
 
-  /* ================= 6. WELCOME - Terms + Get Started ================= */
+  /* WELCOME / BACK */
   function setTermsChecked(val) {
     termsChecked = val;
-    const box = $("termsBox");
-    const tick = $("termsTick");
-    if (box) box.classList.toggle("checked", val);
-    if (tick) tick.hidden = !val;
+    $("termsBox")?.classList.toggle("checked", val);
+    if ($("termsTick")) $("termsTick").hidden = !val;
   }
-  if ($("termsBox")) $("termsBox").addEventListener("click", () => setTermsChecked(!termsChecked));
-
-  if ($("openTermsBg")) $("openTermsBg").addEventListener("click", () => { showBg("termsBg"); });
-  if ($("openPrivacyBg")) $("openPrivacyBg").addEventListener("click", () => { showBg("privacyBg"); });
-
-  $$("[data-close]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.getAttribute("data-close");
-      if (target === "termsBg" || target === "privacyBg") return showBg("welcomeBg");
-      if (target === "signPlaceBg") return showBg("welcomeBg");
-      if (target === "otpBg") return showBg("signPlaceBg");
-      if (target === "passwordBg") return showBg("signPlaceBg");
-      if (target === "usernameBg") return showBg("passwordBg");
-      if (target === "phoneBg") return showBg("usernameBg");
-      if (target === "profileSetupBg") return showOnboarding(3);
-      if (target === "campusSetupBg") return showBg("profileSetupBg");
-      if (target === "loginBg") return showBg("welcomeBg");
-      if (target === "forgotBg") return showBg("loginBg");
-      if (target === "forgotOtpBg") return showBg("forgotBg");
-      if (target === "forgotNewBg") return showBg("forgotOtpBg");
-      showBg("welcomeBg");
-    });
+  $("termsBox")?.addEventListener("click", () => setTermsChecked(!termsChecked));
+  $("openTermsBg")?.addEventListener("click", () => showBg("termsBg"));
+  $("openPrivacyBg")?.addEventListener("click", () => showBg("privacyBg"));
+  $$("[data-close]").forEach((btn) => btn.addEventListener("click", () => {
+    const t = btn.getAttribute("data-close");
+    const map = { termsBg: "welcomeBg", privacyBg: "welcomeBg", signPlaceBg: "welcomeBg", otpBg: "signPlaceBg", passwordBg: "signPlaceBg", usernameBg: "passwordBg", campusSetupBg: "profileSetupBg", loginBg: "welcomeBg", forgotBg: "loginBg", forgotOtpBg: "forgotBg", forgotNewBg: "forgotOtpBg" };
+    if (t === "profileSetupBg") return showOnboarding(3);
+    showBg(map[t] || "welcomeBg");
+  }));
+  $("getStartedBtn")?.addEventListener("click", () => {
+    if (!termsChecked) return showPopup("Please agree to Terms and Conditions to continue. You must be 13+ to use Konnekt.", "Terms Required");
+    saveProgress({ termsAgreed: true, step: "sign" }); showBg("signPlaceBg");
   });
+  $("goLoginBtn")?.addEventListener("click", () => showBg("loginBg"));
+  $("goLoginFromSignBtn")?.addEventListener("click", () => showBg("loginBg"));
+  $("goSignupFromLoginBtn")?.addEventListener("click", () => showBg("signPlaceBg"));
 
-  if ($("getStartedBtn")) $("getStartedBtn").addEventListener("click", () => {
-    if (!termsChecked) {
-      showPopup("Please agree to Terms and Conditions to continue. You must be 13+ to use Konnekt.", "Terms Required");
-      return;
-    }
-    saveProgress({ termsAgreed: true, step: "sign" });
-    showBg("signPlaceBg");
-  });
-
-  /* ================= 6A. FIX 1 - Already Have An Account BLOCKED if Terms not ticked ================= */
-  // FIX 1: If Terms no tick, click "Already have an account" = popup, no go login
-  function handleAlreadyHaveAccount(e) {
-    if (!termsChecked) {
-      if (e) e.preventDefault();
-      showPopup("You should agree to Terms & Conditions", "Terms Required");
-      return false;
-    }
-    return true;
-  }
-
-  // Welcome page button
-  if ($("goLoginBtn")) $("goLoginBtn").addEventListener("click", (e) => {
-    if (!handleAlreadyHaveAccount(e)) return;
-    showBg("loginBg");
-  });
-  // Sign Place page button
-  if ($("goLoginFromSignBtn")) $("goLoginFromSignBtn").addEventListener("click", (e) => {
-    if (!handleAlreadyHaveAccount(e)) return;
-    showBg("loginBg");
-  });
-  // Any other button with data-requires-terms
-  $$("[data-requires-terms]").forEach((btn) => {
-    if (btn.id === "goLoginBtn" || btn.id === "goLoginFromSignBtn") return; // already handled above
-    btn.addEventListener("click", (e) => {
-      if (!handleAlreadyHaveAccount(e)) return;
-    }, true);
-  });
-
-  if ($("goSignupFromLoginBtn")) $("goSignupFromLoginBtn").addEventListener("click", () => showBg("signPlaceBg"));
-
-  /* ================= 7. SIGN PLACE ================= */
-  function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
-  }
-  if ($("continueEmailBtn")) $("continueEmailBtn").addEventListener("click", () => {
-    const email = ($("signupEmailInput") || {}).value || "";
-    const err = $("signupEmailError");
+  /* EMAIL / GOOGLE */
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+  $("continueEmailBtn")?.addEventListener("click", function () {
+    const email = ($("signupEmailInput")?.value || "").trim();
     if (!isValidEmail(email)) {
-      if (err) { err.textContent = "Please enter a valid email address."; err.hidden = false; }
-      $("signupEmailInput").classList.add("is-invalid");
-      return;
+      fieldError("signupEmailError", "Please enter a valid email address.");
+      $("signupEmailInput")?.classList.add("is-invalid"); return;
     }
-    if (err) err.hidden = true;
-    $("signupEmailInput").classList.remove("is-invalid");
-    signupMode = "email";
-    currentEmail = email.trim();
-    saveProgress({ email: currentEmail, otpVerified: false, step: "otp" });
-    const testEl = $("testOtpDisplay");
-    if (testEl) testEl.textContent = "Code: " + TEST_OTP;
-    startOtpTimer();
-    showBg("otpBg");
-    setTimeout(() => { const first = document.querySelector("#otpBg .otp-box"); if (first) first.focus(); }, 100);
+    fieldError("signupEmailError", ""); $("signupEmailInput")?.classList.remove("is-invalid");
+    signupMode = "email"; currentEmail = email;
+    queue("auth.signup.start", { email, termsAccepted: true }, this);
+  });
+  $("googleSignupBtn")?.addEventListener("click", function () {
+    signupMode = "google"; queue("auth.google.start", { mode: "signup" }, this);
+  });
+  $("googleLoginBtn")?.addEventListener("click", function () {
+    queue("auth.google.start", { mode: "login" }, this);
   });
 
-  if ($("googleSignupBtn")) $("googleSignupBtn").addEventListener("click", () => {
-    signupMode = "google";
-    currentEmail = "google-user@gmail.com";
-    saveProgress({ email: currentEmail, otpVerified: true, step: "password", google: true });
-    showBg("passwordBg");
-  });
-
-  /* ================= 8. OTP ================= */
+  /* OTP */
   function setupOtpBoxes(containerId) {
-    const container = $(containerId);
-    if (!container) return;
-    const boxes = Array.from(container.querySelectorAll(".otp-box"));
+    const boxes = Array.from($(containerId)?.querySelectorAll(".otp-box") || []);
     boxes.forEach((box, i) => {
-      box.value = "";
       box.addEventListener("input", () => {
         box.value = box.value.replace(/[^0-9]/g, "").slice(0, 1);
         if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
       });
       box.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !box.value && i > 0) {
-          boxes[i - 1].focus();
-          boxes[i - 1].value = "";
-          e.preventDefault();
-        }
+        if (e.key === "Backspace" && !box.value && i > 0) { boxes[i - 1].focus(); boxes[i - 1].value = ""; e.preventDefault(); }
         if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
         if (e.key === "ArrowRight" && i < boxes.length - 1) boxes[i + 1].focus();
       });
       box.addEventListener("paste", (e) => {
         e.preventDefault();
         const text = (e.clipboardData || window.clipboardData).getData("text").replace(/[^0-9]/g, "").slice(0, 6);
-        if (!text) return;
         text.split("").forEach((ch, j) => { if (boxes[j]) boxes[j].value = ch; });
-        const next = boxes[Math.min(text.length, 5)];
-        if (next) next.focus();
+        boxes[Math.min(text.length, 5)]?.focus();
       });
     });
   }
-  setupOtpBoxes("otpBoxes");
-  setupOtpBoxes("forgotOtpBoxes");
-
-  function getOtpCode(containerId) {
-    const c = $(containerId);
-    if (!c) return "";
-    return Array.from(c.querySelectorAll(".otp-box")).map((b) => b.value).join("");
-  }
+  setupOtpBoxes("otpBoxes"); setupOtpBoxes("forgotOtpBoxes");
+  const getOtpCode = (id) => Array.from($(id)?.querySelectorAll(".otp-box") || []).map((b) => b.value).join("");
   function startOtpTimer() {
-    clearInterval(otpTimerInterval);
-    otpSecondsLeft = 60;
-    const timerEl = $("otpTimer");
-    const btn = $("resendOtpBtn");
-    if (btn) btn.disabled = true;
+    clearInterval(otpTimerInterval); let left = 60;
+    const timerEl = $("otpTimer"), btn = $("resendOtpBtn");
+    if (timerEl) timerEl.textContent = left + "s"; if (btn) btn.disabled = true;
     otpTimerInterval = setInterval(() => {
-      otpSecondsLeft--;
-      if (timerEl) timerEl.textContent = otpSecondsLeft + "s";
-      if (otpSecondsLeft <= 0) {
-        clearInterval(otpTimerInterval);
-        if (timerEl) timerEl.textContent = "";
-        if (btn) btn.disabled = false;
-      }
+      left--;
+      if (timerEl) timerEl.textContent = left > 0 ? left + "s" : "";
+      if (left <= 0) { clearInterval(otpTimerInterval); if (btn) btn.disabled = false; }
     }, 1000);
   }
-  if ($("resendOtpBtn")) $("resendOtpBtn").addEventListener("click", () => {
-    if ($("resendOtpBtn").disabled) return;
-    startOtpTimer();
-    showPopup("New code sent. For testing, use 123456.", "Code Sent");
+  $("resendOtpBtn")?.addEventListener("click", function () {
+    if (!this.disabled) queue("auth.otp.resend", { email: currentEmail }, this);
   });
-  if ($("changeEmailBtn")) $("changeEmailBtn").addEventListener("click", () => showBg("signPlaceBg"));
-
-  if ($("confirmOtpBtn")) $("confirmOtpBtn").addEventListener("click", () => {
+  $("changeEmailBtn")?.addEventListener("click", () => showBg("signPlaceBg"));
+  $("confirmOtpBtn")?.addEventListener("click", function () {
     const code = getOtpCode("otpBoxes");
-    const err = $("otpError");
-    if (code.length !== 6) {
-      if (err) { err.textContent = "Please enter the full 6-digit code."; err.hidden = false; }
-      return;
-    }
-    if (code !== TEST_OTP) {
-      if (err) { err.textContent = "Wrong code. Try again or tap Resend."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    saveProgress({ otpVerified: true, step: "password" });
-    showBg("passwordBg");
+    if (code.length !== 6) return fieldError("otpError", "Please enter the full 6-digit code.");
+    fieldError("otpError", ""); queue("auth.otp.verify", { email: currentEmail, code }, this);
   });
 
-  /* ================= 9. PASSWORD ================= */
-  function isValidPassword(pw) {
-    return pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
-  }
-  if ($("confirmPasswordBtn")) $("confirmPasswordBtn").addEventListener("click", () => {
-    const pw = $("signupPasswordInput").value || "";
-    const confirm = $("signupConfirmPasswordInput").value || "";
-    const err = $("passwordError");
-    if (!isValidPassword(pw)) {
-      if (err) { err.textContent = "Password must be 8+ characters, with letter + number."; err.hidden = false; }
-      return;
-    }
-    if (pw !== confirm) {
-      if (err) { err.textContent = "Passwords do not match."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    saveProgress({ step: "username" });
-    showBg("usernameBg");
+  /* PASSWORD */
+  const isValidPassword = (pw) => pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
+  $("confirmPasswordBtn")?.addEventListener("click", function () {
+    const pw = $("signupPasswordInput")?.value || "";
+    const confirm = $("signupConfirmPasswordInput")?.value || "";
+    if (!isValidPassword(pw)) return fieldError("passwordError", "Password must be 8+ characters, with letter + number.");
+    if (pw !== confirm) return fieldError("passwordError", "Passwords do not match.");
+    fieldError("passwordError", ""); queue("auth.signup.password", { signupToken, password: pw }, this);
   });
 
-  /* ================= 10. USERNAME - FIX 3 - MUST START WITH @ ================= */
-  // FIX 3: Username MUST start with @smth
-  // Examples: @Faith_mike = correct, Faith_mike = auto becomes @Faith_mike
-  function normalizeUsername(raw) {
-    let val = String(raw || "").trim();
-    // Remove all spaces - replace with _
-    val = val.replace(/\s+/g, "_");
-    // If user typed without @, auto-add @
-    if (val.length > 0 && !val.startsWith("@")) {
-      val = "@" + val;
-    }
-    // If user typed @@, fix to single @
-    while (val.startsWith("@@")) val = val.slice(1);
-    return val;
-  }
-
-  function isValidUsername(val) {
-    // Must start with @, then at least 3 chars: letters, numbers, _
-    // Total: @ + 3 = at least 4 chars, max 21 (@ + 20)
-    if (!val.startsWith("@")) return false;
-    const after = val.slice(1);
-    if (after.length < 3) return false;
-    if (after.length > 20) return false;
-    if (/[^A-Za-z0-9_]/.test(after)) return false;
-    return true;
-  }
-
-  if ($("usernameInput")) $("usernameInput").addEventListener("input", (e) => {
-    let val = normalizeUsername(e.target.value);
-    e.target.value = val; // Show @ immediately as user types
-
-    const err = $("usernameError");
-    const suggest = $("usernameSuggest");
-    const tick = $("usernameTick");
-    const input = e.target;
-
-    // Empty / only @
-    if (val === "@" || val === "") {
-      if (err) { err.textContent = "Username must start with @, like @Faith_mike"; err.hidden = false; }
-      if (tick) tick.hidden = true;
-      input.classList.add("is-invalid");
+  /* USERNAME - @ ALWAYS SHOW */
+  let usernameTimer = null;
+  $("usernameInput")?.addEventListener("focus", (e) => {
+    setUsernameDisplay();
+    if (e.target.value === "@") e.target.setSelectionRange(1, 1);
+  });
+  $("usernameInput")?.addEventListener("keydown", (e) => {
+    if ((e.key === "Backspace" || e.key === "Delete") &&
+        e.target.selectionStart <= 1 && e.target.selectionEnd <= 1) e.preventDefault();
+  });
+  $("usernameInput")?.addEventListener("input", (e) => {
+    const val = setUsernameDisplay();
+    const suggest = $("usernameSuggest"), tick = $("usernameTick");
+    clearTimeout(usernameTimer); if (tick) tick.hidden = true;
+    if (val.includes(" ")) {
+      fieldError("usernameError", "Username cannot have space. Use _ instead.");
+      if (suggest) { suggest.textContent = "Try: @" + val.replace(/\s+/g, "_"); suggest.hidden = false; }
       return;
     }
-
-    // Special chars after @ - only letters, numbers, _ allowed
-    const after = val.slice(1);
-    if (/[^A-Za-z0-9_]/.test(after)) {
-      if (err) { err.textContent = "Only letters, numbers, and _ allowed after @. No # $ % !"; err.hidden = false; }
-      if (tick) tick.hidden = true;
-      input.classList.add("is-invalid");
+    if (/[^A-Za-z0-9_]/.test(val)) return fieldError("usernameError", "Only letters, numbers, and _ allowed after @.");
+    if (val.length > 20) {
+      fieldError("usernameError", "Username is too long.");
+      if (suggest) { suggest.textContent = "Try: @" + val.slice(0, 15); suggest.hidden = false; }
       return;
     }
-
-    if (after.length > 20) {
-      if (err) { err.textContent = "Username is too long. Try using underscore _ to make it shorter."; err.hidden = false; }
-      if (suggest) { suggest.textContent = "Try: @" + after.slice(0, 15); suggest.hidden = false; }
-      if (tick) tick.hidden = true;
-      input.classList.add("is-invalid");
-      return;
-    }
-
-    if (TEST_TAKEN_USERNAMES.includes(val)) {
-      if (err) { err.textContent = "This username is taken. Try " + val + "1"; err.hidden = false; }
-      if (suggest) { suggest.textContent = "Try: " + val + "1, " + val + "_1, " + val + "2"; suggest.hidden = false; }
-      if (tick) tick.hidden = true;
-      input.classList.add("is-invalid");
-      return;
-    }
-
-    if (err) err.hidden = true;
-    if (suggest) suggest.hidden = true;
-    input.classList.remove("is-invalid");
-    if (tick) tick.hidden = !(after.length >= 3);
+    fieldError("usernameError", ""); if (suggest) suggest.hidden = true;
+    if (val.length < 3) return;
+    const myId = ++usernameCheckId;
+    usernameTimer = setTimeout(() => {
+      if (myId === usernameCheckId) queue("auth.username.check", { username: val });
+    }, 450);
+  });
+  $("continueUsernameBtn")?.addEventListener("click", function () {
+    const val = setUsernameDisplay();
+    if (val.length < 3) return fieldError("usernameError", "Username is too short. Use at least 3 characters after @.");
+    if (/[^A-Za-z0-9_]/.test(val) || val.includes(" ")) return fieldError("usernameError", "Please fix your username.");
+    queue("auth.signup.username", { signupToken, username: val }, this);
   });
 
-  if ($("continueUsernameBtn")) $("continueUsernameBtn").addEventListener("click", () => {
-    const raw = ($("usernameInput") || {}).value || "";
-    const val = normalizeUsername(raw);
-    if ($("usernameInput")) $("usernameInput").value = val;
-    const err = $("usernameError");
-    if (!isValidUsername(val)) {
-      if (err) { err.textContent = "Username must start with @ and have at least 3 characters after @, like @Faith_mike"; err.hidden = false; }
-      $("usernameInput").classList.add("is-invalid");
-      return;
-    }
-    if (TEST_TAKEN_USERNAMES.includes(val)) {
-      if (err) { err.textContent = "This username is taken. Try " + val + "1"; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    $("usernameInput").classList.remove("is-invalid");
-    // NEW: Go to Phone, NOT Onboarding
-    saveProgress({ username: val, step: "phone" });
-    showBg("phoneBg");
-    setTimeout(() => { const p = $("phoneNumberInput"); if (p) p.focus(); }, 100);
-  });
-
-  /* ================= 10A. PHONE NUMBER - AFTER USERNAME ================= */
-  /* Same popup rules: signup-bg + hidden, chevron data-close="phoneBg" */
-  /* Backend reads: phone + phoneSkipped */
-  function isValidPhone(v) {
-    const digits = String(v || "").replace(/[^0-9]/g, "");
-    return digits.length >= 10 && digits.length <= 15;
-  }
-  if ($("phoneNumberInput")) $("phoneNumberInput").addEventListener("input", () => {
-    const err = $("phoneError");
-    if (err) err.hidden = true;
-  });
-  if ($("continuePhoneBtn")) $("continuePhoneBtn").addEventListener("click", () => {
-    const v = ($("phoneNumberInput") || {}).value || "";
-    const err = $("phoneError");
-    if (!v.trim()) {
-      if (err) { err.textContent = "Please enter your phone number or tap Skip."; err.hidden = false; }
-      return;
-    }
-    if (!isValidPhone(v)) {
-      if (err) { err.textContent = "Please enter a valid phone number, for example +234 801 234 5678."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    saveProgress({ phone: v.trim(), phoneSkipped: false, step: "onboarding" });
-    try { localStorage.setItem("loop_user_phone", v.trim()); localStorage.setItem("loop_phone_skipped", "false"); } catch (e) {}
-    showOnboarding(0);
-  });
-  if ($("skipPhoneBtn")) $("skipPhoneBtn").addEventListener("click", () => {
-    const err = $("phoneError");
-    if (err) err.hidden = true;
-    saveProgress({ phone: "", phoneSkipped: true, step: "onboarding" });
-    try { localStorage.setItem("loop_user_phone", ""); localStorage.setItem("loop_phone_skipped", "true"); } catch (e) {}
-    showOnboarding(0);
-  });
-
-  /* ================= 11. ONBOARDING ================= */
+  /* ONBOARDING */
   function showOnboarding(index) {
-    onboardingIndex = index;
-    hideAllBgs();
-    const bg = $("onboardingBg");
-    if (bg) bg.hidden = false;
+    onboardingIndex = index; hideAllBgs();
+    if ($("onboardingBg")) $("onboardingBg").hidden = false;
     $$(".onboarding-slide").forEach((s, i) => { s.hidden = i !== index; });
-    $$("#onboardingDots .dot").forEach((d, i) => { d.classList.toggle("active", i === index); });
-    const nextBtn = $("onboardingNextBtn");
-    if (nextBtn) nextBtn.textContent = index === 3 ? "Continue" : "Next";
-    fixImagesNoStretch();
+    $$("#onboardingDots .dot").forEach((d, i) => d.classList.toggle("active", i === index));
+    if ($("onboardingNextBtn")) $("onboardingNextBtn").textContent = index === 3 ? "Continue" : "Next";
+    fixImages();
   }
-  if ($("onboardingNextBtn")) $("onboardingNextBtn").addEventListener("click", () => {
-    if (onboardingIndex < 3) { showOnboarding(onboardingIndex + 1); return; }
-    saveProgress({ step: "profile" });
-    showBg("profileSetupBg");
+  $("onboardingNextBtn")?.addEventListener("click", () => {
+    if (onboardingIndex < 3) return showOnboarding(onboardingIndex + 1);
+    saveProgress({ step: "profile" }); showBg("profileSetupBg");
   });
-  if ($("onboardingSkipBtn")) $("onboardingSkipBtn").addEventListener("click", () => {
-    saveProgress({ step: "profile" });
-    showBg("profileSetupBg");
+  $("onboardingSkipBtn")?.addEventListener("click", () => {
+    saveProgress({ step: "profile" }); showBg("profileSetupBg");
   });
   let touchStartX = 0;
-  const obBg = $("onboardingBg");
-  if (obBg) {
-    obBg.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
-    obBg.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      if (dx < -50 && onboardingIndex < 3) showOnboarding(onboardingIndex + 1);
-      if (dx > 50 && onboardingIndex > 0) showOnboarding(onboardingIndex - 1);
-    }, { passive: true });
-  }
+  $("onboardingBg")?.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  $("onboardingBg")?.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx < -50 && onboardingIndex < 3) showOnboarding(onboardingIndex + 1);
+    if (dx > 50 && onboardingIndex > 0) showOnboarding(onboardingIndex - 1);
+  }, { passive: true });
 
-  /* ================= 12. PROFILE SETUP ================= */
-  if ($("pickProfilePicBtn")) $("pickProfilePicBtn").addEventListener("click", () => { $("profilePicInput").click(); });
-  if ($("profilePicInput")) $("profilePicInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
+  /* PROFILE */
+  $("pickProfilePicBtn")?.addEventListener("click", () => $("profilePicInput")?.click());
+  $("profilePicInput")?.addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
     const pic = $("profileSetupPic");
-    if (pic) pic.innerHTML = '<img src="' + url + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;display:block" />';
+    if (pic) pic.innerHTML = '<img src="' + URL.createObjectURL(file) + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;display:block" />';
   });
-  if ($("connectSpotifyBtn")) $("connectSpotifyBtn").addEventListener("click", () => {
-    showPopup("Spotify connect is optional. For now, this is a demo. Backend later will connect real Spotify.", "Spotify");
-  });
-  function goCampus() { saveProgress({ step: "campus" }); showBg("campusSetupBg"); }
-  if ($("continueProfileBtn")) $("continueProfileBtn").addEventListener("click", goCampus);
-  if ($("skipProfileBtn")) $("skipProfileBtn").addEventListener("click", goCampus);
+  $("connectSpotifyBtn")?.addEventListener("click", () =>
+    showPopup("Spotify connect is optional. You can connect it later in Settings.", "Spotify"));
+  function sendProfile(btn, skip) {
+    queue("auth.signup.profile", {
+      signupToken,
+      about: skip ? "" : ($("profileAboutInput")?.value || "").trim(),
+      thought: skip ? "" : ($("profileThoughtInput")?.value || "").trim(),
+      avatarFile: skip ? null : ($("profilePicInput")?.files?.[0] || null)
+    }, btn);
+  }
+  $("continueProfileBtn")?.addEventListener("click", function () { sendProfile(this, false); });
+  $("skipProfileBtn")?.addEventListener("click", function () { sendProfile(this, true); });
 
-  /* ================= 13. CAMPUS SETUP ================= */
+  /* CAMPUS */
   const CAMPUSES = [
     "University of Lagos (UNILAG)", "University of Ibadan (UI)", "Obafemi Awolowo University (OAU)",
     "University of Nigeria, Nsukka (UNN)", "Ahmadu Bello University (ABU)", "University of Benin (UNIBEN)",
@@ -631,105 +495,69 @@
     "Michael Okpara University (MOUAU)", "Federal University, Oye-Ekiti (FUOYE)", "Babcock University",
     "Redeemer's University", "Landmark University", "Bowen University", "Afe Babalola University (ABUAD)",
     "Pan-Atlantic University", "Igbinedion University", "Elizade University", "Caleb University",
-    "Bells University", "Kwara State University (KWASU)", "Federal Polytechnic Ilaro", "Yaba College of Technology (YABATECH)",
+    "Bells University", "Kwararafa University", "Federal Polytechnic Ilaro", "Yaba College of Technology (YABATECH)",
     "Lagos State Polytechnic (LASPOTECH)", "The Polytechnic Ibadan", "Federal Polytechnic Nekede",
     "Kaduna Polytechnic", "Auchi Polytechnic", "Osun State Polytechnic", "Rufus Giwa Polytechnic",
     "Delta State Polytechnic", "Federal College of Education, Zaria", "Adeniran Ogunsanya College of Education",
     "College of Education, Ikere", "Nasarawa State University", "Gombe State University"
   ];
   function renderCampusList() {
-    const list = $("campusSetupList");
-    if (!list) return;
+    const list = $("campusSetupList"); if (!list) return;
     list.innerHTML = "";
     CAMPUSES.forEach((name) => {
       const b = document.createElement("button");
-      b.type = "button";
-      b.className = "campus-item";
-      b.textContent = name;
+      b.type = "button"; b.className = "campus-item"; b.textContent = name;
       b.addEventListener("click", () => {
         $$(".campus-item").forEach((x) => x.classList.remove("selected"));
-        b.classList.add("selected");
-        const custom = $("customCampusSetupInput");
-        if (custom) custom.value = name;
+        b.classList.add("selected"); selectedCampus = name;
+        if ($("customCampusSetupInput")) $("customCampusSetupInput").value = name;
       });
       list.appendChild(b);
     });
   }
   renderCampusList();
-  function finishSignupAndGoToMainApp() {
-    saveProgress({ step: "main", loggedIn: true, finished: true });
-    window.location.href = "index.html";
-  }
-  if ($("continueCampusBtn")) $("continueCampusBtn").addEventListener("click", finishSignupAndGoToMainApp);
-  if ($("skipCampusBtn")) $("skipCampusBtn").addEventListener("click", finishSignupAndGoToMainApp);
+  $("customCampusSetupInput")?.addEventListener("input", (e) => { selectedCampus = e.target.value.trim(); });
+  $("continueCampusBtn")?.addEventListener("click", function () {
+    const campus = ($("customCampusSetupInput")?.value || selectedCampus || "").trim();
+    if (!campus) return fieldError("campusSetupError", "Pick your campus or tap Skip.");
+    fieldError("campusSetupError", ""); queue("auth.signup.campus", { signupToken, campus }, this);
+  });
+  $("skipCampusBtn")?.addEventListener("click", function () {
+    queue("auth.signup.campus", { signupToken, campus: null }, this);
+  });
 
-  /* ================= 14. LOGIN ================= */
-  if ($("loginBtn")) $("loginBtn").addEventListener("click", () => {
-    const email = ($("loginEmailInput") || {}).value || "";
-    const pw = ($("loginPasswordInput") || {}).value || "";
-    const err = $("loginError");
-    if (!isValidEmail(email)) {
-      if (err) { err.textContent = "Please enter a valid email address."; err.hidden = false; }
-      return;
-    }
-    if (!pw) {
-      if (err) { err.textContent = "Please enter your password."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    saveProgress({ email: email.trim(), loggedIn: true, step: "main", finished: true });
-    window.location.href = "index.html";
+  /* LOGIN / FORGOT */
+  $("loginBtn")?.addEventListener("click", function () {
+    const email = ($("loginEmailInput")?.value || "").trim();
+    const pw = $("loginPasswordInput")?.value || "";
+    if (!isValidEmail(email)) return fieldError("loginError", "Please enter a valid email address.");
+    if (!pw) return fieldError("loginError", "Please enter your password.");
+    fieldError("loginError", ""); currentEmail = email;
+    queue("auth.login", { email, password: pw }, this);
   });
-  if ($("googleLoginBtn")) $("googleLoginBtn").addEventListener("click", () => {
-    saveProgress({ email: "google-user@gmail.com", loggedIn: true, step: "main", finished: true, google: true });
-    window.location.href = "index.html";
+  $("forgotPasswordBtn")?.addEventListener("click", () => showBg("forgotBg"));
+  $("sendForgotOtpBtn")?.addEventListener("click", function () {
+    const email = ($("forgotEmailInput")?.value || "").trim();
+    if (!isValidEmail(email)) return fieldError("forgotEmailError", "Please enter a valid email address.");
+    fieldError("forgotEmailError", ""); currentEmail = email;
+    queue("auth.forgot.start", { email }, this);
   });
-  if ($("forgotPasswordBtn")) $("forgotPasswordBtn").addEventListener("click", () => showBg("forgotBg"));
-  if ($("sendForgotOtpBtn")) $("sendForgotOtpBtn").addEventListener("click", () => {
-    const email = ($("forgotEmailInput") || {}).value || "";
-    const err = $("forgotEmailError");
-    if (!isValidEmail(email)) {
-      if (err) { err.textContent = "Please enter a valid email address."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    const testForgot = $("testForgotOtpDisplay");
-    if (testForgot) testForgot.textContent = "Code: " + TEST_OTP;
-    showBg("forgotOtpBg");
-  });
-  if ($("confirmForgotOtpBtn")) $("confirmForgotOtpBtn").addEventListener("click", () => {
+  $("confirmForgotOtpBtn")?.addEventListener("click", function () {
     const code = getOtpCode("forgotOtpBoxes");
-    const err = $("forgotOtpError");
-    if (code !== TEST_OTP) {
-      if (err) { err.textContent = "Wrong code. For testing, use 123456."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    showBg("forgotNewBg");
+    if (code.length !== 6) return fieldError("forgotOtpError", "Please enter the full 6-digit code.");
+    fieldError("forgotOtpError", ""); queue("auth.forgot.otp.verify", { email: currentEmail, code }, this);
   });
-  if ($("confirmForgotNewBtn")) $("confirmForgotNewBtn").addEventListener("click", () => {
-    const pw = ($("forgotNewPasswordInput") || {}).value || "";
-    const confirm = ($("forgotConfirmPasswordInput") || {}).value || "";
-    const err = $("forgotNewError");
-    if (!isValidPassword(pw)) {
-      if (err) { err.textContent = "Password must be 8+ characters, with letter + number."; err.hidden = false; }
-      return;
-    }
-    if (pw !== confirm) {
-      if (err) { err.textContent = "Passwords do not match."; err.hidden = false; }
-      return;
-    }
-    if (err) err.hidden = true;
-    showPopup("Password saved. Please log in again.", "Success", () => showBg("loginBg"));
+  $("confirmForgotNewBtn")?.addEventListener("click", function () {
+    const pw = $("forgotNewPasswordInput")?.value || "";
+    const confirm = $("forgotConfirmPasswordInput")?.value || "";
+    if (!isValidPassword(pw)) return fieldError("forgotNewError", "Password must be 8+ characters, with letter + number.");
+    if (pw !== confirm) return fieldError("forgotNewError", "Passwords do not match.");
+    fieldError("forgotNewError", "");
+    queue("auth.forgot.password", { email: currentEmail, resetToken, newPassword: pw }, this);
   });
 
-  /* ================= 15. EXPOSE ================= */
-  window.KonnektSignup = { saveProgress, loadProgress };
-
-  /* ================= 16. START ================= */
-  lockFirstSplash();
-  lockAllImages();
-
-  document.addEventListener("DOMContentLoaded", startApp);
-  if (document.readyState !== "loading") startApp();
+  window.KonnektSignup = { saveProgress, loadProgress, clearProgress, DEMO, version: "v3-google-g-username-at" };
+  syncDemoElements(); lockFirstSplash(); fixImages(); setUsernameDisplay();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startApp);
+  else startApp();
 })();

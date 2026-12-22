@@ -855,7 +855,7 @@
   body.pwa .mood-float {
     position: fixed !important;
     top: 110px !important;
-    margin: 0 0 0 -110px !important;
+    margin: 0 0 0 -115px !important;
     z-index: 999 !important;
   }
 }
@@ -869,8 +869,8 @@
 
   .nk-count-badge {
     position: absolute;
-    top: 0px;
-    right: 6px;
+    top: 4px;
+    right: 8px;
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
@@ -882,7 +882,7 @@
     line-height: 20px;
     text-align: center;
     box-sizing: border-box;
-    border: 1px solid #fff;
+
     pointer-events: none;
     z-index: 2;
   }
@@ -890,18 +890,18 @@
   .nk-dot-badge {
     position: absolute;
     top: 6px;
-    right: 13px;
-    width: 11px;
-    height: 11px;
+    right: 22px;
+    width: 9px;
+    height: 9-px;
     border-radius: 50%;
     background: var(--konnekt-blue);
-    border: 1px solid #fff;
+
     pointer-events: none;
     z-index: 2;
   }
 
   .nk-count-badge[hidden],
   .nk-dot-badge[hidden] {
-    display: none;
+    display: block;
   }
 }
